@@ -2,7 +2,6 @@ package table
 
 import (
 	"strings"
-	"unicode/utf8"
 
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"golang.org/x/net/html"
@@ -95,7 +94,7 @@ func (s *tablePlugin) writeRow(w converter.Writer, counts []int, cells [][]byte)
 			w.WriteString("|")
 		}
 
-		currentCount := utf8.RuneCount(cell)
+		currentCount := cellWidth(cell)
 		filler := counts[i] - currentCount
 
 		if s.cellPaddingBehavior == CellPaddingBehaviorAligned || s.cellPaddingBehavior == CellPaddingBehaviorMinimal {

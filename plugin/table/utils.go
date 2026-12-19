@@ -3,9 +3,9 @@ package table
 import (
 	"slices"
 	"strconv"
-	"unicode/utf8"
 
 	"github.com/JohannesKaufmann/dom"
+	"github.com/rivo/uniseg"
 	"golang.org/x/net/html"
 )
 
@@ -13,12 +13,31 @@ import (
 // This also ensures that the table is correctly *recognized* as a markdown table.
 const defaultCellWidth = 1
 
+// cellWidth returns how many columns the content occupies when displayed
+// with a monospace font. This differs from the number of runes for e.g.
+// CJK characters & emojis (2 columns) or combining characters (0 columns).
+func cellWidth(cell []byte) int {
+	// Fast path: Printable ASCII is always one column per byte.
+	isPrintableASCII := true
+	for _, b := range cell {
+		if b < 0x20 || b > 0x7E {
+			isPrintableASCII = false
+			break
+		}
+	}
+	if isPrintableASCII {
+		return len(cell)
+	}
+
+	return uniseg.StringWidth(string(cell))
+}
+
 func calculateMaxCounts(rows [][][]byte) []int {
 	maxCounts := make([]int, 0)
 
 	for _, cells := range rows {
 		for index, cell := range cells {
-			count := utf8.RuneCount(cell)
+			count := cellWidth(cell)
 
 			if index >= len(maxCounts) {
 				maxCounts = append(maxCounts, defaultCellWidth)
