@@ -63,3 +63,13 @@ Other cell
 | Nested Table |
 
 Another cell
+
+```
+npm install
+npm test
+```
+
+|   |             |
+|---|-------------|
+| 1 | npm install |
+| 2 | npm test    |

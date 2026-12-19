@@ -75,6 +75,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	// domutils.MovePunctuation(ctx, doc, nameIsBoldOrItalic)
 
 	// - - - Code - - - //
+	domutils.RemoveLineNumberTables(ctx, doc)
 	domutils.RemoveEmptyCode(ctx, doc)
 	domutils.SwapTags(ctx, doc, nameIsInlineCode, nameIsPre)
 	domutils.MergeAdjacent(doc, nameIsInlineCode)

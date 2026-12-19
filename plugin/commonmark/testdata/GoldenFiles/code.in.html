@@ -285,3 +285,73 @@ Line 3</code></pre></div>
 
 
 
+<!--------------------------------------
+            Line Numbers
+     (separate table cell, issue #185)
+--------------------------------------->
+
+<!--hexo (highlight.js) with figure-->
+<figure class="highlight go"><table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">func</span> <span class="title function_">add</span><span class="params">(a, b <span class="type">int</span>)</span> <span class="type">int</span> &#123;</span><br><span class="line">	<span class="keyword">return</span> a + b</span><br><span class="line">&#125;</span><br></pre></td></tr></tbody></table></figure>
+
+
+<!--hexo (highlight.js) without figure-->
+<table><tbody><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">int sum(</span><br><span class="line">  _In_ int a,</span><br><span class="line">  _In_ int b</span><br><span class="line">);</span><br></pre></td></tr></tbody></table>
+
+
+<!--mkdocs material (pygments)-->
+<div class="language-py highlight"><table class=highlighttable><tr><td class=linenos><div class=linenodiv><pre><span></span><span class=normal><a href=#__codelineno-3-1>1</a></span>
+<span class=normal><a href=#__codelineno-3-2>2</a></span>
+<span class=normal><a href=#__codelineno-3-3>3</a></span></pre></div></td><td class=code><div><pre><span></span><code><span id=__span-3-1><a id=__codelineno-3-1 name=__codelineno-3-1></a><span class=k>def</span><span class=w> </span><span class=nf>greet</span><span class=p>(</span><span class=n>name</span><span class=p>):</span>
+</span><span id=__span-3-2><a id=__codelineno-3-2 name=__codelineno-3-2></a>    <span class=n>message</span> <span class=o>=</span> <span class=s2>&quot;Hello &quot;</span> <span class=o>+</span> <span class=n>name</span>
+</span><span id=__span-3-3><a id=__codelineno-3-3 name=__codelineno-3-3></a>    <span class=k>return</span> <span class=n>message</span>
+</span></code></pre></div></td></tr></table></div>
+
+
+<!--hugo (chroma)-->
+<div class=highlight><div class=chroma><table class=lntable><tr><td class=lntd><pre tabindex=0 class=chroma><code><span class=lnt>1
+</span><span class=lnt>2
+</span><span class=lnt>3
+</span></code></pre></td><td class=lntd><pre tabindex=0 class=chroma><code class=language-html data-lang=html><span class=line><span class=cl><span class=p>&lt;</span><span class=nt>ul</span><span class=p>&gt;</span>
+</span></span><span class=line><span class=cl>  <span class=p>&lt;</span><span class=nt>li</span><span class=p>&gt;</span>Item<span class=p>&lt;/</span><span class=nt>li</span><span class=p>&gt;</span>
+</span></span><span class=line><span class=cl><span class=p>&lt;/</span><span class=nt>ul</span><span class=p>&gt;</span>
+</span></span></code></pre></td></tr></table></div></div>
+
+
+<!--jekyll (kramdown + rouge)-->
+<div class="language-plaintext highlighter-rouge"><div class="code-header"> <span data-label-text="Plaintext"><i class="fas fa-code fa-fw small"></i></span> <button aria-label="copy" data-title-succeed="Copied!"><i class="far fa-clipboard"></i></button></div><div class="highlight"><code><table class="rouge-table"><tbody><tr><td class="rouge-gutter gl"><pre class="lineno">1
+2
+</pre><td class="rouge-code"><pre>first line of plain text
+second line of plain text
+</pre></table></code></div></div>
+
+
+<!--jekyll (highlight tag + rouge)-->
+<figure class="highlight"><pre><code class="language-javascript" data-lang="javascript"><table class="rouge-table"><tbody><tr><td class="gutter gl"><pre class="lineno">1
+2
+3
+</pre></td><td class="code"><pre><span class="kd">const</span> <span class="nx">items</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">];</span>
+<span class="kd">const</span> <span class="nx">total</span> <span class="o">=</span> <span class="nx">items</span><span class="p">.</span><span class="nx">length</span><span class="p">;</span>
+<span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="nx">total</span><span class="p">);</span>
+</pre></td></tr></tbody></table></code></pre></figure>
+
+
+<!--line numbers not starting at 1-->
+<figure class="highlight go"><table><tbody><tr><td class="gutter"><pre><span class="line">41</span><br><span class="line">42</span><br></pre></td><td class="code"><pre><span class="line">x := 1</span><br><span class="line">y := 2</span><br></pre></td></tr></tbody></table></figure>
+
+
+<!--NOT line numbers: numbers are not consecutive-->
+<table><tbody><tr><td><pre>1
+3</pre></td><td><pre>first
+second</pre></td></tr></tbody></table>
+
+
+<!--NOT line numbers: first cell contains text-->
+<table><tbody><tr><td><pre>Step 1</pre></td><td><pre>npm install</pre></td></tr></tbody></table>
+
+
+<!--NOT line numbers: first cell has no pre-->
+<table><tbody><tr><td>1</td><td><pre>npm install</pre></td></tr></tbody></table>
+
+
+<!--NOT line numbers: multiple rows-->
+<table><tbody><tr><td><pre>1</pre></td><td><pre>npm install</pre></td></tr><tr><td><pre>2</pre></td><td><pre>npm test</pre></td></tr></tbody></table>

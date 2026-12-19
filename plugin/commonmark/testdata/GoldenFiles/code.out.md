@@ -353,3 +353,111 @@ Line 3
     Line 2 AB C
 
 ```
+
+<!--------------------------------------
+            Line Numbers
+     (separate table cell, issue #185)
+--------------------------------------->
+
+<!--hexo (highlight.js) with figure-->
+
+```go
+func add(a, b int) int {
+	return a + b
+}
+```
+
+<!--hexo (highlight.js) without figure-->
+
+```
+int sum(
+  _In_ int a,
+  _In_ int b
+);
+```
+
+<!--mkdocs material (pygments)-->
+
+```py
+def greet(name):
+    message = "Hello " + name
+    return message
+```
+
+<!--hugo (chroma)-->
+
+```html
+<ul>
+  <li>Item</li>
+</ul>
+```
+
+<!--jekyll (kramdown + rouge)-->
+
+```plaintext
+first line of plain text
+second line of plain text
+```
+
+<!--jekyll (highlight tag + rouge)-->
+
+```javascript
+const items = [1, 2];
+const total = items.length;
+console.log(total);
+```
+
+<!--line numbers not starting at 1-->
+
+```go
+x := 1
+y := 2
+```
+
+<!--NOT line numbers: numbers are not consecutive-->
+
+```
+1
+3
+```
+
+```
+first
+second
+```
+
+<!--NOT line numbers: first cell contains text-->
+
+```
+Step 1
+```
+
+```
+npm install
+```
+
+<!--NOT line numbers: first cell has no pre-->
+
+1
+
+```
+npm install
+```
+
+<!--NOT line numbers: multiple rows-->
+
+```
+1
+```
+
+```
+npm install
+```
+
+```
+2
+```
+
+```
+npm test
+```
