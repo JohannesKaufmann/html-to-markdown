@@ -8,18 +8,28 @@ import (
 	"time"
 
 	// "github.com/darmiel/gohtml"
-	"github.com/yuin/goldmark"
-	goldmarkHtml "github.com/yuin/goldmark/renderer/html"
+	goldmarkParser "github.com/yuin/goldmark/v2/parser"
+	goldmarkHtml "github.com/yuin/goldmark/v2/renderer/html"
 )
 
 type ConvertFunc func(html []byte) (markdown []byte, err error)
 
-var goldmarkConverter = goldmark.New(
-	goldmark.WithRendererOptions(
+var (
+	mdParser     = goldmarkParser.New()
+	htmlRenderer = goldmarkHtml.New(
 		// Also render "javascript:" links
 		goldmarkHtml.WithUnsafe(),
-	),
+	)
 )
+
+func markdownToHTML(source []byte) ([]byte, error) {
+	var buf bytes.Buffer
+	doc := mdParser.Parse(source)
+	if err := htmlRenderer.Render(&buf, source, doc); err != nil {
+		return nil, err
+	}
+	return buf.Bytes(), nil
+}
 
 type Result struct {
 	Identifier string
@@ -98,12 +108,10 @@ func RoundTrip(identifier string, originalHtml []byte, convert ConvertFunc) (*Re
 		return res, fmt.Errorf("error in the first convert round: %w", err)
 	}
 
-	var buf bytes.Buffer
-	err = goldmarkConverter.Convert(res.FirstMarkdown, &buf)
+	res.IntermediateHtml, err = markdownToHTML(res.FirstMarkdown)
 	if err != nil {
 		return res, fmt.Errorf("error with goldmark: %w", err)
 	}
-	res.IntermediateHtml = buf.Bytes()
 
 	secondStart := time.Now()
 	res.SecondMarkdown, err = convert(res.IntermediateHtml)
