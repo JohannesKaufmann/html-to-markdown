@@ -70,6 +70,65 @@ Third Line
 </blockquote>
 
 
+<!--code block inside blockquote (issue #183)-->
+<blockquote><pre>line 1
+line 2
+</pre></blockquote>
+
+
+<!--code block with leading newline inside blockquote (issue #183)-->
+<blockquote><pre><b>
+line 1
+line 2
+line 3
+</b></pre></blockquote>
+
+
+<!--code block with empty lines inside blockquote-->
+<blockquote>
+    <pre><code>line 1
+
+line 3</code></pre>
+</blockquote>
+
+
+<!--code block with language inside blockquote-->
+<blockquote>
+    <pre><code class="language-go">func main() {
+	fmt.Println("hello")
+}</code></pre>
+</blockquote>
+
+
+<!--code block inside nested blockquote-->
+<blockquote>
+    <blockquote>
+        <pre><code>line 1
+line 2</code></pre>
+    </blockquote>
+</blockquote>
+
+
+<!--code block inside list inside blockquote-->
+<blockquote>
+    <ul>
+        <li><pre><code>line 1
+line 2</code></pre></li>
+    </ul>
+</blockquote>
+
+
+<!--code block inside blockquote inside list-->
+<ul>
+    <li>
+        <blockquote>
+            <pre><code>line 1
+line 2</code></pre>
+        </blockquote>
+    </li>
+</ul>
+
+
 
 <!--------------------------------------
             Special Characters

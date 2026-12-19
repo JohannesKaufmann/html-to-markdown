@@ -48,6 +48,61 @@
 > code block content
 > ```
 
+<!--code block inside blockquote (issue #183)-->
+
+> ```
+> line 1
+line 2
+> ```
+
+<!--code block with leading newline inside blockquote (issue #183)-->
+
+> ```
+> 
+line 1
+line 2
+line 3
+> ```
+
+<!--code block with empty lines inside blockquote-->
+
+> ```
+> line 1
+
+line 3
+> ```
+
+<!--code block with language inside blockquote-->
+
+> ```go
+> func main() {
+	fmt.Println("hello")
+}
+> ```
+
+<!--code block inside nested blockquote-->
+
+> > ```
+> > line 1
+line 2
+> > ```
+
+<!--code block inside list inside blockquote-->
+
+> - ```
+>   line 1
+  line 2
+>   ```
+> 
+> <!--THE END-->
+
+<!--code block inside blockquote inside list-->
+
+- > ```
+  > line 1
+  line 2
+  > ```
+
 <!--------------------------------------
             Special Characters
 --------------------------------------->
