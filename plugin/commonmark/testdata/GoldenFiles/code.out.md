@@ -431,3 +431,63 @@ const items = [1, 2];
 const total = items.length;
 console.log(total);
 ```
+
+<!--line numbers not starting at 1-->
+
+```
+41
+42
+```
+
+```
+x := 1
+y := 2
+```
+
+<!--NOT line numbers: numbers are not consecutive-->
+
+```
+1
+3
+```
+
+```
+first
+second
+```
+
+<!--NOT line numbers: first cell contains text-->
+
+```
+Step 1
+```
+
+```
+npm install
+```
+
+<!--NOT line numbers: first cell has no pre-->
+
+1
+
+```
+npm install
+```
+
+<!--NOT line numbers: multiple rows-->
+
+```
+1
+```
+
+```
+npm install
+```
+
+```
+2
+```
+
+```
+npm test
+```
