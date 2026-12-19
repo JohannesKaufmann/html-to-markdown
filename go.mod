@@ -3,7 +3,7 @@ module github.com/JohannesKaufmann/html-to-markdown/v2
 go 1.26.0
 
 require (
-	github.com/JohannesKaufmann/dom v0.3.1
+	github.com/JohannesKaufmann/dom v0.3.2
 	github.com/agnivade/levenshtein v1.2.2
 	github.com/andybalholm/cascadia v1.3.5
 	github.com/bmatcuk/doublestar/v4 v4.10.7
