@@ -353,3 +353,81 @@ Line 3
     Line 2 AB C
 
 ```
+
+<!--------------------------------------
+            Line Numbers
+     (separate table cell, issue #185)
+--------------------------------------->
+
+<!--hexo (highlight.js) with figure-->
+
+```
+1
+2
+3
+```
+
+```
+func add(a, b int) int {
+	return a + b
+}
+```
+
+<!--hexo (highlight.js) without figure-->
+
+```
+1
+2
+3
+4
+```
+
+```
+int sum(
+  _In_ int a,
+  _In_ int b
+);
+```
+
+<!--mkdocs material (pygments)-->
+
+```
+1
+2
+3
+```
+
+```
+def greet(name):
+    message = "Hello " + name
+    return message
+```
+
+<!--hugo (chroma)-->
+
+```
+1
+2
+3
+```
+
+```html
+<ul>
+  <li>Item</li>
+</ul>
+```
+
+<!--jekyll (kramdown + rouge)-->
+
+`1 2 first line of plain text second line of plain text`
+
+<!--jekyll (highlight tag + rouge)-->
+
+```javascript
+1
+2
+3
+const items = [1, 2];
+const total = items.length;
+console.log(total);
+```
