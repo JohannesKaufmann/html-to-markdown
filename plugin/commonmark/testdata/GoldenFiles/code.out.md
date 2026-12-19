@@ -361,26 +361,13 @@ Line 3
 
 <!--hexo (highlight.js) with figure-->
 
-```
-1
-2
-3
-```
-
-```
+```go
 func add(a, b int) int {
 	return a + b
 }
 ```
 
 <!--hexo (highlight.js) without figure-->
-
-```
-1
-2
-3
-4
-```
 
 ```
 int sum(
@@ -391,25 +378,13 @@ int sum(
 
 <!--mkdocs material (pygments)-->
 
-```
-1
-2
-3
-```
-
-```
+```py
 def greet(name):
     message = "Hello " + name
     return message
 ```
 
 <!--hugo (chroma)-->
-
-```
-1
-2
-3
-```
 
 ```html
 <ul>
@@ -419,14 +394,14 @@ def greet(name):
 
 <!--jekyll (kramdown + rouge)-->
 
-`1 2 first line of plain text second line of plain text`
+```plaintext
+first line of plain text
+second line of plain text
+```
 
 <!--jekyll (highlight tag + rouge)-->
 
 ```javascript
-1
-2
-3
 const items = [1, 2];
 const total = items.length;
 console.log(total);
@@ -434,12 +409,7 @@ console.log(total);
 
 <!--line numbers not starting at 1-->
 
-```
-41
-42
-```
-
-```
+```go
 x := 1
 y := 2
 ```

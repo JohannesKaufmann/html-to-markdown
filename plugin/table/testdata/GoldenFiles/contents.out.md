@@ -65,11 +65,6 @@ Other cell
 Another cell
 
 ```
-1
-2
-```
-
-```
 npm install
 npm test
 ```
