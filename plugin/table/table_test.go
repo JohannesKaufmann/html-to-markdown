@@ -690,6 +690,158 @@ A12
 	}
 }
 
+// Code blocks inside of table cells, with the "preserve" newline behavior.
+//
+// Note: The "~~~" fence is used so that the expected output
+// can be written with raw strings (which cannot contain backticks).
+func TestOptionFunc_NewlineBehaviorCodeBlocks(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		input    string
+		expected string
+	}{
+		{
+			desc: "a single-line code block",
+			input: `
+<table>
+  <tr>
+    <td>install</td>
+    <td><pre>npm install</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                               |
+|---------|-------------------------------|
+| install | ~~~<br />npm install<br />~~~ |
+			`,
+		},
+		{
+			desc: "a multi-line code block",
+			input: `
+<table>
+  <tr>
+    <td>test</td>
+    <td><pre>npm install
+npm test</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|      |                                        |
+|------|----------------------------------------|
+| test | ~~~<br />npm install
+npm test<br />~~~ |
+			`,
+		},
+		{
+			desc: "br inside a code block",
+			input: `
+<table>
+  <tr>
+    <td>test</td>
+    <td><pre>npm install<br>npm test</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|      |                                        |
+|------|----------------------------------------|
+| test | ~~~<br />npm install
+npm test<br />~~~ |
+			`,
+		},
+		{
+			desc: "a code block with language, empty line and indentation",
+			input: `
+<table>
+  <tr>
+    <td>Go</td>
+    <td><pre><code class="language-go">func main() {
+	fmt.Println("hi")
+
+	os.Exit(0)
+}</code></pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|    |                                                                   |
+|----|-------------------------------------------------------------------|
+| Go | ~~~go<br />func main() {
+	fmt.Println("hi")
+
+	os.Exit(0)
+}<br />~~~ |
+			`,
+		},
+		{
+			desc: "text before a code block",
+			input: `
+<table>
+  <tr>
+    <td>build</td>
+    <td>Run this:<pre>make build
+make test</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                                             |
+|-------|-------------------------------------------------------------|
+| build | Run this:<br /><br />~~~<br />make build
+make test<br />~~~ |
+			`,
+		},
+		{
+			desc: "a pipe inside a code block",
+			input: `
+<table>
+  <tr>
+    <td>bash</td>
+    <td><pre>cat file.txt | grep error
+echo done</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|      |                                                       |
+|------|-------------------------------------------------------|
+| bash | ~~~<br />cat file.txt | grep error
+echo done<br />~~~ |
+			`,
+		},
+	}
+
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(
+						commonmark.WithCodeBlockFence("~~~"),
+					),
+					NewTablePlugin(
+						WithNewlineBehavior(NewlineBehaviorPreserve),
+					),
+				),
+			)
+
+			output, err := conv.ConvertString(tC.input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
+		})
+	}
+}
+
 func TestOptionFunc_CellPaddingBehavior(t *testing.T) {
 	testCases := []struct {
 		desc     string
