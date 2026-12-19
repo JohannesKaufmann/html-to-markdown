@@ -2,9 +2,11 @@ package commonmark
 
 import (
 	"bytes"
+	"slices"
 
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
 )
 
@@ -20,7 +22,13 @@ func (c *commonmark) renderBlockquote(ctx converter.Context, w converter.Writer,
 
 	content = textutils.TrimConsecutiveNewlines(content)
 	content = textutils.TrimUnnecessaryHardLineBreaks(content)
-	content = textutils.PrefixLines(content, []byte{'>', ' '})
+	prefix := []byte{'>', ' '}
+	content = textutils.PrefixLines(content, prefix)
+
+	// The newlines inside of code blocks are (temporarily) replaced with a marker,
+	// so PrefixLines does not see them. These lines also need the prefix.
+	prefixedCodeBlockNewline := append(slices.Clone(marker.BytesMarkerCodeBlockNewline), prefix...)
+	content = bytes.ReplaceAll(content, marker.BytesMarkerCodeBlockNewline, prefixedCodeBlockNewline)
 
 	w.WriteRune('\n')
 	w.WriteRune('\n')
