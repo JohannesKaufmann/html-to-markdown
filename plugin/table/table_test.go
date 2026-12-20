@@ -762,6 +762,9 @@ A12
 			if actual != expected {
 				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
 			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, tC.input, output)
 		})
 	}
 }
@@ -926,6 +929,9 @@ echo done
 			if actual != expected {
 				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
 			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, tC.input, output)
 		})
 	}
 }
