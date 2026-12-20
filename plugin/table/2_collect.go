@@ -32,7 +32,7 @@ func hasProblematicChildNode(node *html.Node) bool {
 			// This will be caught with the newline check anyway.
 			// But we can safe some effort by aborting early...
 			return true
-		case "hr", "ul", "ol", "blockquote":
+		case "hr", "ul", "ol", "blockquote", "pre":
 			return true
 		}
 
