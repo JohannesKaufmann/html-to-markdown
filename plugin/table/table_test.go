@@ -927,6 +927,272 @@ npm install
 	}
 }
 
+// Block content (e.g. lists or code blocks) inside of table cells.
+//
+// Note: The "~~~" fence is used so that the expected output
+// can be written with raw strings (which cannot contain backticks).
+func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		input    string
+		expected string
+	}{
+		{
+			desc: "a list",
+			input: `
+<table>
+  <tr>
+    <td>Features</td>
+    <td><ul><li>Fast</li><li><strong>Free</strong> and <a href="/license">open source</a></li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Features
+
+- Fast
+- **Free** and [open source](/license)
+			`,
+		},
+		{
+			desc: "text before a list",
+			input: `
+<table>
+  <tr>
+    <td>Formats</td>
+    <td>Supported formats:<ul><li>PNG</li><li>JPEG</li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Formats Supported formats:
+
+- PNG
+- JPEG
+			`,
+		},
+		{
+			desc: "an ordered list with start",
+			input: `
+<table>
+  <tr>
+    <td>Release</td>
+    <td><ol start="3"><li>Run the tests</li><li>Tag the version</li></ol></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Release
+
+3. Run the tests
+4. Tag the version
+			`,
+		},
+		{
+			desc: "a nested list",
+			input: `
+<table>
+  <tr>
+    <td>Platforms</td>
+    <td><ul><li>Desktop<ul><li>Windows</li><li>macOS</li></ul></li><li>Mobile</li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Platforms
+
+- Desktop
+  
+  - Windows
+  - macOS
+- Mobile
+			`,
+		},
+		{
+			desc: "paragraphs inside a list item",
+			input: `
+<table>
+  <tr>
+    <td>Steps</td>
+    <td><ul><li><p>Download the file.</p><p>Check the checksum.</p></li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Steps
+
+- Download the file.
+  
+  Check the checksum.
+			`,
+		},
+		{
+			desc: "a pipe inside a list",
+			input: `
+<table>
+  <tr>
+    <td>Operators</td>
+    <td><ul><li>a | b</li><li>a || b</li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Operators
+
+- a | b
+- a || b
+			`,
+		},
+		{
+			desc: "a blockquote",
+			input: `
+<table>
+  <tr>
+    <td>Warning</td>
+    <td><blockquote>Do not use this in <em>production</em>.</blockquote></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Warning
+
+> Do not use this in *production*.
+			`,
+		},
+		{
+			desc: "a heading",
+			input: `
+<table>
+  <tr>
+    <td>v1</td>
+    <td><h3>Deprecated</h3>Use <a href="/v2">v2</a> instead.</td>
+  </tr>
+</table>
+			`,
+			expected: `
+v1
+
+### Deprecated
+
+Use [v2](/v2) instead.
+			`,
+		},
+		{
+			desc: "a horizontal rule",
+			input: `
+<table>
+  <tr>
+    <td>Notes</td>
+    <td>Before the update<hr>After the update</td>
+  </tr>
+</table>
+			`,
+			expected: `
+Notes Before the update
+
+* * *
+
+After the update
+			`,
+		},
+		{
+			desc: "a code block",
+			input: `
+<table>
+  <tr>
+    <td>Go</td>
+    <td><pre><code class="language-go">if a &lt; b || *c {
+	return [x](y)
+}</code></pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Go
+
+~~~go
+if a < b || *c {
+	return [x](y)
+}
+~~~
+			`,
+		},
+		{
+			desc: "a code block with br",
+			input: `
+<table>
+  <tr>
+    <td>Install</td>
+    <td><pre>npm install<br>npm test</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+Install
+
+~~~
+npm install
+npm test
+~~~
+			`,
+		},
+		{
+			desc: "a nested table",
+			input: `
+<table>
+  <tr>
+    <td>Laptop</td>
+    <td>
+      <table>
+        <tr><th>Weight</th><td>1.2 kg</td></tr>
+        <tr><th>Battery</th><td>12 hours</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+			`,
+			expected: `
+Laptop
+
+| Weight  | 1.2 kg   |
+|---------|----------|
+| Battery | 12 hours |
+			`,
+		},
+	}
+
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(
+						commonmark.WithCodeBlockFence("~~~"),
+					),
+					NewTablePlugin(
+						WithNewlineBehavior(NewlineBehaviorPreserve),
+					),
+				),
+			)
+
+			output, err := conv.ConvertString(tC.input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, tC.input, output)
+		})
+	}
+}
+
 // Code blocks inside of table cells, with the "preserve" newline behavior.
 //
 // Note: The "~~~" fence is used so that the expected output
