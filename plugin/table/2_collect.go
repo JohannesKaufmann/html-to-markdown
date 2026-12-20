@@ -5,6 +5,7 @@ import (
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
@@ -20,16 +21,30 @@ func containsNewline(b []byte) bool {
 	return bytes.Contains(b, []byte("\n"))
 }
 
+// containsCodeBlockNewline checks for the newlines of a code block.
+// They are only replaced with real newlines at the very end
+// (after the table was rendered) so they would break the table.
+func containsCodeBlockNewline(b []byte) bool {
+	return bytes.Contains(b, marker.BytesMarkerCodeBlockNewline)
+}
+
 // replaceNewlinesWithBreaks replaces the newlines with "<br />" tags.
 //
 // A "<br>" is rendered as a markdown hard line break ("  \n"). The trailing
 // spaces are only needed for the markdown syntax, so we remove them.
+//
+// Between two paragraphs (or other blocks) there is an empty line.
+// Multiple empty lines are reduced to one, so that the gap is always
+// the same: "first<br /><br />second".
 func replaceNewlinesWithBreaks(content []byte) []byte {
 	lines := bytes.Split(content, []byte("\n"))
 	for i := range lines {
 		lines[i] = bytes.TrimRight(lines[i], " ")
 	}
-	return bytes.Join(lines, []byte("<br />"))
+	content = bytes.Join(lines, []byte("\n"))
+	content = textutils.TrimConsecutiveNewlines(content)
+
+	return bytes.ReplaceAll(content, []byte("\n"), []byte("<br />"))
 }
 
 func hasProblematicChildNode(node *html.Node) bool {
@@ -113,6 +128,13 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 
 	for i, cells := range rows {
 		for j, cell := range cells {
+			if containsCodeBlockNewline(cell) {
+				// A code block cannot be inside a table cell.
+				// This can happen if a renderer (e.g. from another plugin)
+				// writes a code block, so we unfortunately cannot convert the table.
+				return nil
+			}
+
 			if containsNewline(cell) {
 				if p.newlineBehavior == NewlineBehaviorPreserve {
 					rows[i][j] = replaceNewlinesWithBreaks(cell)

@@ -45,15 +45,19 @@ type NewlineBehavior string
 const (
 	// NewlineBehaviorSkip skips tables with newlines in cells (default).
 	NewlineBehaviorSkip NewlineBehavior = "skip"
-	// NewlineBehaviorPreserve preserves newlines in cells.
+	// NewlineBehaviorPreserve preserves newlines in cells as html "<br />" tags.
 	NewlineBehaviorPreserve NewlineBehavior = "preserve"
 )
 
 // WithNewlineBehavior configures how to handle newlines in table cells.
 // When set to NewlineBehaviorSkip (default), tables with newlines in cells are skipped.
-// When set to NewlineBehaviorPreserve, newlines are preserved in cells.
+// When set to NewlineBehaviorPreserve, newlines are preserved in cells as html "<br />" tags
+// (e.g. "first<br />second" for a line break and "first<br /><br />second" between paragraphs).
 //
 // Markdown tables don't support multiline content by default, so this provides a workaround to still convert tables with newlines.
+//
+// Note: Some content cannot be inside a markdown table cell, even with NewlineBehaviorPreserve.
+// Tables containing lists, blockquotes, code blocks, headings, horizontal rules or nested tables are still skipped.
 func WithNewlineBehavior(behavior NewlineBehavior) option {
 	return func(p *tablePlugin) error {
 		switch behavior {

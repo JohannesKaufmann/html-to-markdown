@@ -756,9 +756,9 @@ A12
 </table>
 			`,
 			expected: `
-|               |                                                                              |
-|---------------|------------------------------------------------------------------------------|
-| access\_token | The token for the request.<br /><br /><br /><br />It expires after one hour. |
+|               |                                                                  |
+|---------------|------------------------------------------------------------------|
+| access\_token | The token for the request.<br /><br />It expires after one hour. |
 			`,
 		},
 		{
@@ -775,9 +775,9 @@ A12
 </table>
 			`,
 			expected: `
-|               |                                                       |
-|---------------|-------------------------------------------------------|
-| Opening hours | Monday to Friday<br /><br /><br /><br />9:00 to 17:00 |
+|               |                                           |
+|---------------|-------------------------------------------|
+| Opening hours | Monday to Friday<br /><br />9:00 to 17:00 |
 			`,
 		},
 		{
@@ -794,9 +794,9 @@ A12
 </table>
 			`,
 			expected: `
-|       |                                                    |
-|-------|----------------------------------------------------|
-| --out | Deprecated.<br /><br /><br />Use --output instead. |
+|       |                                              |
+|-------|----------------------------------------------|
+| --out | Deprecated.<br /><br />Use --output instead. |
 			`,
 		},
 		{
@@ -813,9 +813,9 @@ A12
 </table>
 			`,
 			expected: `
-|         |                                                  |
-|---------|--------------------------------------------------|
-| Address | Main Street 1<br /><br /><br />12345 Springfield |
+|         |                                            |
+|---------|--------------------------------------------|
+| Address | Main Street 1<br /><br />12345 Springfield |
 			`,
 		},
 	}
@@ -870,22 +870,22 @@ func TestOptionFunc_NewlineBehavior_CodeBlockMarker(t *testing.T) {
 			desc:     "with skip behavior",
 			behavior: NewlineBehaviorSkip,
 			expected: `
-|         |                     |
-|---------|---------------------|
-| Install | ~~~
+Install
+
+~~~
 npm install
-~~~ |
+~~~
 			`,
 		},
 		{
 			desc:     "with preserve behavior",
 			behavior: NewlineBehaviorPreserve,
 			expected: `
-|         |                     |
-|---------|---------------------|
-| Install | ~~~
+Install
+
+~~~
 npm install
-~~~ |
+~~~
 			`,
 		},
 	}
