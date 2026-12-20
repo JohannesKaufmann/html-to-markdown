@@ -29,8 +29,8 @@ var blockTagsWithoutSingleLine = map[string]bool{
 
 // The children of the elements above, that also need to be rendered as html tags.
 var blockChildTags = map[string]bool{
-	"li":    true,
-	"thead": true, "tbody": true, "tfoot": true, "tr": true, "th": true, "td": true,
+	"li":      true,
+	"caption": true, "thead": true, "tbody": true, "tfoot": true, "tr": true, "th": true, "td": true,
 }
 
 func (p *tablePlugin) handleRenderBlockInCell(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {

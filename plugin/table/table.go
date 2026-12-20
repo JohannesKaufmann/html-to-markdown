@@ -199,7 +199,9 @@ func (s *tablePlugin) Init(conv *converter.Converter) error {
 	conv.Register.EscapedChar('|')
 
 	conv.Register.Renderer(s.handleRender, converter.PriorityStandard)
-	conv.Register.Renderer(s.handleRenderBlockInCell, converter.PriorityEarly)
+	if s.newlineBehavior == NewlineBehaviorHTML {
+		conv.Register.Renderer(s.handleRenderBlockInCell, converter.PriorityEarly)
+	}
 
 	return nil
 }

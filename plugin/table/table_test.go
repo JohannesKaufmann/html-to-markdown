@@ -1132,9 +1132,9 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 </table>
 			`,
 			expected: `
-|       |                                                                            |
-|-------|----------------------------------------------------------------------------|
-| Phone | <table>Specs <tbody><tr><th>Weight</th><td>180 g</td></tr></tbody></table> |
+|       |                                                                                               |
+|-------|-----------------------------------------------------------------------------------------------|
+| Phone | <table><caption>Specs</caption> <tbody><tr><th>Weight</th><td>180 g</td></tr></tbody></table> |
 			`,
 		},
 		{
