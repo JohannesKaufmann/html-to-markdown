@@ -106,6 +106,12 @@ The  tag is used to embed an image.
     
 ```
 
+<!--multiple code tags inside pre (one per line)-->
+
+```
+line oneline two
+```
+
 <!--------------------------------------
     Whitespace &amp; Special Characters
 --------------------------------------->
