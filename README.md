@@ -222,7 +222,7 @@ Markdown tables can only have _one line_ per cell. With `table.WithNewlineBehavi
 
 - `"skip"` (default): The table is given up and its content is rendered as normal Markdown.
 - `"preserve"`: Line breaks and paragraphs become `<br />`. Tables with lists, blockquotes, code blocks, headings or nested tables are still skipped.
-- `"html"` (preferred): Like `"preserve"`, but those blocks are written as HTML tags with Markdown inside. That way the table is kept.
+- `"html"` (✨ preferred ✨): Like `"preserve"`, but those blocks are written as HTML tags with Markdown inside. That way the table is kept.
 
 If your Markdown renderer allows HTML (most do), use `"html"`:
 
