@@ -658,9 +658,9 @@ A12
 </table>
 			`,
 			expected: `
-|                |                |
-|----------------|----------------|
-| A11  <br />A12 | B11  <br />B12 |
+|              |              |
+|--------------|--------------|
+| A11<br />A12 | B11<br />B12 |
 `,
 		},
 		{
@@ -677,9 +677,9 @@ A12
 </table>
 			`,
 			expected: `
-|           |                                                 |
-|-----------|-------------------------------------------------|
-| --verbose | Print more output.  <br />Useful for debugging. |
+|           |                                               |
+|-----------|-----------------------------------------------|
+| --verbose | Print more output.<br />Useful for debugging. |
 			`,
 		},
 		{
@@ -696,9 +696,9 @@ A12
 </table>
 			`,
 			expected: `
-|          |                                                                |
-|----------|----------------------------------------------------------------|
-| --config | Path to the config file.  <br />  <br />Defaults to ./app.yaml |
+|          |                                                            |
+|----------|------------------------------------------------------------|
+| --config | Path to the config file.<br /><br />Defaults to ./app.yaml |
 			`,
 		},
 		{
@@ -715,9 +715,9 @@ A12
 </table>
 			`,
 			expected: `
-|                                |                                                                   |
-|--------------------------------|-------------------------------------------------------------------|
-| **Required**  <br />*since v2* | See the [auth docs](/docs/auth).  <br />*Optional* for local use. |
+|                              |                                                                 |
+|------------------------------|-----------------------------------------------------------------|
+| **Required**<br />*since v2* | See the [auth docs](/docs/auth).<br />*Optional* for local use. |
 			`,
 		},
 		{

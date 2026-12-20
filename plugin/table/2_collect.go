@@ -20,6 +20,18 @@ func containsNewline(b []byte) bool {
 	return bytes.Contains(b, []byte("\n"))
 }
 
+// replaceNewlinesWithBreaks replaces the newlines with "<br />" tags.
+//
+// A "<br>" is rendered as a markdown hard line break ("  \n"). The trailing
+// spaces are only needed for the markdown syntax, so we remove them.
+func replaceNewlinesWithBreaks(content []byte) []byte {
+	lines := bytes.Split(content, []byte("\n"))
+	for i := range lines {
+		lines[i] = bytes.TrimRight(lines[i], " ")
+	}
+	return bytes.Join(lines, []byte("<br />"))
+}
+
 func hasProblematicChildNode(node *html.Node) bool {
 	problematicNode := dom.FindFirstNode(node, func(n *html.Node) bool {
 		name := dom.NodeName(n)
@@ -103,8 +115,7 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 		for j, cell := range cells {
 			if containsNewline(cell) {
 				if p.newlineBehavior == NewlineBehaviorPreserve {
-					// Replace newlines with <br /> tags
-					rows[i][j] = bytes.ReplaceAll(cell, []byte("\n"), []byte("<br />"))
+					rows[i][j] = replaceNewlinesWithBreaks(cell)
 					continue
 				}
 				// We're configured to skip tables with newlines, return nil
