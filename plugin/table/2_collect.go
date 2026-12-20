@@ -49,21 +49,7 @@ func replaceNewlinesWithBreaks(content []byte) []byte {
 
 func hasProblematicChildNode(node *html.Node) bool {
 	problematicNode := dom.FindFirstNode(node, func(n *html.Node) bool {
-		name := dom.NodeName(n)
-
-		if dom.NameIsHeading(name) {
-			return true
-		}
-		switch name {
-		case "table":
-			// This will be caught with the newline check anyway.
-			// But we can safe some effort by aborting early...
-			return true
-		case "hr", "ul", "ol", "blockquote", "pre":
-			return true
-		}
-
-		return false
+		return blockTagsWithoutSingleLine[dom.NodeName(n)]
 	})
 
 	return problematicNode != nil
@@ -102,9 +88,10 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 			return nil
 		}
 	}
-	if hasProblematicChildNode(node) {
+	if p.newlineBehavior != NewlineBehaviorHTML && hasProblematicChildNode(node) {
 		// There are certain nodes (e.g. <hr />) that cannot be in a table.
 		// If we found one, we unfortunately cannot convert the table.
+		// (With NewlineBehaviorHTML they are rendered as html tags instead.)
 		//
 		// Note: It is okay for a block node (e.g. <div>) to be in a table.
 		//       However once it causes multiple lines, it does not work anymore.
@@ -136,7 +123,7 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 			}
 
 			if containsNewline(cell) {
-				if p.newlineBehavior == NewlineBehaviorPreserve {
+				if p.newlineBehavior == NewlineBehaviorPreserve || p.newlineBehavior == NewlineBehaviorHTML {
 					rows[i][j] = replaceNewlinesWithBreaks(cell)
 					continue
 				}
@@ -203,9 +190,15 @@ func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, row
 	cellContents := make([][]byte, 0, len(cellNodes))
 	modifications := make([]modification, 0)
 
+	if p.newlineBehavior == NewlineBehaviorHTML {
+		ctx = ctx.WithValue(ctxKeyBlockAsHTML, true)
+	}
+
 	for index, cellNode := range cellNodes {
 		var buf bytes.Buffer
-		ctx.RenderNodes(ctx, &buf, cellNode)
+		// Note: Only the children are rendered, the cell itself
+		// is not written as an html tag by handleRenderBlockInCell.
+		ctx.RenderChildNodes(ctx, &buf, cellNode)
 
 		content := buf.Bytes()
 		content = bytes.TrimSpace(content)

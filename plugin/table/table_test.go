@@ -927,7 +927,8 @@ npm install
 	}
 }
 
-// Block content (e.g. lists or code blocks) inside of table cells.
+// Block content (e.g. lists or code blocks) inside of table cells,
+// with the "html" newline behavior.
 //
 // Note: The "~~~" fence is used so that the expected output
 // can be written with raw strings (which cannot contain backticks).
@@ -948,10 +949,9 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 </table>
 			`,
 			expected: `
-Features
-
-- Fast
-- **Free** and [open source](/license)
+|          |                                                                     |
+|----------|---------------------------------------------------------------------|
+| Features | <ul><li>Fast</li><li>**Free** and [open source](/license)</li></ul> |
 			`,
 		},
 		{
@@ -965,10 +965,9 @@ Features
 </table>
 			`,
 			expected: `
-Formats Supported formats:
-
-- PNG
-- JPEG
+|         |                                                      |
+|---------|------------------------------------------------------|
+| Formats | Supported formats:<ul><li>PNG</li><li>JPEG</li></ul> |
 			`,
 		},
 		{
@@ -982,10 +981,9 @@ Formats Supported formats:
 </table>
 			`,
 			expected: `
-Release
-
-3. Run the tests
-4. Tag the version
+|         |                                                                   |
+|---------|-------------------------------------------------------------------|
+| Release | <ol start="3"><li>Run the tests</li><li>Tag the version</li></ol> |
 			`,
 		},
 		{
@@ -999,13 +997,9 @@ Release
 </table>
 			`,
 			expected: `
-Platforms
-
-- Desktop
-  
-  - Windows
-  - macOS
-- Mobile
+|           |                                                                                 |
+|-----------|---------------------------------------------------------------------------------|
+| Platforms | <ul><li>Desktop<ul><li>Windows</li><li>macOS</li></ul></li><li>Mobile</li></ul> |
 			`,
 		},
 		{
@@ -1019,11 +1013,9 @@ Platforms
 </table>
 			`,
 			expected: `
-Steps
-
-- Download the file.
-  
-  Check the checksum.
+|       |                                                                     |
+|-------|---------------------------------------------------------------------|
+| Steps | <ul><li>Download the file.<br /><br />Check the checksum.</li></ul> |
 			`,
 		},
 		{
@@ -1037,10 +1029,9 @@ Steps
 </table>
 			`,
 			expected: `
-Operators
-
-- a | b
-- a || b
+|           |                                           |
+|-----------|-------------------------------------------|
+| Operators | <ul><li>a \| b</li><li>a \|\| b</li></ul> |
 			`,
 		},
 		{
@@ -1054,9 +1045,9 @@ Operators
 </table>
 			`,
 			expected: `
-Warning
-
-> Do not use this in *production*.
+|         |                                                           |
+|---------|-----------------------------------------------------------|
+| Warning | <blockquote>Do not use this in *production*.</blockquote> |
 			`,
 		},
 		{
@@ -1070,11 +1061,9 @@ Warning
 </table>
 			`,
 			expected: `
-v1
-
-### Deprecated
-
-Use [v2](/v2) instead.
+|    |                                           |
+|----|-------------------------------------------|
+| v1 | <h3>Deprecated</h3>Use [v2](/v2) instead. |
 			`,
 		},
 		{
@@ -1088,11 +1077,9 @@ Use [v2](/v2) instead.
 </table>
 			`,
 			expected: `
-Notes Before the update
-
-* * *
-
-After the update
+|       |                                         |
+|-------|-----------------------------------------|
+| Notes | Before the update<hr />After the update |
 			`,
 		},
 		{
@@ -1108,13 +1095,9 @@ After the update
 </table>
 			`,
 			expected: `
-Go
-
-~~~go
-if a < b || *c {
-	return [x](y)
-}
-~~~
+|    |                                                                                               |
+|----|-----------------------------------------------------------------------------------------------|
+| Go | <pre><code class="language-go">if a &lt; b \|\| \*c {<br />	return \[x](y)<br />}</code></pre> |
 			`,
 		},
 		{
@@ -1128,12 +1111,9 @@ if a < b || *c {
 </table>
 			`,
 			expected: `
-Install
-
-~~~
-npm install
-npm test
-~~~
+|         |                                                   |
+|---------|---------------------------------------------------|
+| Install | <pre><code>npm install<br />npm test</code></pre> |
 			`,
 		},
 		{
@@ -1152,11 +1132,9 @@ npm test
 </table>
 			`,
 			expected: `
-Laptop
-
-| Weight  | 1.2 kg   |
-|---------|----------|
-| Battery | 12 hours |
+|        |                                                                                                                  |
+|--------|------------------------------------------------------------------------------------------------------------------|
+| Laptop | <table><tbody><tr><th>Weight</th><td>1.2 kg</td></tr> <tr><th>Battery</th><td>12 hours</td></tr></tbody></table> |
 			`,
 		},
 	}
@@ -1170,7 +1148,7 @@ Laptop
 						commonmark.WithCodeBlockFence("~~~"),
 					),
 					NewTablePlugin(
-						WithNewlineBehavior(NewlineBehaviorPreserve),
+						WithNewlineBehavior(NewlineBehaviorHTML),
 					),
 				),
 			)
