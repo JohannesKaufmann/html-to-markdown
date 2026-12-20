@@ -370,6 +370,142 @@ content
 ```
 
 <!--------------------------------------
+    Languages: Highlighting Libraries
+--------------------------------------->
+
+<!--highlight.js-->
+
+```go
+return nil
+```
+
+<!--prism-->
+
+```go
+return nil
+```
+
+<!--google code prettify-->
+
+```go
+return nil
+```
+
+<!--stackoverflow-->
+
+```go
+return nil
+```
+
+<!--wordpress (gutenberg)-->
+
+```go
+return nil
+```
+
+<!--docusaurus (prism)-->
+
+```go
+return nil
+```
+
+<!--hugo (chroma) with data-lang-->
+
+```go
+return nil
+```
+
+<!--wechat (data-lang)-->
+
+```
+return nil
+```
+
+<!--astro (expressive code)-->
+
+```
+return nil
+```
+
+<!--rehype-pretty-code-->
+
+```
+return nil
+```
+
+<!--vitepress (shiki)-->
+
+go
+
+```
+return nil
+```
+
+<!--mkdocs material (pygments)-->
+
+```
+return nil
+```
+
+<!--jekyll (kramdown + rouge)-->
+
+```
+return nil
+```
+
+<!--github-->
+
+```
+return nil
+```
+
+<!--sphinx (pygments)-->
+
+```
+return nil
+```
+
+<!--pandoc-->
+
+```
+return nil
+```
+
+<!--rustdoc-->
+
+```
+return None;
+```
+
+<!--mdn (brush)-->
+
+js
+
+```
+return null;
+```
+
+<!--NOT a language: "lang-en" is the natural language of the content-->
+
+Run this:
+
+```
+return nil
+```
+
+<!--NOT a language: the lang attribute is the natural language-->
+
+```
+return nil
+```
+
+<!--NOT a language: just "highlight"-->
+
+```
+return nil
+```
+
+<!--------------------------------------
             With Highlighting
 --------------------------------------->
 
