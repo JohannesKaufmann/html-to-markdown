@@ -694,7 +694,7 @@ A12
 //
 // Note: The "~~~" fence is used so that the expected output
 // can be written with raw strings (which cannot contain backticks).
-func TestOptionFunc_NewlineBehaviorCodeBlocks(t *testing.T) {
+func TestOptionFunc_NewlineBehavior_CodeBlocks(t *testing.T) {
 	testCases := []struct {
 		desc     string
 		input    string
@@ -711,9 +711,11 @@ func TestOptionFunc_NewlineBehaviorCodeBlocks(t *testing.T) {
 </table>
 			`,
 			expected: `
-|         |                               |
-|---------|-------------------------------|
-| install | ~~~<br />npm install<br />~~~ |
+install
+
+~~~
+npm install
+~~~
 			`,
 		},
 		{
@@ -728,10 +730,12 @@ npm test</pre></td>
 </table>
 			`,
 			expected: `
-|      |                                        |
-|------|----------------------------------------|
-| test | ~~~<br />npm install
-npm test<br />~~~ |
+test
+
+~~~
+npm install
+npm test
+~~~
 			`,
 		},
 		{
@@ -745,10 +749,12 @@ npm test<br />~~~ |
 </table>
 			`,
 			expected: `
-|      |                                        |
-|------|----------------------------------------|
-| test | ~~~<br />npm install
-npm test<br />~~~ |
+test
+
+~~~
+npm install
+npm test
+~~~
 			`,
 		},
 		{
@@ -766,13 +772,15 @@ npm test<br />~~~ |
 </table>
 			`,
 			expected: `
-|    |                                                                   |
-|----|-------------------------------------------------------------------|
-| Go | ~~~go<br />func main() {
+Go
+
+~~~go
+func main() {
 	fmt.Println("hi")
 
 	os.Exit(0)
-}<br />~~~ |
+}
+~~~
 			`,
 		},
 		{
@@ -787,10 +795,12 @@ make test</pre></td>
 </table>
 			`,
 			expected: `
-|       |                                                             |
-|-------|-------------------------------------------------------------|
-| build | Run this:<br /><br />~~~<br />make build
-make test<br />~~~ |
+build Run this:
+
+~~~
+make build
+make test
+~~~
 			`,
 		},
 		{
@@ -805,10 +815,12 @@ echo done</pre></td>
 </table>
 			`,
 			expected: `
-|      |                                                       |
-|------|-------------------------------------------------------|
-| bash | ~~~<br />cat file.txt | grep error
-echo done<br />~~~ |
+bash
+
+~~~
+cat file.txt | grep error
+echo done
+~~~
 			`,
 		},
 	}
