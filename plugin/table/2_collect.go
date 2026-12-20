@@ -178,7 +178,12 @@ func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, row
 		content = bytes.TrimSpace(content)
 
 		// The character "|" inside the content would mistakenly be recognized as part of the table. So we have to escape it.
-		content = bytes.Replace(content, []byte{byte(marker.MarkerEscaping), '|'}, []byte(`\|`), -1)
+		//
+		// This applies to *every* "|" inside the cell — not just the ones in the text
+		// (which are marked by the escaping) but also e.g. inside of inline code,
+		// a link title or an image alt. Inside of a table, "\|" is also valid in those places.
+		content = bytes.ReplaceAll(content, []byte{byte(marker.MarkerEscaping), '|'}, []byte(`|`))
+		content = bytes.ReplaceAll(content, []byte(`|`), []byte(`\|`))
 		content = ctx.UnEscapeContent(content)
 
 		cellContents = append(cellContents, content)

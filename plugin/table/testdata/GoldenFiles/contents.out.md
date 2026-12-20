@@ -78,16 +78,16 @@ npm test
 |----------|-------------------------------------------------|
 | a \| b   | Bitwise OR of **a \| b** and [a \| b](/docs/or) |
 
-| Operator                | Example                     |
-|-------------------------|-----------------------------|
-| Logical OR              | `a || b`                    |
-| Pipe                    | `cat access.log | grep 404` |
-| Only a pipe             | `|`                         |
-| Escaped pipe in a regex | `a\|b`                      |
-| Keyboard                | `Ctrl` \| `Alt`             |
+| Operator                | Example                      |
+|-------------------------|------------------------------|
+| Logical OR              | `a \|\| b`                   |
+| Pipe                    | `cat access.log \| grep 404` |
+| Only a pipe             | `\|`                         |
+| Escaped pipe in a regex | `a\\|b`                      |
+| Keyboard                | `Ctrl` \| `Alt`              |
 
-| Type                  | Example                                       |
-|-----------------------|-----------------------------------------------|
-| Link                  | [Shell docs](/docs/shell "Shell | Reference") |
-| Link with pipe in url | [Search](https://example.com/search?q=a%7Cb)  |
-| Image                 | ![Build | Test | Deploy](/img/pipeline.png)   |
+| Type                  | Example                                        |
+|-----------------------|------------------------------------------------|
+| Link                  | [Shell docs](/docs/shell "Shell \| Reference") |
+| Link with pipe in url | [Search](https://example.com/search?q=a%7Cb)   |
+| Image                 | ![Build \| Test \| Deploy](/img/pipeline.png)  |
