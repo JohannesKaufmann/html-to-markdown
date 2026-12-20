@@ -1117,6 +1117,38 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 			`,
 		},
 		{
+			desc: "a code block with one code tag per line",
+			input: `
+<table>
+  <tr>
+    <td>Install</td>
+    <td><pre><code>npm install</code><code>npm test</code></pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                             |
+|---------|---------------------------------------------|
+| Install | <pre><code>npm installnpm test</code></pre> |
+			`,
+		},
+		{
+			desc: "a code block with one div per line",
+			input: `
+<table>
+  <tr>
+    <td>Install</td>
+    <td><pre><div>npm install</div><div>npm test</div></pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                             |
+|---------|---------------------------------------------|
+| Install | <pre><code>npm installnpm test</code></pre> |
+			`,
+		},
+		{
 			desc: "a nested table with caption",
 			input: `
 <table>

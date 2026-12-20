@@ -134,6 +134,19 @@ line one
 line two
 ```
 
+<!--div tag between text inside pre-->
+
+```
+line one
+line twoline three
+```
+
+<!--paragraphs inside pre-->
+
+```
+line oneline two
+```
+
 <!--------------------------------------
     Whitespace &amp; Special Characters
 --------------------------------------->
