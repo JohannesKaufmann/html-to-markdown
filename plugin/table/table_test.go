@@ -5,10 +5,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/tester"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/base"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
+	"golang.org/x/net/html"
 )
 
 func TestGoldenFiles(t *testing.T) {
@@ -739,6 +742,82 @@ A12
 | --quiet | Print nothing. |
 			`,
 		},
+		{
+			desc: "with preserve behavior and paragraphs",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>access_token</td>
+    <td><p>The token for the request.</p><p>It expires after one hour.</p></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|               |                                                                              |
+|---------------|------------------------------------------------------------------------------|
+| access\_token | The token for the request.<br /><br /><br /><br />It expires after one hour. |
+			`,
+		},
+		{
+			desc: "with preserve behavior and divs",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>Opening hours</td>
+    <td><div>Monday to Friday</div><div>9:00 to 17:00</div></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|               |                                                       |
+|---------------|-------------------------------------------------------|
+| Opening hours | Monday to Friday<br /><br /><br /><br />9:00 to 17:00 |
+			`,
+		},
+		{
+			desc: "with preserve behavior and br before a paragraph",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>--out</td>
+    <td>Deprecated.<br><p>Use --output instead.</p></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                                    |
+|-------|----------------------------------------------------|
+| --out | Deprecated.<br /><br /><br />Use --output instead. |
+			`,
+		},
+		{
+			desc: "with preserve behavior and three br",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>Address</td>
+    <td>Main Street 1<br><br><br>12345 Springfield</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                                  |
+|---------|--------------------------------------------------|
+| Address | Main Street 1<br /><br /><br />12345 Springfield |
+			`,
+		},
 	}
 
 	for _, tC := range testCases {
@@ -765,6 +844,85 @@ A12
 
 			// The markdown must also be recognized as the same table by a GFM parser.
 			assertTableWithGFM(t, tC.input, output)
+		})
+	}
+}
+
+// A custom renderer (e.g. from another plugin) can write a code block
+// with the code block newline marker. That marker is only replaced
+// with a real newline at the very end, so the table plugin cannot see it
+// as a newline. The table must not be broken by it.
+func TestOptionFunc_NewlineBehavior_CodeBlockMarker(t *testing.T) {
+	const input = `
+<table>
+  <tr>
+    <td>Install</td>
+    <td><code-sample>npm install</code-sample></td>
+  </tr>
+</table>
+`
+	testCases := []struct {
+		desc     string
+		behavior NewlineBehavior
+		expected string
+	}{
+		{
+			desc:     "with skip behavior",
+			behavior: NewlineBehaviorSkip,
+			expected: `
+|         |                     |
+|---------|---------------------|
+| Install | ~~~
+npm install
+~~~ |
+			`,
+		},
+		{
+			desc:     "with preserve behavior",
+			behavior: NewlineBehaviorPreserve,
+			expected: `
+|         |                     |
+|---------|---------------------|
+| Install | ~~~
+npm install
+~~~ |
+			`,
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(),
+					NewTablePlugin(
+						WithNewlineBehavior(tC.behavior),
+					),
+				),
+			)
+			conv.Register.RendererFor("code-sample", converter.TagTypeBlock, func(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+				w.WriteString("\n\n~~~")
+				w.Write(marker.BytesMarkerCodeBlockNewline)
+				w.WriteString(dom.CollectText(n))
+				w.Write(marker.BytesMarkerCodeBlockNewline)
+				w.WriteString("~~~\n\n")
+				return converter.RenderSuccess
+			}, converter.PriorityStandard)
+
+			output, err := conv.ConvertString(input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, input, output)
 		})
 	}
 }
