@@ -112,6 +112,28 @@ The  tag is used to embed an image.
 line oneline two
 ```
 
+<!--multiple code tags inside pre (newline already in the text)-->
+
+```
+line one
+line two
+```
+
+<!--multiple code tags inside pre (newline between the tags)-->
+
+```
+line one
+line two
+```
+
+<!--div tags inside pre (one per line)-->
+
+```
+
+line one
+line two
+```
+
 <!--------------------------------------
     Whitespace &amp; Special Characters
 --------------------------------------->
