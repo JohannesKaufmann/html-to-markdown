@@ -180,7 +180,7 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 		return nil
 	}
 
-	cellNodes := dom.FindAllNodes(firstRow, func(node *html.Node) bool {
+	cellNodes := findAllInTable(firstRow, func(node *html.Node) bool {
 		name := dom.NodeName(node)
 		return name == "th" || name == "td"
 	})
@@ -195,7 +195,7 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 	return alignments
 }
 func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, rowNode *html.Node) ([][]byte, []modification) {
-	cellNodes := dom.FindAllNodes(rowNode, func(node *html.Node) bool {
+	cellNodes := findAllInTable(rowNode, func(node *html.Node) bool {
 		name := dom.NodeName(node)
 		return name == "th" || name == "td"
 	})
@@ -272,7 +272,7 @@ func (p *tablePlugin) collectRows(ctx converter.Context, headerRowNode *html.Nod
 }
 
 func collectCaption(ctx converter.Context, node *html.Node) []byte {
-	captionNode := dom.FindFirstNode(node, func(node *html.Node) bool {
+	captionNode := findFirstInTable(node, func(node *html.Node) bool {
 		return node.DataAtom == atom.Caption
 	})
 	if captionNode == nil {

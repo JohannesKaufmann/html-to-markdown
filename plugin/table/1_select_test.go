@@ -213,12 +213,12 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ ├─td
 │ │ │ │ │ ├─table
 │ │ │ │ │ │ ├─tbody
-│ │ │ │ │ │ │ ├─tr (__test_header_row__="true")
+│ │ │ │ │ │ │ ├─tr
 │ │ │ │ │ │ │ │ ├─th
 │ │ │ │ │ │ │ │ │ ├─#text "Weight"
 │ │ │ │ │ │ │ │ ├─td
 │ │ │ │ │ │ │ │ │ ├─#text "1.2 kg"
-│ │ │ │ │ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ │ │ │ │ ├─tr
 │ │ │ │ │ │ │ │ ├─th
 │ │ │ │ │ │ │ │ │ ├─#text "Battery"
 │ │ │ │ │ │ │ │ ├─td
