@@ -184,6 +184,52 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ │ ├─#text "25"
 			`,
 		},
+		{
+			desc: "with nested table",
+			input: `
+<table>
+  <tr>
+    <td>Laptop</td>
+    <td>
+      <table>
+        <tr><th>Weight</th><td>1.2 kg</td></tr>
+        <tr><th>Battery</th><td>12 hours</td></tr>
+      </table>
+    </td>
+  </tr>
+  <tr>
+    <td>Tablet</td>
+    <td>0.5 kg</td>
+  </tr>
+</table>
+			`,
+			expected: `
+├─body
+│ ├─table
+│ │ ├─tbody
+│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ │ ├─td
+│ │ │ │ │ ├─#text "Laptop"
+│ │ │ │ ├─td
+│ │ │ │ │ ├─table
+│ │ │ │ │ │ ├─tbody
+│ │ │ │ │ │ │ ├─tr (__test_header_row__="true")
+│ │ │ │ │ │ │ │ ├─th
+│ │ │ │ │ │ │ │ │ ├─#text "Weight"
+│ │ │ │ │ │ │ │ ├─td
+│ │ │ │ │ │ │ │ │ ├─#text "1.2 kg"
+│ │ │ │ │ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ │ │ │ │ │ ├─th
+│ │ │ │ │ │ │ │ │ ├─#text "Battery"
+│ │ │ │ │ │ │ │ ├─td
+│ │ │ │ │ │ │ │ │ ├─#text "12 hours"
+│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ │ ├─td
+│ │ │ │ │ ├─#text "Tablet"
+│ │ │ │ ├─td
+│ │ │ │ │ ├─#text "0.5 kg"
+			`,
+		},
 	}
 	for _, run := range runs {
 		t.Run(run.desc, func(t *testing.T) {
