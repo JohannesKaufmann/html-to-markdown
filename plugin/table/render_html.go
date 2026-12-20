@@ -6,6 +6,7 @@ import (
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/domutils"
 	"golang.org/x/net/html"
 )
 
@@ -68,8 +69,7 @@ func (p *tablePlugin) handleRenderBlockInCell(ctx converter.Context, w converter
 // The content of the code block must stay exactly the same. But the content of
 // html tags is still parsed as markdown, so we need to escape it.
 func renderCodeBlockAsHTML(ctx converter.Context, w converter.Writer, n *html.Node) {
-	code, language := collectCode(n)
-	code = strings.TrimSuffix(code, "\n")
+	code, language := domutils.CollectCodeBlock(n)
 
 	escaped := htmlTextEscaper.Replace(code)
 	content := ctx.EscapeContent([]byte(escaped))
@@ -85,31 +85,3 @@ func renderCodeBlockAsHTML(ctx converter.Context, w converter.Writer, n *html.No
 }
 
 var htmlTextEscaper = strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
-
-func collectCode(n *html.Node) (code string, language string) {
-	var buf strings.Builder
-
-	var walk func(n *html.Node)
-	walk = func(n *html.Node) {
-		switch {
-		case n.Type == html.TextNode:
-			buf.WriteString(n.Data)
-			return
-		case n.Type == html.ElementNode && n.Data == "br":
-			buf.WriteString("\n")
-			return
-		case n.Type == html.ElementNode && language == "":
-			for _, class := range dom.GetClasses(n) {
-				if lang, ok := strings.CutPrefix(class, "language-"); ok {
-					language = lang
-				}
-			}
-		}
-		for c := n.FirstChild; c != nil; c = c.NextSibling {
-			walk(c)
-		}
-	}
-	walk(n)
-
-	return buf.String(), language
-}

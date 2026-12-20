@@ -26,7 +26,8 @@ func CollectCodeBlock(n *html.Node) (code string, language string) {
 //   - some websites use one code tag per line (and use css to display them as blocks),
 //     so a code tag that directly follows another code tag starts on a new line.
 //
-// Everything else (spaces, tabs, newlines) is kept exactly as it is.
+// Comments, style, script and textarea tags are removed.
+// All the text (spaces, tabs, newlines) is kept exactly as it is.
 func CollectCodeText(n *html.Node) string {
 	c := codeCollector{}
 	c.walk(n)

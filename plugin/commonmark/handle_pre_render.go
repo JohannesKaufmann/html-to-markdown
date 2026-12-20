@@ -39,6 +39,21 @@ func nameIsInlineCode(node *html.Node) bool {
 	return name == "code" || name == "var" || name == "samp" || name == "kbd" || name == "tt"
 }
 
+// nameIsInlineCodeOutsidePre is used for merging adjacent code tags.
+// Inside a pre the code tags are often used for separate lines,
+// e.g. <pre><code>a</code><code>b</code></pre>, so they should not be merged.
+func nameIsInlineCodeOutsidePre(node *html.Node) bool {
+	if !nameIsInlineCode(node) {
+		return false
+	}
+	for p := node.Parent; p != nil; p = p.Parent {
+		if nameIsPre(p) {
+			return false
+		}
+	}
+	return true
+}
+
 func nameIsLink(node *html.Node) bool {
 	return dom.NodeName(node) == "a"
 }
@@ -78,7 +93,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	domutils.RemoveLineNumberTables(ctx, doc)
 	domutils.RemoveEmptyCode(ctx, doc)
 	domutils.SwapTags(ctx, doc, nameIsInlineCode, nameIsPre)
-	domutils.MergeAdjacent(doc, nameIsInlineCode)
+	domutils.MergeAdjacent(doc, nameIsInlineCodeOutsidePre)
 
 	domutils.AddSpace(ctx, doc, nameIsBoldOrItalic, nameIsInlineCode)
 

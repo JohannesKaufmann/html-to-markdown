@@ -5,8 +5,8 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/domutils"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
@@ -16,7 +16,7 @@ func (c *commonmark) renderInlineCode(_ converter.Context, w converter.Writer, n
 	// TODO: configure delimeter in options?
 	fenceChar := '`'
 
-	codeContent, _ := getCodeWithoutTags(n)
+	codeContent := []byte(domutils.CollectCodeText(n))
 
 	// TODO: debug flag?
 	if len(codeContent) == 0 {
@@ -65,85 +65,23 @@ func (c *commonmark) renderInlineCode(_ converter.Context, w converter.Writer, n
 	return converter.RenderSuccess
 }
 func (c *commonmark) renderBlockCode(_ converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
-	code, infoString := getCodeWithoutTags(n)
-
-	if bytes.HasSuffix(code, []byte("\n")) {
-		code = code[:len(code)-1]
-	}
+	code, language := domutils.CollectCodeBlock(n)
 
 	fenceChar, _ := utf8.DecodeRuneInString(c.CodeBlockFence)
-	fence := textutils.CalculateCodeFence(fenceChar, string(code))
+	fence := textutils.CalculateCodeFence(fenceChar, code)
 
 	// We want to keep the original content inside the code block untouched.
 	// Because multiple newlines would be trimmed, we temporarily replace it with another character.
-	code = bytes.ReplaceAll(code, []byte("\n"), marker.BytesMarkerCodeBlockNewline)
+	code = strings.ReplaceAll(code, "\n", string(marker.MarkerCodeBlockNewline))
 
 	w.WriteString("\n\n")
 	w.WriteString(fence)
-	w.WriteString(infoString)
+	w.WriteString(language)
 	w.WriteRune('\n')
-	w.Write(code)
+	w.WriteString(code)
 	w.WriteRune('\n')
 	w.WriteString(fence)
 	w.WriteString("\n\n")
 
 	return converter.RenderSuccess
-}
-
-func getCodeLanguage(n *html.Node) string {
-	class := dom.GetAttributeOr(n, "class", "")
-
-	parts := strings.Split(class, " ")
-	for _, part := range parts {
-		if !strings.Contains(part, "language-") && !strings.Contains(part, "lang-") {
-			continue
-		}
-
-		part = strings.Replace(part, "language-", "", 1)
-		part = strings.Replace(part, "lang-", "", 1)
-
-		return part
-	}
-
-	return ""
-}
-func getCodeWithoutTags(startNode *html.Node) ([]byte, string) {
-	var buf bytes.Buffer
-	var infoString string
-
-	var f func(*html.Node)
-	f = func(n *html.Node) {
-		if n.Type == html.ElementNode && (n.Data == "code" || n.Data == "pre") {
-
-			// TODO: what if multiple elements have an info string?
-			if infoString == "" {
-				infoString = getCodeLanguage(n)
-			}
-		}
-
-		// - - - //
-
-		if n.Type == html.ElementNode && (n.Data == "style" || n.Data == "script" || n.Data == "textarea") {
-			return
-		}
-		if n.Type == html.ElementNode && (n.Data == "br" || n.Data == "div") {
-			buf.WriteString("\n")
-		}
-
-		if n.Type == html.TextNode {
-			// if strings.TrimSpace(n.Data) == "" && strings.Contains(n.Data, "\n") {
-			// 	buf.WriteString("\n")
-			// }
-			buf.WriteString(n.Data)
-			return
-		}
-
-		for c := n.FirstChild; c != nil; c = c.NextSibling {
-			f(c)
-		}
-	}
-
-	f(startNode)
-
-	return buf.Bytes(), infoString
 }

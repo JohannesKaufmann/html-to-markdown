@@ -1127,9 +1127,9 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 </table>
 			`,
 			expected: `
-|         |                                             |
-|---------|---------------------------------------------|
-| Install | <pre><code>npm installnpm test</code></pre> |
+|         |                                                   |
+|---------|---------------------------------------------------|
+| Install | <pre><code>npm install<br />npm test</code></pre> |
 			`,
 		},
 		{
@@ -1143,9 +1143,9 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 </table>
 			`,
 			expected: `
-|         |                                             |
-|---------|---------------------------------------------|
-| Install | <pre><code>npm installnpm test</code></pre> |
+|         |                                                   |
+|---------|---------------------------------------------------|
+| Install | <pre><code>npm install<br />npm test</code></pre> |
 			`,
 		},
 		{

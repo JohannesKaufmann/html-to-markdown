@@ -109,7 +109,8 @@ The  tag is used to embed an image.
 <!--multiple code tags inside pre (one per line)-->
 
 ```
-line oneline two
+line one
+line two
 ```
 
 <!--multiple code tags inside pre (newline already in the text)-->
@@ -129,7 +130,6 @@ line two
 <!--div tags inside pre (one per line)-->
 
 ```
-
 line one
 line two
 ```
@@ -138,13 +138,15 @@ line two
 
 ```
 line one
-line twoline three
+line two
+line three
 ```
 
 <!--paragraphs inside pre-->
 
 ```
-line oneline two
+line one
+line two
 ```
 
 <!--------------------------------------
