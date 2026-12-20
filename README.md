@@ -216,6 +216,63 @@ These are the plugins located in the [plugin folder](/plugin):
 > [!NOTE]  
 > Not all the plugins from v1 are already ported to v2. These will soon be implemented...
 
+#### Table Plugin
+
+Markdown tables can only have _one line_ per cell. With `table.WithNewlineBehavior` you choose what happens to a table that has more than that in a cell:
+
+- `"skip"` (default): The table is given up and its content is rendered as normal Markdown.
+- `"preserve"`: Line breaks and paragraphs become `<br />`. Tables with lists, blockquotes, code blocks, headings or nested tables are still skipped.
+- `"html"` (preferred): Like `"preserve"`, but those blocks are written as HTML tags with Markdown inside. That way the table is kept.
+
+If your Markdown renderer allows HTML (most do), use `"html"`:
+
+```go
+conv := converter.NewConverter(
+    converter.WithPlugins(
+        base.NewBasePlugin(),
+        commonmark.NewCommonmarkPlugin(),
+        table.NewTablePlugin(
+            table.WithNewlineBehavior(table.NewlineBehaviorHTML),
+        ),
+    ),
+)
+```
+
+For example:
+
+```html
+<table>
+  <tr>
+    <th>Plan</th>
+    <th>Features</th>
+  </tr>
+  <tr>
+    <td>Free</td>
+    <td>Up to <strong>3</strong> projects.<br />Community support.</td>
+  </tr>
+  <tr>
+    <td>Pro</td>
+    <td>
+      <ul>
+        <li><strong>Unlimited</strong> projects</li>
+        <li>Email support</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+```
+
+```markdown
+| Plan | Features                                                       |
+| ---- | -------------------------------------------------------------- |
+| Free | Up to **3** projects.<br />Community support.                  |
+| Pro  | <ul><li>**Unlimited** projects</li><li>Email support</li></ul> |
+```
+
+There are more options (`WithSpanCellBehavior`, `WithCellPaddingBehavior`, `WithSkipEmptyRows`, `WithHeaderPromotion`, `WithPresentationTables`): see the [GoDoc](https://pkg.go.dev/github.com/JohannesKaufmann/html-to-markdown/v2/plugin/table), or use the `--opt-table-...` flags on the command line.
+
+---
+
 These are the plugins in other repositories:
 
 | Name                         | Description         |
