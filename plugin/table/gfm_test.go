@@ -25,33 +25,40 @@ var (
 // Rows where every cell is empty are ignored (a markdown table always needs a header row).
 //
 // If the markdown does not contain a table (e.g. because the table was skipped)
-// there is nothing to compare.
+// there is nothing to compare. If the outer table was skipped but a nested table
+// was converted, the nested table is compared.
 func checkTableWithGFM(input string, markdown string) error {
 	var buf bytes.Buffer
 	if err := gfmRenderer.Render(&buf, []byte(markdown), gfmParser.Parse([]byte(markdown))); err != nil {
 		return fmt.Errorf("error while rendering the markdown: %w", err)
 	}
 
-	got, err := collectTableText(buf.String())
+	gotTables, err := collectTablesText(buf.String())
 	if err != nil {
 		return err
 	}
-	if got == nil {
+	if len(gotTables) == 0 {
 		if strings.HasPrefix(strings.TrimSpace(markdown), "|") {
 			return fmt.Errorf("the markdown looks like a table but is not recognized as one")
 		}
 		return nil
 	}
 
-	expected, err := collectTableText(input)
+	expectedTables, err := collectTablesText(input)
 	if err != nil {
 		return err
 	}
 
-	if fmt.Sprintf("%q", expected) != fmt.Sprintf("%q", got) {
-		return fmt.Errorf("the rendered table is different\nexpected: %q\nbut got:  %q", expected, got)
+	got := fmt.Sprintf("%q", gotTables[0])
+	for _, expected := range expectedTables {
+		if fmt.Sprintf("%q", expected) == got {
+			return nil
+		}
 	}
-	return nil
+	if len(expectedTables) == 0 {
+		return fmt.Errorf("the input does not contain a table")
+	}
+	return fmt.Errorf("the rendered table is different\nexpected: %q\nbut got:  %s", expectedTables[0], got)
 }
 
 func assertTableWithGFM(t *testing.T, input string, markdown string) {
@@ -62,29 +69,32 @@ func assertTableWithGFM(t *testing.T, input string, markdown string) {
 	}
 }
 
-// collectTableText returns the text of every cell of the first table
-// (without whitespace). The cells of nested tables belong to their parent cell.
-func collectTableText(htmlInput string) ([][]string, error) {
+// collectTablesText returns the text of every cell (without whitespace)
+// for every table, in document order (an outer table before its nested tables).
+// The text of a nested table also belongs to the cell of its parent table.
+func collectTablesText(htmlInput string) ([][][]string, error) {
 	doc, err := xhtml.Parse(strings.NewReader(htmlInput))
 	if err != nil {
 		return nil, err
 	}
 
-	var table *xhtml.Node
+	var tables [][][]string
 	var find func(n *xhtml.Node)
 	find = func(n *xhtml.Node) {
-		for c := n.FirstChild; c != nil && table == nil; c = c.NextSibling {
+		for c := n.FirstChild; c != nil; c = c.NextSibling {
 			if c.Type == xhtml.ElementNode && c.Data == "table" {
-				table = c
-				return
+				tables = append(tables, collectTableText(c))
 			}
 			find(c)
 		}
 	}
 	find(doc)
-	if table == nil {
-		return nil, nil
-	}
+
+	return tables, nil
+}
+
+// collectTableText returns the text of every cell of the table (without whitespace).
+func collectTableText(table *xhtml.Node) [][]string {
 
 	var rows [][]string
 	var walk func(n *xhtml.Node)
@@ -120,7 +130,7 @@ func collectTableText(htmlInput string) ([][]string, error) {
 	}
 	walk(table)
 
-	return rows, nil
+	return rows
 }
 
 func textContent(n *xhtml.Node) string {
@@ -143,6 +153,7 @@ func TestCheckTableWithGFM(t *testing.T) {
 `
 	testCases := []struct {
 		desc      string
+		input     string
 		markdown  string
 		expectErr bool
 	}{
@@ -187,6 +198,11 @@ second line |
 			expectErr: true,
 		},
 		{
+			desc:     "outer table was skipped but the nested table was converted",
+			input:    "<table><tr><td>Laptop</td><td><table><tr><th>Weight</th><td>1.2 kg</td></tr></table></td></tr></table>",
+			markdown: "Laptop\n\n| Weight | 1.2 kg |\n|--------|--------|",
+		},
+		{
 			desc:      "looks like a table but is not one",
 			markdown:  "| Name | Example |\n| pipe | a |",
 			expectErr: true,
@@ -194,7 +210,11 @@ second line |
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
-			err := checkTableWithGFM(input, tC.markdown)
+			in := input
+			if tC.input != "" {
+				in = tC.input
+			}
+			err := checkTableWithGFM(in, tC.markdown)
 			if tC.expectErr && err == nil {
 				t.Error("expected an error but got none")
 			}
