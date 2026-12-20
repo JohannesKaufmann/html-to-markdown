@@ -658,10 +658,86 @@ A12
 </table>
 			`,
 			expected: `
-|                |                |
-|----------------|----------------|
-| A11  <br />A12 | B11  <br />B12 |
+|              |              |
+|--------------|--------------|
+| A11<br />A12 | B11<br />B12 |
 `,
+		},
+		{
+			desc: "with preserve behavior and spaces around br",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>--verbose</td>
+    <td>Print more output. <br> Useful for debugging.</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|           |                                               |
+|-----------|-----------------------------------------------|
+| --verbose | Print more output.<br />Useful for debugging. |
+			`,
+		},
+		{
+			desc: "with preserve behavior and multiple br",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>--config</td>
+    <td>Path to the config file.<br><br>Defaults to ./app.yaml</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|          |                                                            |
+|----------|------------------------------------------------------------|
+| --config | Path to the config file.<br /><br />Defaults to ./app.yaml |
+			`,
+		},
+		{
+			desc: "with preserve behavior and br between inline elements",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td><strong>Required</strong><br><em>since v2</em></td>
+    <td>See the <a href="/docs/auth">auth docs</a>.<br><em>Optional</em> for local use.</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|                              |                                                                 |
+|------------------------------|-----------------------------------------------------------------|
+| **Required**<br />*since v2* | See the [auth docs](/docs/auth).<br />*Optional* for local use. |
+			`,
+		},
+		{
+			desc: "with preserve behavior and br at the start and end",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td><br>--quiet<br></td>
+    <td><br>Print nothing.</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                |
+|---------|----------------|
+| --quiet | Print nothing. |
+			`,
 		},
 	}
 
