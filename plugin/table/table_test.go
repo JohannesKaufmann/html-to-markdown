@@ -1117,6 +1117,27 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 			`,
 		},
 		{
+			desc: "a nested table with caption",
+			input: `
+<table>
+  <tr>
+    <td>Phone</td>
+    <td>
+      <table>
+        <caption>Specs</caption>
+        <tr><th>Weight</th><td>180 g</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                                                            |
+|-------|----------------------------------------------------------------------------|
+| Phone | <table>Specs <tbody><tr><th>Weight</th><td>180 g</td></tr></tbody></table> |
+			`,
+		},
+		{
 			desc: "a nested table",
 			input: `
 <table>
@@ -1167,6 +1188,78 @@ func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
 
 			// The markdown must also be recognized as the same table by a GFM parser.
 			assertTableWithGFM(t, tC.input, output)
+		})
+	}
+}
+
+// A custom renderer for table cells (e.g. from another plugin) must still be used.
+func TestCustomCellRenderer(t *testing.T) {
+	const input = `
+<table>
+  <tr>
+    <th>User</th>
+    <th>Password</th>
+  </tr>
+  <tr>
+    <td>admin</td>
+    <td class="redact">hunter2</td>
+  </tr>
+</table>
+`
+	testCases := []struct {
+		desc     string
+		behavior NewlineBehavior
+		expected string
+	}{
+		{
+			desc:     "with skip behavior",
+			behavior: NewlineBehaviorSkip,
+			expected: `
+| User  | Password |
+|-------|----------|
+| admin | hunter2  |
+			`,
+		},
+		{
+			desc:     "with html behavior",
+			behavior: NewlineBehaviorHTML,
+			expected: `
+| User  | Password |
+|-------|----------|
+| admin | hunter2  |
+			`,
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(),
+					NewTablePlugin(
+						WithNewlineBehavior(tC.behavior),
+					),
+				),
+			)
+			conv.Register.RendererFor("td", converter.TagTypeBlock, func(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+				if !dom.HasClass(n, "redact") {
+					return converter.RenderTryNext
+				}
+				w.WriteString("[redacted]")
+				return converter.RenderSuccess
+			}, converter.PriorityEarly)
+
+			output, err := conv.ConvertString(input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
 		})
 	}
 }
