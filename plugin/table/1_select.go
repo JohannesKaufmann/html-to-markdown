@@ -6,11 +6,11 @@ import (
 )
 
 func selectHeaderRowNode(node *html.Node) *html.Node {
-	thead := dom.FindFirstNode(node, func(n *html.Node) bool {
+	thead := findFirstInTable(node, func(n *html.Node) bool {
 		return dom.NodeName(n) == "thead"
 	})
 	if thead != nil {
-		firstTr := dom.FindFirstNode(thead, func(n *html.Node) bool {
+		firstTr := findFirstInTable(thead, func(n *html.Node) bool {
 			return dom.NodeName(n) == "tr"
 		})
 		if firstTr != nil {
@@ -19,7 +19,7 @@ func selectHeaderRowNode(node *html.Node) *html.Node {
 		}
 	}
 
-	firstTh := dom.FindFirstNode(node, func(n *html.Node) bool {
+	firstTh := findFirstInTable(node, func(n *html.Node) bool {
 		return dom.NodeName(n) == "th"
 	})
 	if firstTh != nil {
@@ -30,21 +30,9 @@ func selectHeaderRowNode(node *html.Node) *html.Node {
 	return nil
 }
 func selectNormalRowNodes(tableNode *html.Node, selectedHeaderRowNode *html.Node) []*html.Node {
-	var collected []*html.Node
-
-	var finder func(node *html.Node)
-	finder = func(node *html.Node) {
-		name := dom.NodeName(node)
-		if name == "tr" && node != selectedHeaderRowNode {
-			// We want to make sure to not select the header row a *second* time.
-			collected = append(collected, node)
-		}
-
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			finder(child)
-		}
-	}
-	finder(tableNode)
-
-	return collected
+	// Note: The rows of a nested table belong to the nested table.
+	return findAllInTable(tableNode, func(node *html.Node) bool {
+		// We want to make sure to not select the header row a *second* time.
+		return dom.NodeName(node) == "tr" && node != selectedHeaderRowNode
+	})
 }

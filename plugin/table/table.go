@@ -45,15 +45,25 @@ type NewlineBehavior string
 const (
 	// NewlineBehaviorSkip skips tables with newlines in cells (default).
 	NewlineBehaviorSkip NewlineBehavior = "skip"
-	// NewlineBehaviorPreserve preserves newlines in cells.
+	// NewlineBehaviorPreserve preserves newlines in cells as html "<br />" tags.
 	NewlineBehaviorPreserve NewlineBehavior = "preserve"
+	// NewlineBehaviorHTML is like NewlineBehaviorPreserve, but block content
+	// (e.g. lists or code blocks) in cells is written as html tags.
+	NewlineBehaviorHTML NewlineBehavior = "html"
 )
 
 // WithNewlineBehavior configures how to handle newlines in table cells.
 // When set to NewlineBehaviorSkip (default), tables with newlines in cells are skipped.
-// When set to NewlineBehaviorPreserve, newlines are preserved in cells.
+// When set to NewlineBehaviorPreserve, newlines are preserved in cells as html "<br />" tags
+// (e.g. "first<br />second" for a line break and "first<br /><br />second" between paragraphs).
 //
 // Markdown tables don't support multiline content by default, so this provides a workaround to still convert tables with newlines.
+//
+// Note: Some content cannot be inside a markdown table cell, even with NewlineBehaviorPreserve.
+// Tables containing lists, blockquotes, code blocks, headings, horizontal rules or nested tables are still skipped.
+//
+// When set to NewlineBehaviorHTML, newlines are also preserved as "<br />" tags. Additionally that content
+// is written as html tags, with markdown inside (e.g. "<ul><li>**bold** [link](/a)</li></ul>"), so the table is not skipped.
 func WithNewlineBehavior(behavior NewlineBehavior) option {
 	return func(p *tablePlugin) error {
 		switch behavior {
@@ -61,7 +71,7 @@ func WithNewlineBehavior(behavior NewlineBehavior) option {
 			// Allow empty string to default to Skip
 			return nil
 
-		case NewlineBehaviorSkip, NewlineBehaviorPreserve:
+		case NewlineBehaviorSkip, NewlineBehaviorPreserve, NewlineBehaviorHTML:
 			p.newlineBehavior = behavior
 			return nil
 
@@ -189,6 +199,9 @@ func (s *tablePlugin) Init(conv *converter.Converter) error {
 	conv.Register.EscapedChar('|')
 
 	conv.Register.Renderer(s.handleRender, converter.PriorityStandard)
+	if s.newlineBehavior == NewlineBehaviorHTML {
+		conv.Register.Renderer(s.handleRenderBlockInCell, converter.PriorityEarly)
+	}
 
 	return nil
 }

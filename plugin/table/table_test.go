@@ -5,10 +5,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/tester"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/base"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
+	"golang.org/x/net/html"
 )
 
 func TestGoldenFiles(t *testing.T) {
@@ -739,6 +742,82 @@ A12
 | --quiet | Print nothing. |
 			`,
 		},
+		{
+			desc: "with preserve behavior and paragraphs",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>access_token</td>
+    <td><p>The token for the request.</p><p>It expires after one hour.</p></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|               |                                                                  |
+|---------------|------------------------------------------------------------------|
+| access\_token | The token for the request.<br /><br />It expires after one hour. |
+			`,
+		},
+		{
+			desc: "with preserve behavior and divs",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>Opening hours</td>
+    <td><div>Monday to Friday</div><div>9:00 to 17:00</div></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|               |                                           |
+|---------------|-------------------------------------------|
+| Opening hours | Monday to Friday<br /><br />9:00 to 17:00 |
+			`,
+		},
+		{
+			desc: "with preserve behavior and br before a paragraph",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>--out</td>
+    <td>Deprecated.<br><p>Use --output instead.</p></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                              |
+|-------|----------------------------------------------|
+| --out | Deprecated.<br /><br />Use --output instead. |
+			`,
+		},
+		{
+			desc: "with preserve behavior and three br",
+			options: []option{
+				WithNewlineBehavior(NewlineBehaviorPreserve),
+			},
+			input: `
+<table>
+  <tr>
+    <td>Address</td>
+    <td>Main Street 1<br><br><br>12345 Springfield</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                            |
+|---------|--------------------------------------------|
+| Address | Main Street 1<br /><br />12345 Springfield |
+			`,
+		},
 	}
 
 	for _, tC := range testCases {
@@ -752,6 +831,425 @@ A12
 			)
 
 			output, err := conv.ConvertString(tC.input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, tC.input, output)
+		})
+	}
+}
+
+// A custom renderer (e.g. from another plugin) can write a code block
+// with the code block newline marker. That marker is only replaced
+// with a real newline at the very end, so the table plugin cannot see it
+// as a newline. The table must not be broken by it.
+func TestOptionFunc_NewlineBehavior_CodeBlockMarker(t *testing.T) {
+	const input = `
+<table>
+  <tr>
+    <td>Install</td>
+    <td><code-sample>npm install</code-sample></td>
+  </tr>
+</table>
+`
+	testCases := []struct {
+		desc     string
+		behavior NewlineBehavior
+		expected string
+	}{
+		{
+			desc:     "with skip behavior",
+			behavior: NewlineBehaviorSkip,
+			expected: `
+Install
+
+~~~
+npm install
+~~~
+			`,
+		},
+		{
+			desc:     "with preserve behavior",
+			behavior: NewlineBehaviorPreserve,
+			expected: `
+Install
+
+~~~
+npm install
+~~~
+			`,
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(),
+					NewTablePlugin(
+						WithNewlineBehavior(tC.behavior),
+					),
+				),
+			)
+			conv.Register.RendererFor("code-sample", converter.TagTypeBlock, func(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+				w.WriteString("\n\n~~~")
+				w.Write(marker.BytesMarkerCodeBlockNewline)
+				w.WriteString(dom.CollectText(n))
+				w.Write(marker.BytesMarkerCodeBlockNewline)
+				w.WriteString("~~~\n\n")
+				return converter.RenderSuccess
+			}, converter.PriorityStandard)
+
+			output, err := conv.ConvertString(input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, input, output)
+		})
+	}
+}
+
+// Block content (e.g. lists or code blocks) inside of table cells,
+// with the "html" newline behavior.
+//
+// Note: The "~~~" fence is used so that the expected output
+// can be written with raw strings (which cannot contain backticks).
+func TestOptionFunc_NewlineBehavior_Blocks(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		input    string
+		expected string
+	}{
+		{
+			desc: "a list",
+			input: `
+<table>
+  <tr>
+    <td>Features</td>
+    <td><ul><li>Fast</li><li><strong>Free</strong> and <a href="/license">open source</a></li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|          |                                                                     |
+|----------|---------------------------------------------------------------------|
+| Features | <ul><li>Fast</li><li>**Free** and [open source](/license)</li></ul> |
+			`,
+		},
+		{
+			desc: "text before a list",
+			input: `
+<table>
+  <tr>
+    <td>Formats</td>
+    <td>Supported formats:<ul><li>PNG</li><li>JPEG</li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                                      |
+|---------|------------------------------------------------------|
+| Formats | Supported formats:<ul><li>PNG</li><li>JPEG</li></ul> |
+			`,
+		},
+		{
+			desc: "an ordered list with start",
+			input: `
+<table>
+  <tr>
+    <td>Release</td>
+    <td><ol start="3"><li>Run the tests</li><li>Tag the version</li></ol></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                                                   |
+|---------|-------------------------------------------------------------------|
+| Release | <ol start="3"><li>Run the tests</li><li>Tag the version</li></ol> |
+			`,
+		},
+		{
+			desc: "a nested list",
+			input: `
+<table>
+  <tr>
+    <td>Platforms</td>
+    <td><ul><li>Desktop<ul><li>Windows</li><li>macOS</li></ul></li><li>Mobile</li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|           |                                                                                 |
+|-----------|---------------------------------------------------------------------------------|
+| Platforms | <ul><li>Desktop<ul><li>Windows</li><li>macOS</li></ul></li><li>Mobile</li></ul> |
+			`,
+		},
+		{
+			desc: "paragraphs inside a list item",
+			input: `
+<table>
+  <tr>
+    <td>Steps</td>
+    <td><ul><li><p>Download the file.</p><p>Check the checksum.</p></li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                                                     |
+|-------|---------------------------------------------------------------------|
+| Steps | <ul><li>Download the file.<br /><br />Check the checksum.</li></ul> |
+			`,
+		},
+		{
+			desc: "a pipe inside a list",
+			input: `
+<table>
+  <tr>
+    <td>Operators</td>
+    <td><ul><li>a | b</li><li>a || b</li></ul></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|           |                                           |
+|-----------|-------------------------------------------|
+| Operators | <ul><li>a \| b</li><li>a \|\| b</li></ul> |
+			`,
+		},
+		{
+			desc: "a blockquote",
+			input: `
+<table>
+  <tr>
+    <td>Warning</td>
+    <td><blockquote>Do not use this in <em>production</em>.</blockquote></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                                           |
+|---------|-----------------------------------------------------------|
+| Warning | <blockquote>Do not use this in *production*.</blockquote> |
+			`,
+		},
+		{
+			desc: "a heading",
+			input: `
+<table>
+  <tr>
+    <td>v1</td>
+    <td><h3>Deprecated</h3>Use <a href="/v2">v2</a> instead.</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|    |                                           |
+|----|-------------------------------------------|
+| v1 | <h3>Deprecated</h3>Use [v2](/v2) instead. |
+			`,
+		},
+		{
+			desc: "a horizontal rule",
+			input: `
+<table>
+  <tr>
+    <td>Notes</td>
+    <td>Before the update<hr>After the update</td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                         |
+|-------|-----------------------------------------|
+| Notes | Before the update<hr />After the update |
+			`,
+		},
+		{
+			desc: "a code block",
+			input: `
+<table>
+  <tr>
+    <td>Go</td>
+    <td><pre><code class="language-go">if a &lt; b || *c {
+	return [x](y)
+}</code></pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|    |                                                                                               |
+|----|-----------------------------------------------------------------------------------------------|
+| Go | <pre><code class="language-go">if a &lt; b \|\| \*c {<br />	return \[x](y)<br />}</code></pre> |
+			`,
+		},
+		{
+			desc: "a code block with br",
+			input: `
+<table>
+  <tr>
+    <td>Install</td>
+    <td><pre>npm install<br>npm test</pre></td>
+  </tr>
+</table>
+			`,
+			expected: `
+|         |                                                   |
+|---------|---------------------------------------------------|
+| Install | <pre><code>npm install<br />npm test</code></pre> |
+			`,
+		},
+		{
+			desc: "a nested table with caption",
+			input: `
+<table>
+  <tr>
+    <td>Phone</td>
+    <td>
+      <table>
+        <caption>Specs</caption>
+        <tr><th>Weight</th><td>180 g</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+			`,
+			expected: `
+|       |                                                                                               |
+|-------|-----------------------------------------------------------------------------------------------|
+| Phone | <table><caption>Specs</caption> <tbody><tr><th>Weight</th><td>180 g</td></tr></tbody></table> |
+			`,
+		},
+		{
+			desc: "a nested table",
+			input: `
+<table>
+  <tr>
+    <td>Laptop</td>
+    <td>
+      <table>
+        <tr><th>Weight</th><td>1.2 kg</td></tr>
+        <tr><th>Battery</th><td>12 hours</td></tr>
+      </table>
+    </td>
+  </tr>
+</table>
+			`,
+			expected: `
+|        |                                                                                                                  |
+|--------|------------------------------------------------------------------------------------------------------------------|
+| Laptop | <table><tbody><tr><th>Weight</th><td>1.2 kg</td></tr> <tr><th>Battery</th><td>12 hours</td></tr></tbody></table> |
+			`,
+		},
+	}
+
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(
+						commonmark.WithCodeBlockFence("~~~"),
+					),
+					NewTablePlugin(
+						WithNewlineBehavior(NewlineBehaviorHTML),
+					),
+				),
+			)
+
+			output, err := conv.ConvertString(tC.input)
+			if err != nil {
+				t.Error(err)
+			}
+
+			actual := strings.TrimSpace(output)
+			expected := strings.TrimSpace(tC.expected)
+
+			if actual != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, tC.input, output)
+		})
+	}
+}
+
+// A custom renderer for table cells (e.g. from another plugin) must still be used.
+func TestCustomCellRenderer(t *testing.T) {
+	const input = `
+<table>
+  <tr>
+    <th>User</th>
+    <th>Password</th>
+  </tr>
+  <tr>
+    <td>admin</td>
+    <td class="redact">hunter2</td>
+  </tr>
+</table>
+`
+	testCases := []struct {
+		desc     string
+		behavior NewlineBehavior
+		expected string
+	}{
+		{
+			desc:     "with skip behavior",
+			behavior: NewlineBehaviorSkip,
+			expected: `
+| User  | Password |
+|-------|----------|
+| admin | hunter2  |
+			`,
+		},
+		{
+			desc:     "with html behavior",
+			behavior: NewlineBehaviorHTML,
+			expected: `
+| User  | Password |
+|-------|----------|
+| admin | hunter2  |
+			`,
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(),
+					NewTablePlugin(
+						WithNewlineBehavior(tC.behavior),
+					),
+				),
+			)
+			conv.Register.RendererFor("td", converter.TagTypeBlock, func(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+				if !dom.HasClass(n, "redact") {
+					return converter.RenderTryNext
+				}
+				w.WriteString("[redacted]")
+				return converter.RenderSuccess
+			}, converter.PriorityEarly)
+
+			output, err := conv.ConvertString(input)
 			if err != nil {
 				t.Error(err)
 			}
@@ -926,6 +1424,9 @@ echo done
 			if actual != expected {
 				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
 			}
+
+			// The markdown must also be recognized as the same table by a GFM parser.
+			assertTableWithGFM(t, tC.input, output)
 		})
 	}
 }

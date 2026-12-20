@@ -204,3 +204,49 @@ func removeFirstRowIfEmpty(rows [][][]byte) [][][]byte {
 
 	return rows
 }
+
+// findAllInTable is like dom.FindAllNodes but does not go into nested tables.
+// The rows & cells of a nested table belong to the nested table.
+func findAllInTable(node *html.Node, matchFn func(n *html.Node) bool) []*html.Node {
+	var found []*html.Node
+
+	var walk func(n *html.Node, isInsideTable bool)
+	walk = func(n *html.Node, isInsideTable bool) {
+		for child := n.FirstChild; child != nil; child = child.NextSibling {
+			if matchFn(child) {
+				found = append(found, child)
+			}
+			if dom.NodeName(child) == "table" {
+				if isInsideTable {
+					// This is a nested table, so we skip it.
+					continue
+				}
+				walk(child, true)
+				continue
+			}
+			walk(child, isInsideTable)
+		}
+	}
+	walk(node, isInsideTable(node))
+
+	return found
+}
+
+// findFirstInTable is like dom.FindFirstNode but does not go into nested tables.
+func findFirstInTable(node *html.Node, matchFn func(n *html.Node) bool) *html.Node {
+	found := findAllInTable(node, matchFn)
+	if len(found) == 0 {
+		return nil
+	}
+	return found[0]
+}
+
+// isInsideTable reports whether the node is a table or inside of a table.
+func isInsideTable(node *html.Node) bool {
+	for n := node; n != nil; n = n.Parent {
+		if dom.NodeName(n) == "table" {
+			return true
+		}
+	}
+	return false
+}

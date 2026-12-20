@@ -5,6 +5,7 @@ import (
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
 	"golang.org/x/net/html/atom"
@@ -20,35 +21,35 @@ func containsNewline(b []byte) bool {
 	return bytes.Contains(b, []byte("\n"))
 }
 
+// containsCodeBlockNewline checks for the newlines of a code block.
+// They are only replaced with real newlines at the very end
+// (after the table was rendered) so they would break the table.
+func containsCodeBlockNewline(b []byte) bool {
+	return bytes.Contains(b, marker.BytesMarkerCodeBlockNewline)
+}
+
 // replaceNewlinesWithBreaks replaces the newlines with "<br />" tags.
 //
 // A "<br>" is rendered as a markdown hard line break ("  \n"). The trailing
 // spaces are only needed for the markdown syntax, so we remove them.
+//
+// Between two paragraphs (or other blocks) there is an empty line.
+// Multiple empty lines are reduced to one, so that the gap is always
+// the same: "first<br /><br />second".
 func replaceNewlinesWithBreaks(content []byte) []byte {
 	lines := bytes.Split(content, []byte("\n"))
 	for i := range lines {
 		lines[i] = bytes.TrimRight(lines[i], " ")
 	}
-	return bytes.Join(lines, []byte("<br />"))
+	content = bytes.Join(lines, []byte("\n"))
+	content = textutils.TrimConsecutiveNewlines(content)
+
+	return bytes.ReplaceAll(content, []byte("\n"), []byte("<br />"))
 }
 
 func hasProblematicChildNode(node *html.Node) bool {
 	problematicNode := dom.FindFirstNode(node, func(n *html.Node) bool {
-		name := dom.NodeName(n)
-
-		if dom.NameIsHeading(name) {
-			return true
-		}
-		switch name {
-		case "table":
-			// This will be caught with the newline check anyway.
-			// But we can safe some effort by aborting early...
-			return true
-		case "hr", "ul", "ol", "blockquote", "pre":
-			return true
-		}
-
-		return false
+		return blockTagsWithoutSingleLine[dom.NodeName(n)]
 	})
 
 	return problematicNode != nil
@@ -87,9 +88,10 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 			return nil
 		}
 	}
-	if hasProblematicChildNode(node) {
+	if p.newlineBehavior != NewlineBehaviorHTML && hasProblematicChildNode(node) {
 		// There are certain nodes (e.g. <hr />) that cannot be in a table.
 		// If we found one, we unfortunately cannot convert the table.
+		// (With NewlineBehaviorHTML they are rendered as html tags instead.)
 		//
 		// Note: It is okay for a block node (e.g. <div>) to be in a table.
 		//       However once it causes multiple lines, it does not work anymore.
@@ -113,8 +115,15 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 
 	for i, cells := range rows {
 		for j, cell := range cells {
+			if containsCodeBlockNewline(cell) {
+				// A code block cannot be inside a table cell.
+				// This can happen if a renderer (e.g. from another plugin)
+				// writes a code block, so we unfortunately cannot convert the table.
+				return nil
+			}
+
 			if containsNewline(cell) {
-				if p.newlineBehavior == NewlineBehaviorPreserve {
+				if p.newlineBehavior == NewlineBehaviorPreserve || p.newlineBehavior == NewlineBehaviorHTML {
 					rows[i][j] = replaceNewlinesWithBreaks(cell)
 					continue
 				}
@@ -158,7 +167,7 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 		return nil
 	}
 
-	cellNodes := dom.FindAllNodes(firstRow, func(node *html.Node) bool {
+	cellNodes := findAllInTable(firstRow, func(node *html.Node) bool {
 		name := dom.NodeName(node)
 		return name == "th" || name == "td"
 	})
@@ -173,7 +182,7 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 	return alignments
 }
 func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, rowNode *html.Node) ([][]byte, []modification) {
-	cellNodes := dom.FindAllNodes(rowNode, func(node *html.Node) bool {
+	cellNodes := findAllInTable(rowNode, func(node *html.Node) bool {
 		name := dom.NodeName(node)
 		return name == "th" || name == "td"
 	})
@@ -181,9 +190,15 @@ func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, row
 	cellContents := make([][]byte, 0, len(cellNodes))
 	modifications := make([]modification, 0)
 
+	if p.newlineBehavior == NewlineBehaviorHTML {
+		ctx = ctx.WithValue(ctxKeyBlockAsHTML, true)
+	}
+
 	for index, cellNode := range cellNodes {
 		var buf bytes.Buffer
-		ctx.RenderNodes(ctx, &buf, cellNode)
+		// Note: Only the children are rendered, the cell itself
+		// is not written as an html tag by handleRenderBlockInCell.
+		ctx.RenderChildNodes(ctx, &buf, cellNode)
 
 		content := buf.Bytes()
 		content = bytes.TrimSpace(content)
@@ -250,7 +265,7 @@ func (p *tablePlugin) collectRows(ctx converter.Context, headerRowNode *html.Nod
 }
 
 func collectCaption(ctx converter.Context, node *html.Node) []byte {
-	captionNode := dom.FindFirstNode(node, func(node *html.Node) bool {
+	captionNode := findFirstInTable(node, func(node *html.Node) bool {
 		return node.DataAtom == atom.Caption
 	})
 	if captionNode == nil {
