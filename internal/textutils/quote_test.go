@@ -42,6 +42,26 @@ func TestSurroundByQuotes(t *testing.T) {
 			input: []byte(`double " AND single ' quotes '" are here`),
 			want:  []byte(`"double \" AND single ' quotes '\" are here"`),
 		},
+		{
+			name:  "ends with a backslash",
+			input: []byte(`C:\Windows\`),
+			want:  []byte(`"C:\Windows\\"`),
+		},
+		{
+			name:  "backslash before a double quote",
+			input: []byte(`a\"b`),
+			want:  []byte(`'a\\"b'`),
+		},
+		{
+			name:  "backslash before a double quote and a single quote",
+			input: []byte(`a\"b'c`),
+			want:  []byte(`"a\\\"b'c"`),
+		},
+		{
+			name:  "backslash before a letter is not an escape",
+			input: []byte(`C:\Windows`),
+			want:  []byte(`"C:\Windows"`),
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
