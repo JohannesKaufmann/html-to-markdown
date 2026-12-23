@@ -63,6 +63,123 @@ func TestUseImageSrcset(t *testing.T) {
 			`,
 		},
 		{
+			desc:  "largest of the first source",
+			input: `<picture><source srcset="/s.webp 320w, /l.webp 800w"><source srcset="/l.jpg 1200w"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/s.webp 320w, /l.webp 800w")
+│ │ ├─source (srcset="/l.jpg 1200w")
+│ │ ├─img (src="/l.webp")
+			`,
+		},
+		{
+			desc:  "skip source for small screens",
+			input: `<picture><source media="(max-width: 600px)" srcset="/mobile.jpg 640w"><source srcset="/desktop.jpg, /desktop@2x.jpg 2x"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (media="(max-width: 600px)" srcset="/mobile.jpg 640w")
+│ │ ├─source (srcset="/desktop.jpg, /desktop@2x.jpg 2x")
+│ │ ├─img (src="/desktop@2x.jpg")
+			`,
+		},
+		{
+			desc:  "skip source for medium screens",
+			input: `<picture><source media="(MIN-WIDTH: 600px) and (MAX-WIDTH: 900px)" srcset="/tablet.jpg"><source media="(min-width: 901px)" srcset="/desktop.jpg"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (media="(MIN-WIDTH: 600px) and (MAX-WIDTH: 900px)" srcset="/tablet.jpg")
+│ │ ├─source (media="(min-width: 901px)" srcset="/desktop.jpg")
+│ │ ├─img (src="/desktop.jpg")
+			`,
+		},
+		{
+			desc:  "only sources for small screens",
+			input: `<picture><source media="(max-width: 900px)" srcset="/tablet.jpg"><source media="(max-width: 600px)" srcset="/mobile.jpg"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (media="(max-width: 900px)" srcset="/tablet.jpg")
+│ │ ├─source (media="(max-width: 600px)" srcset="/mobile.jpg")
+│ │ ├─img (src="/tablet.jpg")
+			`,
+		},
+		{
+			desc:  "size does not matter between the sources",
+			input: `<picture><source srcset="/desktop.jpg"><source media="(max-width: 600px)" srcset="/mobile.jpg, /mobile@2x.jpg 2x"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/desktop.jpg")
+│ │ ├─source (media="(max-width: 600px)" srcset="/mobile.jpg, /mobile@2x.jpg 2x")
+│ │ ├─img (src="/desktop.jpg")
+			`,
+		},
+		{
+			desc:  "skip placeholder and empty source",
+			input: `<picture><source srcset="data:image/gif;base64,abc"><source srcset=""><source srcset="/a.jpg"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="data:image/gif;base64,abc")
+│ │ ├─source (srcset="")
+│ │ ├─source (srcset="/a.jpg")
+│ │ ├─img (src="/a.jpg")
+			`,
+		},
+		{
+			desc:  "srcset of the image before the sources",
+			input: `<picture><source srcset="/l.jpg 800w"><img srcset="/s.jpg 320w"></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/l.jpg 800w")
+│ │ ├─img (srcset="/s.jpg 320w" src="/s.jpg")
+			`,
+		},
+		{
+			desc:  "sources if the srcset is a placeholder",
+			input: `<picture><source srcset="/l.jpg 800w"><img srcset="data:image/gif;base64,abc 1w"></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/l.jpg 800w")
+│ │ ├─img (srcset="data:image/gif;base64,abc 1w" src="/l.jpg")
+			`,
+		},
+		{
+			desc:  "keep normal src inside a picture",
+			input: `<picture><source srcset="/l.jpg 800w"><img src="/a.jpg"></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/l.jpg 800w")
+│ │ ├─img (src="/a.jpg")
+			`,
+		},
+		{
+			desc:  "ignore source after the image",
+			input: `<picture><img><source srcset="/l.jpg 800w"></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─img
+│ │ ├─source (srcset="/l.jpg 800w")
+			`,
+		},
+		{
+			desc:  "ignore source outside of a picture",
+			input: `<div><source srcset="/l.jpg 800w"><img></div>`,
+			expected: `
+├─body
+│ ├─div
+│ │ ├─source (srcset="/l.jpg 800w")
+│ │ ├─img
+			`,
+		},
+		{
 			desc:  "only for images",
 			input: `<picture><source srcset="/l.jpg 800w"></picture>`,
 			expected: `

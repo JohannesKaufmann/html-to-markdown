@@ -29,19 +29,64 @@ func isImageWithoutURL(node *html.Node) bool {
 		dom.NodeName(node) == "img" && isDataURI(dom.GetAttributeOr(node, "src", ""))
 }
 
-// UseImageSrcset sets the src to the largest image of the srcset,
-// if the src is empty or just contains an inline image (often a placeholder).
-//
-// That is also what the browser would display. But it chooses based
-// on the screen size, which we don't know.
-func UseImageSrcset(ctx context.Context, doc *html.Node) {
-	for _, image := range dom.FindAllNodes(doc, isImageWithoutURL) {
-		srcset := dom.GetAttributeOr(image, "srcset", "")
+// getSrcsetURL returns the largest image from the srcset of an img or source.
+// It is empty if there is just an inline image (often a placeholder).
+func getSrcsetURL(node *html.Node) string {
+	url := textutils.LargestSrcsetURL(dom.GetAttributeOr(node, "srcset", ""))
+	if isDataURI(url) {
+		return ""
+	}
+	return url
+}
 
-		url := textutils.LargestSrcsetURL(srcset)
-		if url == "" || isDataURI(url) {
+// isForSmallScreens checks for a media like "(max-width: 600px)"
+func isForSmallScreens(source *html.Node) bool {
+	media := dom.GetAttributeOr(source, "media", "")
+	return strings.Contains(strings.ToLower(media), "max-width")
+}
+
+// getPictureURL returns the image from the first source that is not just for small screens.
+// Only if there is no such source, the first one is used.
+//
+// The sources can be different images (e.g. another crop for phones),
+// so the sizes are only compared inside of one source.
+func getPictureURL(image *html.Node) string {
+	if image.Parent == nil || dom.NodeName(image.Parent) != "picture" {
+		return ""
+	}
+
+	smallScreenURL := ""
+	// The browser also ignores the sources after the image
+	for node := image.Parent.FirstChild; node != image; node = node.NextSibling {
+		if dom.NodeName(node) != "source" {
 			continue
 		}
-		setAttribute(image, "src", url)
+
+		url := getSrcsetURL(node)
+		if url != "" && !isForSmallScreens(node) {
+			return url
+		}
+		if smallScreenURL == "" {
+			smallScreenURL = url
+		}
+	}
+	return smallScreenURL
+}
+
+// UseImageSrcset sets the src if it is empty or just contains an inline image (often a placeholder).
+// It uses the largest image from the srcset or otherwise from the sources of the picture.
+//
+// The browser would also display one of these images. But it chooses based
+// on the screen size, which we don't know. So we assume a large screen.
+func UseImageSrcset(ctx context.Context, doc *html.Node) {
+	for _, image := range dom.FindAllNodes(doc, isImageWithoutURL) {
+		url := getSrcsetURL(image)
+		if url == "" {
+			url = getPictureURL(image)
+		}
+
+		if url != "" {
+			setAttribute(image, "src", url)
+		}
 	}
 }

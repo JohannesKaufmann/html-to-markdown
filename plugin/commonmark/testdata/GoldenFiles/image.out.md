@@ -176,11 +176,13 @@ Our **cat** [![Cat](/cat@2x.jpg)](/cats)is sleeping
             Picture / Figure
 --------------------------------------->
 
-<!--no src: the largest image of the sources-->
+<!--no src: the first source that is not just for small screens-->
 
-<!--no src: the first source if they are the same size-->
+![Cat](/cat-1200.jpg) 
 
-![Cat](data:image/gif;base64,abcdefghij "Our cat") 
+<!--no src: the first source-->
+
+![Cat](/cat@2x.webp "Our cat") 
 
 <!--no src: the srcset of the image is used first-->
 

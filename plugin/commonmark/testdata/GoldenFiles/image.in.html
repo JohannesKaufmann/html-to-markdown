@@ -160,14 +160,14 @@ attribute" /></p>
             Picture / Figure
 --------------------------------------->
 
-<!--no src: the largest image of the sources-->
+<!--no src: the first source that is not just for small screens-->
 <picture>
 	<source media="(max-width: 639px)" srcset="/cat-320.jpg 320w, /cat-640.jpg 640w" />
 	<source media="(min-width: 640px)" srcset="/cat-800.jpg 800w, /cat-1200.jpg 1200w" />
 	<img alt="Cat" />
 </picture>
 
-<!--no src: the first source if they are the same size-->
+<!--no src: the first source-->
 <picture>
 	<source type="image/webp" srcset="/cat.webp, /cat@2x.webp 2x" />
 	<source type="image/png" srcset="/cat.png, /cat@2x.png 2x" />
