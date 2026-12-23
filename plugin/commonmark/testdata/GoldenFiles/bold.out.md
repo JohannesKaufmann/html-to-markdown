@@ -138,9 +138,9 @@ file\_**name**\_final
 
 <!-- asterisk directly after bold or italic -->
 
-**Price***
+**Price**\*
 
-*Price** incl. VAT
+*Price*\* incl. VAT
 
 \**Price*
 

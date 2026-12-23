@@ -66,6 +66,10 @@ func (s *strikethroughPlugin) handleUnEscapers(chars []byte, index int) int {
 		return -1
 	}
 
+	if escape.IsAfterDelimiter(chars, index) {
+		return 1
+	}
+
 	next := escape.GetNextAsRune(chars, index)
 
 	nextIsWhitespace := unicode.IsSpace(next) || next == 0

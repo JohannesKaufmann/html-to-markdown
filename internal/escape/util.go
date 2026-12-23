@@ -73,3 +73,16 @@ func getNextAsRune(source []byte, index int) rune {
 func GetNextAsRune(source []byte, index int) rune {
 	return getNextAsRune(source, index)
 }
+
+// IsAfterDelimiter checks if the character directly follows the same character, where
+// the previous one is not from the text but part of the markdown syntax.
+//
+// For example in "*italic**" the last asterisk needs to be escaped, since
+// it would otherwise be recognized as part of the delimiter.
+func IsAfterDelimiter(chars []byte, index int) bool {
+	// The characters from the text have a placeholder in front of them
+	if index < 2 || chars[index-1] != placeholderByte || chars[index-2] != chars[index] {
+		return false
+	}
+	return index < 3 || chars[index-3] != placeholderByte
+}

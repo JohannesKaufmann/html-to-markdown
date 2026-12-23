@@ -9,6 +9,10 @@ func IsItalicOrBold(chars []byte, index int) int {
 		return -1
 	}
 
+	if IsAfterDelimiter(chars, index) {
+		return 1
+	}
+
 	next := getNextAsRune(chars, index)
 
 	nextIsWhitespace := unicode.IsSpace(next) || next == 0

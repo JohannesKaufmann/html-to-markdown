@@ -206,3 +206,29 @@ func TestGetNextAsRune(t *testing.T) {
 		t.Error("expected different zero prev rune")
 	}
 }
+
+func TestIsAfterDelimiter(t *testing.T) {
+	runs := []struct {
+		desc     string
+		chars    string
+		index    int
+		expected bool
+	}{
+		{"after a delimiter", "*a*\a*", 4, true},
+		{"after a long delimiter", "**a**\a*", 6, true},
+		{"delimiter at the start", "*\a*", 2, true},
+		{"after a character from the text", "a\a*\a*", 4, false},
+		{"after a different delimiter", "_a_\a*", 4, false},
+		{"after a letter", "*a\a*", 3, false},
+		{"after a space", "*a* \a*", 5, false},
+		{"nothing before", "\a*", 1, false},
+		{"first character", "*", 0, false},
+	}
+	for _, run := range runs {
+		t.Run(run.desc, func(t *testing.T) {
+			if actual := IsAfterDelimiter([]byte(run.chars), run.index); actual != run.expected {
+				t.Errorf("expected %v but got %v", run.expected, actual)
+			}
+		})
+	}
+}
