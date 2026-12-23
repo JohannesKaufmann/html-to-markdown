@@ -157,3 +157,28 @@ before
 *!paragraph!*
 
 after
+
+<!--------------------------------------
+        Asterisks inside
+--------------------------------------->
+
+**\* Required fields**
+
+**Price\* incl. VAT**
+
+*Price\* incl. VAT*
+
+**2 \* 3**
+
+**Price\* *incl. VAT***
+
+**Name\***  
+**\* Required**
+
+<!-- no escaping needed outside -->
+
+\* Required **fields**
+
+Price* incl. **VAT**
+
+2 * 3

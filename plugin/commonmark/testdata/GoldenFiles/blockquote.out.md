@@ -110,3 +110,24 @@
 Not a &gt; blockquote
 
 &gt; not a blockquote
+
+<!--start of the line inside a blockquote-->
+
+> Stay curious.
+> 
+> \- Jane Doe
+
+> 1\. Install the app
+
+> \# make install
+
+> Total  
+> \---
+
+> > \+ nested
+
+- > \- inside a list
+
+<!--no escaping needed inside a blockquote-->
+
+> #1 seller - since 2020

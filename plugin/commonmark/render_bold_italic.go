@@ -6,6 +6,7 @@ import (
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
 )
 
@@ -27,6 +28,11 @@ func (c commonmark) renderBoldItalic(ctx converter.Context, w converter.Writer, 
 	// is going to be a different delimiter.
 	delimiter := c.getDelimiter(n)
 	content := buf.Bytes()
+
+	// Always escape the character of the delimiter. Normally "* a" does not need it,
+	// but as "*** a**" it would be recognized as part of the delimiter.
+	char := string(delimiter[:1])
+	content = bytes.ReplaceAll(content, []byte(string(marker.MarkerEscaping)+char), []byte(`\`+char))
 
 	// If there is a newline character between the start and end delimiter
 	// the delimiters won't be recognized. Either we remove all newline characters
