@@ -106,6 +106,28 @@ file\_**name**\_final
 
 **Von Max Mustermann,** **Berlin**
 
+<!-- bold and italic next to each other -->
+
+**Price**:*10 €*
+
+*by***Anna**
+
+**new**(*since 2024)*
+
+**one***two***three**
+
+**one** *`two`*
+
+**one**[*two*](/)
+
+***both*italic**
+
+***both*bold**
+
+**bold *both*italic**
+
+*italicboth bold*
+
 <!--------------------------------------
                 Combinations
 --------------------------------------->

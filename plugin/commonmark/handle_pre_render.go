@@ -30,6 +30,29 @@ func nameIsBothBoldOrItalic(a, b *html.Node) bool {
 	return false
 }
 
+// needsMerge checks if two elements that follow each other can't stay separate,
+// since there would be too many delimiters next to each other.
+//
+// For bold next to italic that is only a problem if they are also nested:
+//   - "**bold***italic*" is recognized
+//   - "**bold *both****italic*" is NOT recognized
+func (c *commonmark) needsMerge(a, b *html.Node) bool {
+	if !nameIsBoldOrItalic(a) || !nameIsBoldOrItalic(b) {
+		return false
+	}
+
+	// An underscore is not recognized inside a word, e.g. "__bold___italic_"
+	isUnderscore := c.StrongDelimiter == "__" && c.EmDelimiter == "_"
+
+	return isUnderscore || nameIsBothBoldOrItalic(a, b) ||
+		containsBoldOrItalic(a) || containsBoldOrItalic(b)
+}
+func containsBoldOrItalic(node *html.Node) bool {
+	return dom.ContainsNode(node, func(n *html.Node) bool {
+		return n != node && nameIsBoldOrItalic(n)
+	})
+}
+
 func nameIsPre(node *html.Node) bool {
 	name := dom.NodeName(node)
 	return name == "pre"
@@ -52,6 +75,10 @@ func nameIsInlineCodeOutsidePre(node *html.Node) bool {
 		}
 	}
 	return true
+}
+
+func nameIsBothInlineCodeOutsidePre(a, b *html.Node) bool {
+	return nameIsInlineCodeOutsidePre(a) && nameIsInlineCodeOutsidePre(b)
 }
 
 func nameIsLink(node *html.Node) bool {
@@ -90,7 +117,10 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 
 	// - - - Bold / Italic - - - //
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
-	domutils.MergeAdjacent(doc, nameIsBoldOrItalic)
+	domutils.MergeAdjacent(doc, nameIsBothBoldOrItalic)
+	domutils.MergeAdjacent(doc, c.needsMerge)
+	// Merging bold into italic can cause italic inside of italic
+	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 
 	domutils.MovePunctuation(ctx, doc, nameIsBoldOrItalic)
 
@@ -98,7 +128,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	domutils.RemoveLineNumberTables(ctx, doc)
 	domutils.RemoveEmptyCode(ctx, doc)
 	domutils.SwapTags(ctx, doc, nameIsInlineCode, nameIsPre)
-	domutils.MergeAdjacent(doc, nameIsInlineCodeOutsidePre)
+	domutils.MergeAdjacent(doc, nameIsBothInlineCodeOutsidePre)
 
 	// - - - Link - - - //
 	domutils.RemoveRedundant(doc, nameIsBothLink)

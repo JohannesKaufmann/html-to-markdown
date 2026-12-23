@@ -77,6 +77,24 @@ func TestOptionFunc(t *testing.T) {
 			expected: `_italic_`,
 		},
 		{
+			// "__bold___italic_" would not be recognized
+			desc: "WithEmDelimiter and WithStrongDelimiter next to each other",
+			options: []commonmark.OptionFunc{
+				commonmark.WithEmDelimiter("_"),
+				commonmark.WithStrongDelimiter("__"),
+			},
+			input:    `<p><strong>bold</strong><em>italic</em></p>`,
+			expected: `__bolditalic__`,
+		},
+		{
+			desc: "WithEmDelimiter next to the default strong delimiter",
+			options: []commonmark.OptionFunc{
+				commonmark.WithEmDelimiter("_"),
+			},
+			input:    `<p><strong>bold</strong><em>italic</em></p>`,
+			expected: `**bold**_italic_`,
+		},
+		{
 			desc: "WithStrongDelimiter",
 			options: []commonmark.OptionFunc{
 				commonmark.WithStrongDelimiter("__"),

@@ -5,16 +5,16 @@ import (
 	"golang.org/x/net/html"
 )
 
-func collectAdjacentNodes(node *html.Node, matchFn func(n *html.Node) bool) []*html.Node {
+func collectAdjacentNodes(startNode *html.Node, matchFn func(a, b *html.Node) bool) []*html.Node {
 	var collectedNodes []*html.Node
 
-	node = node.NextSibling
+	node := startNode.NextSibling
 	for node != nil {
 		name := dom.NodeName(node)
 		if name == "span" {
 			// A span has no special meaning. So we just skip it...
 			node = dom.GetNextNeighborNode(node)
-		} else if matchFn(node) {
+		} else if matchFn(startNode, node) {
 			collectedNodes = append(collectedNodes, node)
 			node = dom.GetNextNeighborNodeExcludingOwnChild(node)
 		} else {
@@ -38,11 +38,14 @@ func mergeChildren(destinationNode *html.Node, nodes ...*html.Node) {
 	}
 }
 
-func MergeAdjacent(doc *html.Node, matchFn func(*html.Node) bool) {
+// MergeAdjacent merges the elements that directly follow each other into the first one.
+// The `matchFn` decides if the first element should be merged with the other element.
+func MergeAdjacent(doc *html.Node, matchFn func(a, b *html.Node) bool) {
 	node := doc
 
 	for node != nil {
-		if matchFn(node) {
+		// Only for the relevant elements we need to look at what follows
+		if matchFn(node, node) {
 			nextNodes := collectAdjacentNodes(node, matchFn)
 
 			mergeChildren(node, nextNodes...)

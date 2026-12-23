@@ -77,6 +77,16 @@ func TestNewCommonmarkPlugin_Italic(t *testing.T) {
 			input:    `<i>A<em>B</em>C</i>`,
 			expected: `*ABC*`,
 		},
+		{
+			desc:     "adjacent bold and italic",
+			input:    `<em>A</em><strong>B</strong><em>C</em>`,
+			expected: `*A***B***C*`,
+		},
+		{
+			desc:     "adjacent bold and italic with nesting are merged",
+			input:    `<em>A</em><strong><em>B</em></strong><em>C</em>`,
+			expected: `*ABC*`,
+		},
 
 		{
 			desc: "next to each other in other containers",
