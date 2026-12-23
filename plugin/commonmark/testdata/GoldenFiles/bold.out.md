@@ -205,11 +205,11 @@ please run **`go test`**.
 
 <!-- image without src is not displayed -->
 
-our**new** logo
+our**new**logo
 
-our  logo
+ourlogo
 
-**Note:**please read this
+**Note**:please read this
 
 * * *
 
