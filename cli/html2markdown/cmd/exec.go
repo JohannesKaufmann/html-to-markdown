@@ -41,6 +41,8 @@ type Config struct {
 	// - - - - - Plugins - - - - - //
 	enablePluginStrikethrough bool
 
+	enablePluginLazyload bool
+
 	enablePluginTable        bool
 	tableSkipEmptyRows       bool
 	tableHeaderPromotion     bool
