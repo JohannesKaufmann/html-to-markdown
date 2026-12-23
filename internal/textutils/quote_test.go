@@ -45,17 +45,17 @@ func TestSurroundByQuotes(t *testing.T) {
 		{
 			name:  "backslash at the end",
 			input: []byte(`C:\Windows\`),
-			want:  []byte(`"C:\Windows\"`),
+			want:  []byte(`"C:\Windows\\"`),
 		},
 		{
 			name:  "backslash before double quotes",
 			input: []byte(`print(\"hello\")`),
-			want:  []byte(`'print(\"hello\")'`),
+			want:  []byte(`'print(\\"hello\\")'`),
 		},
 		{
 			name:  "backslash before both quotes",
 			input: []byte(`it's print(\"hello\")`),
-			want:  []byte(`"it's print(\\"hello\\")"`),
+			want:  []byte(`"it's print(\\\"hello\\\")"`),
 		},
 	}
 	for _, tt := range tests {

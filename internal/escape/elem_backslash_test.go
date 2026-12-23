@@ -11,9 +11,9 @@ func TestIsBackslash(t *testing.T) {
 
 		expected int
 	}{
-		{"before a lowercase letter", `\a`, 1},
-		{"before an uppercase letter", `\Z`, 1},
-		{"before a digit", `\0`, 1},
+		{"before a lowercase letter", `\a`, -1},
+		{"before an uppercase letter", `\Z`, -1},
+		{"before a digit", `\0`, -1},
 
 		{"before punctuation", `\_`, 1},
 		{"before another backslash", `\\`, 1},

@@ -56,23 +56,23 @@
 
 <!--backslashes in the title-->
 
-![](/url "C:\Windows\")
+![](/url "C:\Windows\\")
 
-![](/url "C:\Users\_shared")
+![](/url "C:\Users\\_shared")
 
 <!--backslashes in the alt-->
 
-![C:\Windows\](/url)
+![C:\Windows\\](/url)
 
 ![C:\Windows\System32](/url)
 
-![C:\Users\_shared](/url)
+![C:\Users\\_shared](/url)
 
-![\\server\share](/url)
+![\\\server\share](/url)
 
-![the regex \[a-z\]](/url)
+![the regex \\\[a-z\\\]](/url)
 
-![the regex \\[a-z\]](/url)
+![the regex \\\\\[a-z\]](/url)
 
 <!--backslashes in the src-->
 

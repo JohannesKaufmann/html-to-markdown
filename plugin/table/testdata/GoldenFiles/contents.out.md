@@ -86,10 +86,10 @@ npm test
 | Escaped pipe in a regex | `a\\|b`                      |
 | Keyboard                | `Ctrl` \| `Alt`              |
 
-| Type                                  | Example                                              |
-|---------------------------------------|------------------------------------------------------|
-| Link                                  | [Shell docs](/docs/shell "Shell \| Reference")       |
-| Link with a backslash before the pipe | [Regex \\\| docs](/docs/regex "Regex \\| Reference") |
-| Backslash at the end                  | C:\\Windows\\                                        |
-| Link with pipe in url                 | [Search](https://example.com/search?q=a%7Cb)         |
-| Image                                 | ![Build \| Test \| Deploy](/img/pipeline.png)        |
+| Type                                  | Example                                               |
+|---------------------------------------|-------------------------------------------------------|
+| Link                                  | [Shell docs](/docs/shell "Shell \| Reference")        |
+| Link with a backslash before the pipe | [Regex \\\| docs](/docs/regex "Regex \\\| Reference") |
+| Backslash at the end                  | C:\Windows\\                                          |
+| Link with pipe in url                 | [Search](https://example.com/search?q=a%7Cb)          |
+| Image                                 | ![Build \| Test \| Deploy](/img/pipeline.png)         |

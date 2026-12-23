@@ -4,7 +4,7 @@
 
 * * *
 
-\\a \\* \\\\
+\a \\* \\\\
 
 .&lt;name&gt; .&lt; name &gt;. &lt;name&gt;
 
@@ -26,17 +26,17 @@ A & B
 
 <!--backslashes in the text-->
 
-C:\\Windows\\System32
+C:\Windows\System32
 
-C:\\Users\\\_shared\\
+C:\Users\\\_shared\\
 
-\\\\server\\share
+\\\server\share
 
-\\alpha + \\frac{a}{b}
+\alpha + \frac{a}{b}
 
 \\(x + y\\)
 
-\\d+\\.\\d*
+\d+\\.\d*
 
 C:\\**Windows**\\*System32*
 

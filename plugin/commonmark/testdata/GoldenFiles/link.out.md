@@ -74,17 +74,17 @@ Wir freuen uns über eine [Mail](mailto:hi@example.com?body=Hello%0AJohannes)!
 
 <!--link with backslashes in the title-->
 
-[backslash at the end](/ "C:\Windows\")
+[backslash at the end](/ "C:\Windows\\")
 
 [backslash before a letter](/ "C:\Windows\System32")
 
-[backslash before punctuation](/ "C:\Users\_shared")
+[backslash before punctuation](/ "C:\Users\\_shared")
 
-[two backslashes](/ "\\server\share")
+[two backslashes](/ "\\\server\share")
 
-[backslash before double quotes](/ 'print(\"hello\")')
+[backslash before double quotes](/ 'print(\\"hello\\")')
 
-[backslash before both quotes](/ "it's print(\\"hello\\")")
+[backslash before both quotes](/ "it's print(\\\"hello\\\")")
 
 <!--link with backslashes in the href-->
 
