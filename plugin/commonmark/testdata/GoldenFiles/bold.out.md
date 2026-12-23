@@ -130,9 +130,9 @@ file\_**name**\_final
 
 <!-- next to each other, but the first one is nested in a span -->
 
-**one****two**
+**onetwo**
 
-**one****two**
+**onetwo**
 
 **one** **two**
 

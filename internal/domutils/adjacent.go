@@ -5,18 +5,32 @@ import (
 	"golang.org/x/net/html"
 )
 
+// nextIgnoringSpan returns the node that directly follows. A span has no special meaning,
+// so the node can also be outside of the span that ends here.
+func nextIgnoringSpan(node *html.Node) *html.Node {
+	for node.NextSibling == nil {
+		if node.Parent == nil || dom.NodeName(node.Parent) != "span" {
+			return nil
+		}
+		node = node.Parent
+	}
+	return node.NextSibling
+}
+
 func collectAdjacentNodes(startNode *html.Node, matchFn func(a, b *html.Node) bool) []*html.Node {
 	var collectedNodes []*html.Node
 
-	node := startNode.NextSibling
+	node := nextIgnoringSpan(startNode)
 	for node != nil {
-		name := dom.NodeName(node)
-		if name == "span" {
-			// A span has no special meaning. So we just skip it...
-			node = dom.GetNextNeighborNode(node)
+		if dom.NodeName(node) == "span" {
+			if node.FirstChild != nil {
+				node = node.FirstChild
+			} else {
+				node = nextIgnoringSpan(node)
+			}
 		} else if matchFn(startNode, node) {
 			collectedNodes = append(collectedNodes, node)
-			node = dom.GetNextNeighborNodeExcludingOwnChild(node)
+			node = nextIgnoringSpan(node)
 		} else {
 			// Return the collected nodes
 			return collectedNodes
