@@ -66,7 +66,7 @@
 
 ![C:\Windows\System32](/url)
 
-![C:\Users\\_shared](/url)
+![C:\Users\\\_shared](/url)
 
 ![\\\server\share](/url)
 
@@ -81,6 +81,24 @@
 ![Fish & Chips](/url)
 
 ![the &lt;video> tag](/url)
+
+<!--formatting in the alt-->
+
+![\*new* and \*\*sale\*\*](/url)
+
+![\_new_ and \_\_sale\_\_](/url)
+
+![the \`map\` function](/url)
+
+**![Price\* incl. VAT](/url)**
+
+<!--no escaping needed in the alt-->
+
+![IMG_2024_01.jpg](/url)
+
+![2 * 3 = 6](/url)
+
+![# 1. - + > ~](/url)
 
 <!--backslashes in the src-->
 
