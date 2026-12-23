@@ -97,6 +97,30 @@ attribute" /></p>
 
 
 <!--------------------------------------
+                Srcset
+--------------------------------------->
+
+<!--only srcset: the largest width-->
+<p><img srcset="/cat-320.jpg 320w, /cat-1200.jpg 1200w, /cat-800.jpg 800w" sizes="100vw" alt="Cat" /></p>
+<p><img src="" srcset="/cat-320.jpg 320w,/cat-800.jpg 800w" alt="Cat" title="Our cat" /></p>
+
+<!--only srcset: the largest density-->
+<p><img srcset="/logo.png, /logo@2x.png 2x" alt="Logo" /></p>
+
+<!--only srcset: commas in the url-->
+<p><img srcset="/w_300,h_200/cat.jpg 300w, /w_600,h_400/cat.jpg 600w" alt="Cat" /></p>
+
+<!--the src is just an inline placeholder-->
+<p><img src="data:image/gif;base64,abcdefghij" srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" /></p>
+
+<!--a normal src is kept-->
+<p><img src="/cat.jpg" srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" /></p>
+
+<!--next to text and inside a link-->
+<p>Our<b> cat </b><a href="/cats"><img srcset="/cat.jpg 1x, /cat@2x.jpg 2x" alt="Cat" /></a>is sleeping</p>
+
+
+<!--------------------------------------
             Combinations
 --------------------------------------->
 

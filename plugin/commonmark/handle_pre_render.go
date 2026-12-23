@@ -105,6 +105,8 @@ func nameIsHeading(node *html.Node) bool {
 
 func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	domutils.RenameFakeSpans(ctx, doc)
+	// Note: Should run before the images without a src are removed
+	domutils.UseImageSrcset(ctx, doc)
 	domutils.RemoveEmptyImages(ctx, doc)
 
 	// domutils.SplitUp(ctx, doc, nameIsBoldOrItalic, nameIsLink, atom.Span)
