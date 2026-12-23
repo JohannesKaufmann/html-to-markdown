@@ -123,6 +123,28 @@
 ![](data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1080'%20height='956'%3E%3C/svg%3E)
 
 <!--------------------------------------
+                Srcset
+--------------------------------------->
+
+<!--only srcset: the largest width-->
+
+<!--only srcset: the largest density-->
+
+<!--only srcset: commas in the url-->
+
+<!--the src is just an inline placeholder-->
+
+![Cat](data:image/gif;base64,abcdefghij)
+
+<!--a normal src is kept-->
+
+![Cat](/cat.jpg)
+
+<!--next to text and inside a link-->
+
+Our **cat** [](/cats)is sleeping
+
+<!--------------------------------------
             Combinations
 --------------------------------------->
 
