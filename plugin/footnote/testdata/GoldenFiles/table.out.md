@@ -1,8 +1,8 @@
-| Name        | Value |
-|-------------|-------|
-| A[1](#fn:1) | 10    |
+| Name  | Value |
+|-------|-------|
+| A[^1] | 10    |
 
-1. A note. [↩](#fnref:1)
+[^1]: A note.
 
 The notes are inside of a table cell:[2](#fn:2)
 
