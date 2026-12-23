@@ -178,6 +178,33 @@ paragraph
 
 * * *
 
+<!-- punctuation next to a letter -->
+
+**Note:**please read this
+
+the price**(incl. VAT)**is final
+
+**10€**per month
+
+これは**「重要」**です
+
+the***last.***word
+
+first**line one.**  
+**line two.**last
+
+<!-- link, image or code next to a letter -->
+
+please**see [the docs](/docs)**first
+
+our**![logo](/logo.png)**logo
+
+please**run `go test`** first
+
+please run **`go test`** .
+
+* * *
+
 <!-- TODO: the movement of this puncuation is not really nessesary... -->
 
 before
