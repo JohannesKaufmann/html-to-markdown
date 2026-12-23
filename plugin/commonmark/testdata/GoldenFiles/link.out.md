@@ -110,9 +110,7 @@ Wir freuen uns über eine [Mail](mailto:hi@example.com?body=Hello%0AJohannes)!
 
 <!--link with the search icon of "Font Awesome"-->
 
-Use the [*
-* Search](/search "
- Search") to find it
+Use the [** Search](/search " Search") to find it
 
 <!--------------------------------------
             Escaping
