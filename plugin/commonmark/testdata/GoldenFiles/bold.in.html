@@ -181,6 +181,13 @@
     <p>please<strong>run <code>go test</code></strong>first</p>
     <p>please run <strong><code>go test</code></strong>.</p>
 
+    <!-- image without src is not displayed -->
+    <p>our<strong>new<img data-src="/lazy.png" /></strong>logo</p>
+    <p>our<strong><img data-src="/lazy.png" /></strong>logo</p>
+    <p><strong>Note:</strong><img src=" " />please read this</p>
+    <p><strong>one</strong><img /><strong>two</strong></p>
+    <p>before <img /> after</p>
+
     <hr />
 
     <!-- TODO: the movement of this puncuation is not really nessesary... -->
