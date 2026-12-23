@@ -76,9 +76,9 @@
 
 <!--backslashes in the src-->
 
-![](c:\Users\_shared\image.png)
+![](c:%5CUsers%5C_shared%5Cimage.png)
 
-![](c:\Users\)
+![](c:%5CUsers%5C)
 
 <!--------------------------------------
                 Weird URLs

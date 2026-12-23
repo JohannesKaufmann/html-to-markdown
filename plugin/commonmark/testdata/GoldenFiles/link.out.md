@@ -90,9 +90,9 @@ Wir freuen uns über eine [Mail](mailto:hi@example.com?body=Hello%0AJohannes)!
 
 [relative](/docs%5C_shared%5C)
 
-[windows path](c:\Users\_shared\file.pdf)
+[windows path](c:%5CUsers%5C_shared%5Cfile.pdf)
 
-[windows path with backslash at the end](c:\Users\)
+[windows path with backslash at the end](c:%5CUsers%5C)
 
 <!--------------------------------------
             Escaping
