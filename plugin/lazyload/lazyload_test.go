@@ -60,6 +60,18 @@ func TestNewLazyloadPlugin(t *testing.T) {
 			input:    `<img srcset="/a.jpg 300w" data-srcset="/a_{width}.jpg 800w">`,
 			expected: `![](/a.jpg)`,
 		},
+		{
+			desc:     "image from the noscript",
+			plugin:   lazyload.NewLazyloadPlugin(),
+			input:    `<img><noscript><img src="/a.jpg"></noscript>`,
+			expected: `![](/a.jpg)`,
+		},
+		{
+			desc:     "srcset before the image from the noscript",
+			plugin:   lazyload.NewLazyloadPlugin(),
+			input:    `<img data-srcset="/a.jpg 800w"><noscript><img src="/b.jpg"></noscript>`,
+			expected: `![](/a.jpg)`,
+		},
 
 		{
 			desc:     "unknown attribute",

@@ -1,0 +1,37 @@
+<h1>Noscript that is used</h1>
+
+<p><img width="700" height="400" /><noscript><img src="/cat.jpg" alt="Our cat" title="Sleeping" /></noscript></p>
+<p><img src="data:image/gif;base64,abcdefghij" /><noscript><img src="/cat.jpg?width=800&amp;height=600" alt="Our cat" /></noscript></p>
+<p><img /><noscript><picture><source srcset="/cat.webp" /><img src="/cat.jpg" alt="Our cat" /></picture></noscript></p>
+
+<h2>Placeholder inside a wrapper</h2>
+<div>
+	<div class="placeholder"><img /></div>
+	<noscript><img src="/cat.jpg" alt="Our cat" /></noscript>
+</div>
+
+<h2>Multiple images</h2>
+<p><img /><noscript><img src="/cat.jpg" alt="Cat" /></noscript> <img /><noscript><img src="/dog.jpg" alt="Dog" /></noscript></p>
+
+
+<h1>Noscript that is NOT used</h1>
+
+<h2>The image already has a url</h2>
+<p><img src="/cat.jpg" alt="Cat" /><noscript><img src="/other.jpg" /></noscript></p>
+<p><img data-src="/cat.jpg" alt="Cat" /><noscript><img src="/other.jpg" /></noscript></p>
+
+<h2>Tracking pixel</h2>
+<p>No image before</p>
+<noscript><img src="/tracking?id=1" /></noscript>
+<p><img src="data:image/gif;base64,abcdefghij" alt="Logo" /><script>track()</script><noscript><img src="/tracking?id=2" /></noscript></p>
+<p><img src="data:image/gif;base64,abcdefghij" alt="Logo" /><noscript><img src="/tracking?id=3" width="1" height="1" /></noscript></p>
+
+<h2>Not next to the image</h2>
+<p><noscript><img src="/other.jpg" /></noscript><img src="data:image/gif;base64,abcdefghij" alt="Logo" /></p>
+<div>Text <img src="data:image/gif;base64,abcdefghij" alt="Logo" /></div>
+<noscript><img src="/other.jpg" /></noscript>
+
+<h2>Not just one image</h2>
+<p><img src="data:image/gif;base64,abcdefghij" alt="Logo" /><noscript></noscript></p>
+<p><img src="data:image/gif;base64,abcdefghij" alt="Logo" /><noscript>Please enable JavaScript. <img src="/other.jpg" /></noscript></p>
+<p><img src="data:image/gif;base64,abcdefghij" alt="Logo" /><noscript><img src="/other.jpg" /><img src="/other.jpg" /></noscript></p>

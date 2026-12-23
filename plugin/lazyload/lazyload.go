@@ -41,6 +41,8 @@ type lazyloadPlugin struct {
 // NewLazyloadPlugin uses the actual url for images that are lazy loaded with JavaScript.
 //
 // For example `<img src="/blank.gif" data-src="/cat.jpg">` is converted to `![](/cat.jpg)`
+//
+// If there is no url at all, it uses the image from the `<noscript>` that follows.
 func NewLazyloadPlugin(opts ...option) converter.Plugin {
 	plugin := &lazyloadPlugin{}
 	for _, opt := range opts {
@@ -58,8 +60,10 @@ func (p *lazyloadPlugin) Name() string {
 }
 
 func (p *lazyloadPlugin) Init(conv *converter.Converter) error {
-	// Needs to run before the commonmark plugin, since that removes images without a src
-	conv.Register.PreRenderer(p.handlePreRender, converter.PriorityEarly)
+	// Needs to run before:
+	//  - the base plugin (early), since that removes the noscript elements
+	//  - the commonmark plugin, since that removes the images without a src
+	conv.Register.PreRenderer(p.handlePreRender, converter.PriorityEarly-10)
 
 	return nil
 }
@@ -100,4 +104,8 @@ func (p *lazyloadPlugin) handlePreRender(ctx converter.Context, doc *html.Node) 
 		}
 		useLazyAttribute(node, "srcset", defaultSrcsetAttributes)
 	}
+
+	// Only the images that still don't have a src need the image from the noscript
+	domutils.UseImageSrcset(ctx, doc)
+	domutils.UseNoscriptImages(ctx, doc)
 }

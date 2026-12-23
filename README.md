@@ -280,7 +280,7 @@ Many websites load their images with JavaScript. The `src` is then empty or just
 <img src="/blank.gif" data-src="/cat.jpg" alt="Cat" />
 ```
 
-With this plugin you get `![Cat](/cat.jpg)` instead of `![Cat](/blank.gif)`. If a website uses its own attribute, you can add it:
+With this plugin you get `![Cat](/cat.jpg)` instead of `![Cat](/blank.gif)`. It also works if the actual image is only in a `<noscript>` after the placeholder. If a website uses its own attribute, you can add it:
 
 ```go
 conv := converter.NewConverter(
