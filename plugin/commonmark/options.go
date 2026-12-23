@@ -1,15 +1,22 @@
 package commonmark
 
-type linkStyle string
+type LinkStyle string
 
 const (
 	// For example:
 	//
 	//  [view more](/about.html)
-	LinkStyleInlined linkStyle = "inlined"
+	LinkStyleInlined LinkStyle = "inlined"
 
-	LinkStyleReferencedIndex linkStyle = "referenced_index"
-	LinkStyleReferencedShort linkStyle = "referenced_short"
+	// For example:
+	//
+	//  [view more][1]
+	//
+	//  [1]: /about.html
+	LinkStyleReferencedIndex LinkStyle = "referenced_index"
+
+	// TODO: not implemented yet
+	// LinkStyleReferencedShort LinkStyle = "referenced_short"
 )
 
 type headingStyle string
@@ -78,10 +85,10 @@ type config struct {
 
 	// TODO: LineBreakStyle string "hard" or "soft"
 
-	// "inlined" or "referenced_index" or "referenced_short"
+	// "inlined" or "referenced_index"
 	//
-	// default: inlined
-	LinkStyle linkStyle
+	// default: "inlined"
+	LinkStyle LinkStyle
 
 	LinkEmptyHrefBehavior    linkRenderingBehavior
 	LinkEmptyContentBehavior linkRenderingBehavior

@@ -27,6 +27,8 @@ func overrideValidationError(e *commonmark.ValidateConfigError) error {
 	switch e.Key {
 	case "StrongDelimiter":
 		e.Key = "opt-strong-delimiter"
+	case "LinkStyle":
+		e.Key = "opt-link-style"
 	}
 
 	e.KeyWithValue = fmt.Sprintf("--%s=%q", e.Key, e.Value)
@@ -97,6 +99,7 @@ func (cli *CLI) convert(input []byte) ([]byte, error) {
 			base.NewBasePlugin(),
 			commonmark.NewCommonmarkPlugin(
 				commonmark.WithStrongDelimiter(cli.config.strongDelimiter),
+				commonmark.WithLinkStyle(commonmark.LinkStyle(cli.config.linkStyle)),
 			),
 		),
 	)

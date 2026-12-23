@@ -1566,3 +1566,36 @@ func TestOptionFunc_CellPaddingBehavior(t *testing.T) {
 		})
 	}
 }
+
+// If the table cannot be converted, the cells are rendered a second time.
+func TestLinkStyleReferenced_SkippedTable(t *testing.T) {
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			),
+			NewTablePlugin(),
+		),
+	)
+
+	input := `
+<p><a href="/flour">Flour</a></p>
+<table>
+  <tr>
+    <td><a href="/water">Water</a></td>
+    <td>cold<br />or warm</td>
+  </tr>
+</table>
+<p><a href="/salt">Salt</a></p>
+	`
+	expected := "[Flour][1]\n\n[Water][2] cold  \nor warm\n\n[Salt][3]\n\n[1]: /flour\n[2]: /water\n[3]: /salt"
+
+	output, err := conv.ConvertString(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if output != expected {
+		t.Errorf("expected %q but got %q", expected, output)
+	}
+}

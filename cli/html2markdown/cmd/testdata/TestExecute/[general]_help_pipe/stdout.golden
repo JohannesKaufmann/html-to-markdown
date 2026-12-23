@@ -68,6 +68,10 @@ Use a HTML sanitizer before displaying the HTML in the browser!
     --include-selector
         css query selector to only include parts of the input
 
+    --opt-link-style
+        Where should the url of a link be placed? Directly after the text or as a numbered list at the bottom?
+        "inlined" or "referenced_index" (default: "inlined")
+
     --opt-strong-delimiter
         Make bold text. Should <strong> be indicated by two asterisks or two underscores?
         "**" or "__" (default: "**")

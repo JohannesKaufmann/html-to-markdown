@@ -41,6 +41,25 @@ func TestGoldenFiles(t *testing.T) {
 	tester.GoldenFiles(t, goldenFileConvert, roundTripConvert)
 }
 
+// The other golden files use the default options. There should only be a separate
+// folder if an option affects the whole document. Otherwise use TestOptionFunc.
+func TestGoldenFiles_LinkStyleReferencedIndex(t *testing.T) {
+	goldenFileConvert := func(htmlInput []byte) ([]byte, error) {
+		conv := converter.NewConverter(
+			converter.WithPlugins(
+				base.NewBasePlugin(),
+				commonmark.NewCommonmarkPlugin(
+					commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+				),
+			),
+		)
+
+		return conv.ConvertReader(bytes.NewReader(htmlInput))
+	}
+
+	tester.GoldenFiles(t, goldenFileConvert, goldenFileConvert)
+}
+
 func TestOptionFunc(t *testing.T) {
 	testCases := []struct {
 		desc     string
@@ -190,15 +209,87 @@ func TestOptionFunc(t *testing.T) {
 			expected: "",
 		},
 
-		// TODO: handle other link styles
-		// {
-		// 	desc: "WithLinkStyle(LinkInlined)",
-		// 	options: []commonmark.OptionFunc{
-		// 		commonmark.WithLinkStyle(commonmark.LinkInlined),
-		// 	},
-		// 	input:    `<a href="/about">link</a>`,
-		// 	expected: "[link](/about)",
-		// },
+		// - - - //
+		{
+			desc: "WithLinkStyle(inlined)",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleInlined),
+			},
+			input:    `<a href="/about">link</a>`,
+			expected: "[link](/about)",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index)",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p>Read the <a href="/dough">dough guide</a> or the <a href="/sauce">sauce guide</a>.</p><p>The end.</p>`,
+			expected: "Read the [dough guide][1] or the [sauce guide][2].\n\nThe end.\n\n[1]: /dough\n[2]: /sauce",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) same link",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p><a href="/dough">dough guide</a>, <a href="/sauce">sauce guide</a> and <a href="/dough">the dough</a></p>`,
+			expected: "[dough guide][1], [sauce guide][2] and [the dough][1]\n\n[1]: /dough\n[2]: /sauce",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) same link with another title",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p><a href="/dough">A</a> <a href="/dough" title="The &quot;best&quot; dough">B</a></p>`,
+			expected: "[A][1] [B][2]\n\n[1]: /dough\n[2]: /dough 'The \"best\" dough'",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) without href",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p><a href="">A</a> <a href="/dough">B</a></p>`,
+			expected: "[A]() [B][1]\n\n[1]: /dough",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) without content",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p><a href="/dough"></a></p>`,
+			expected: "[][1]\n\n[1]: /dough",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) image",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p><a href="/dough"><img src="/dough.png" alt="dough" /></a></p>`,
+			expected: "[![dough](/dough.png)][1]\n\n[1]: /dough",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) after a list",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<blockquote><ul><li><a href="/dough">A</a></li></ul></blockquote>`,
+			expected: "> - [A][1]\n\n[1]: /dough",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) text that looks like a definition",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p>[1]: /text</p><p>[A][1] <a href="/dough">B</a>[1]</p>`,
+			expected: "\\[1]: /text\n\n\\[A]\\[1] [B][1]\\[1]\n\n[1]: /dough",
+		},
+		{
+			desc: "WithLinkStyle(referenced_index) empty paragraph at the end",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
+			},
+			input:    `<p><a href="/dough">A</a></p><p>&nbsp;</p>`,
+			expected: "[A][1]\n\n[1]: /dough",
+		},
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
@@ -352,6 +443,14 @@ func TestOptionFunc_ValidationError(t *testing.T) {
 				commonmark.WithHeadingStyle("settext"),
 			},
 			expectedError: `error while initializing "commonmark" plugin: invalid value for HeadingStyle:"settext" must be one of "atx" or "setext"`,
+		},
+
+		{
+			desc: "WithLinkStyle(misspelling reference_index)",
+			options: []commonmark.OptionFunc{
+				commonmark.WithLinkStyle("reference_index"),
+			},
+			expectedError: `error while initializing "commonmark" plugin: invalid value for LinkStyle:"reference_index" must be one of "inlined" or "referenced_index"`,
 		},
 	}
 	for _, tC := range testCases {

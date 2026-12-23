@@ -2,6 +2,7 @@ package commonmark
 
 import (
 	"bytes"
+	"strconv"
 	"strings"
 
 	"github.com/JohannesKaufmann/dom"
@@ -32,6 +33,16 @@ type link struct {
 	title string
 }
 
+// destination returns the url with the optional title, e.g. `/page "title"`
+func (l *link) destination() string {
+	if l.title == "" {
+		return l.href
+	}
+
+	// The destination and title must be separated by a space
+	return l.href + " " + string(textutils.SurroundByQuotes([]byte(l.title)))
+}
+
 func (c *commonmark) renderLinkInlined(w converter.Writer, l *link) converter.RenderStatus {
 
 	w.Write(l.before)
@@ -39,16 +50,56 @@ func (c *commonmark) renderLinkInlined(w converter.Writer, l *link) converter.Re
 	w.Write(l.content)
 	w.WriteRune(']')
 	w.WriteRune('(')
-	w.WriteString(l.href)
-	if l.title != "" {
-		// The destination and title must be separated by a space
-		w.WriteRune(' ')
-		w.Write(textutils.SurroundByQuotes([]byte(l.title)))
-	}
+	w.WriteString(l.destination())
 	w.WriteRune(')')
 	w.Write(l.after)
 
 	return converter.RenderSuccess
+}
+
+const stateKeyLinkDefinitions = "commonmark_link_definitions"
+
+func (c *commonmark) renderLinkReferencedIndex(ctx converter.Context, w converter.Writer, l *link) converter.RenderStatus {
+	destination := l.destination()
+
+	// A link can be rendered multiple times (e.g. if a table could not be converted).
+	// So the same destination always needs to result in the same index.
+	var index int
+	converter.UpdateState(ctx, stateKeyLinkDefinitions, func(definitions map[string]int) map[string]int {
+		if definitions == nil {
+			definitions = make(map[string]int)
+		}
+		if definitions[destination] == 0 {
+			definitions[destination] = len(definitions) + 1
+		}
+
+		index = definitions[destination]
+		return definitions
+	})
+
+	w.Write(l.before)
+	w.WriteRune('[')
+	w.Write(l.content)
+	w.WriteString("][" + strconv.Itoa(index) + "]")
+	w.Write(l.after)
+
+	return converter.RenderSuccess
+}
+
+func (c *commonmark) handlePostRenderLinkDefinitions(ctx converter.Context, content []byte) []byte {
+	definitions := converter.GetState[map[string]int](ctx, stateKeyLinkDefinitions)
+	if len(definitions) == 0 {
+		return content
+	}
+
+	lines := make([]string, len(definitions))
+	for destination, index := range definitions {
+		lines[index-1] = "[" + strconv.Itoa(index) + "]: " + destination
+	}
+
+	content = bytes.TrimSpace(content)
+	content = append(content, "\n\n"...)
+	return append(content, strings.Join(lines, "\n")...)
 }
 
 func (c *commonmark) renderLink(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
@@ -101,10 +152,9 @@ func (c *commonmark) renderLink(ctx converter.Context, w converter.Writer, n *ht
 	l.content = trimmed
 	l.after = rightExtra
 
-	switch c.LinkStyle {
-	case LinkStyleInlined:
-		return c.renderLinkInlined(w, l)
-	default:
-		return converter.RenderTryNext
+	// Note: A definition without a url is not valid
+	if c.LinkStyle == LinkStyleReferencedIndex && l.href != "" {
+		return c.renderLinkReferencedIndex(ctx, w, l)
 	}
+	return c.renderLinkInlined(w, l)
 }

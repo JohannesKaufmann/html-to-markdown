@@ -83,6 +83,13 @@ func (cli *CLI) initFlags(progname string) {
 		`Make bold text. Should <strong> be indicated by two asterisks or two underscores?
 "**" or "__" (default: "**")`,
 	)
+	cli.flags.StringVar(
+		&cli.config.linkStyle,
+		"opt-link-style",
+		"",
+		`Where should the url of a link be placed? Directly after the text or as a numbered list at the bottom?
+"inlined" or "referenced_index" (default: "inlined")`,
+	)
 
 	// - - - - - Plugins - - - - - //
 	// TODO: --opt-strikethrough-delimiter for the strikethrough plugin

@@ -375,6 +375,7 @@ Use `--help` to learn about the configurations, for example:
 - `--domain="https://example.com"` to convert _relative_ links to _absolute_ links.
 - `--exclude-selector=".ad"` to exclude the html elements with `class="ad"` from the conversion.
 - `--include-selector="article"` to only include the `<article>` html elements in the conversion.
+- `--opt-link-style="referenced_index"` to place the urls of links at the bottom.
 - `--plugin-strikethrough` or `--plugin-table` to enable plugins.
 
 _(The cli does not support every option yet. Over time more customization will be added)_
