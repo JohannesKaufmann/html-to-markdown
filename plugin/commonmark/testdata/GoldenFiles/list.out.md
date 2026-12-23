@@ -226,7 +226,7 @@ text between
 
 <!-- together with the marker of the list it would be a divider -->
 
-- --
+- \--
 - \- -
 - \**
 - -- a
