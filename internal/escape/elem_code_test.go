@@ -19,42 +19,47 @@ func TestIsFencedCode(t *testing.T) {
 		},
 		{
 			name:     "only two",
-			chars:    []byte{placeholderByte, '`', placeholderByte, '`', 'a'},
+			chars:    []byte{placeholderByte, '~', placeholderByte, '~', 'a'},
 			expected: []int{-1, -1, -1, -1, -1},
 		},
 		{
 			name:     "other chars before",
-			chars:    []byte{'a', ' ', placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', 'a'},
+			chars:    []byte{'a', ' ', placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', 'a'},
 			expected: []int{-1, -1, -1, -1, -1, -1, -1, -1, -1},
 		},
 		{
 			name:     "just beginning",
-			chars:    []byte{placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', 'a'},
-			expected: []int{-1, 5, -1, -1, -1, -1, -1},
-		},
-		{
-			name:     "just beginning (with tilde)",
 			chars:    []byte{placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', 'a'},
 			expected: []int{-1, 5, -1, -1, -1, -1, -1},
 		},
 		{
+			name:     "tildes and then a backtick",
+			chars:    []byte{placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', placeholderByte, '`'},
+			expected: []int{-1, 6, -1, -1, -1, -1, -1, -1},
+		},
+		{
+			name:     "backticks are handled by IsInlineCode",
+			chars:    []byte{placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', 'a'},
+			expected: []int{-1, -1, -1, -1, -1, -1, -1},
+		},
+		{
 			name:     "just beginning (with space before)",
-			chars:    []byte{' ', placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', 'a'},
+			chars:    []byte{' ', placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', 'a'},
 			expected: []int{-1, -1, 5, -1, -1, -1, -1, -1},
 		},
 		{
 			name:     "just beginning (with newline before)",
-			chars:    []byte{'\n', placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', 'a'},
+			chars:    []byte{'\n', placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', 'a'},
 			expected: []int{-1, -1, 5, -1, -1, -1, -1, -1},
 		},
 		{
 			name:     "simple",
-			chars:    []byte{placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', '\n', 'a', '\n', placeholderByte, '`', placeholderByte, '`', placeholderByte, '`'},
+			chars:    []byte{placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', '\n', 'a', '\n', placeholderByte, '~', placeholderByte, '~', placeholderByte, '~'},
 			expected: []int{-1, 5, -1, -1, -1, -1, -1, -1, -1, -1, 5, -1, -1, -1, -1},
 		},
 		{
 			name:     "only one end delimiter",
-			chars:    []byte{placeholderByte, '`', placeholderByte, '`', placeholderByte, '`', '\n', 'a', '\n', placeholderByte, '`'},
+			chars:    []byte{placeholderByte, '~', placeholderByte, '~', placeholderByte, '~', '\n', 'a', '\n', placeholderByte, '~'},
 			expected: []int{-1, 5, -1, -1, -1, -1, -1, -1, -1, -1, -1},
 		},
 	}
