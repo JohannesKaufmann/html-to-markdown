@@ -104,9 +104,9 @@ Wir freuen uns über eine [Mail](mailto:hi@example.com?body=Hello%0AJohannes)!
 
 <!--link with windows newlines-->
 
-[newline in the href](mailto:hi@example.com?body=Hello%0AJohannes)
+[newline in the href](mailto:hi@example.com?body=Hello%0D%0AJohannes)
 
-[newlines in the title](/ "First line  Second line")
+[newlines in the title](/ "First line  Second line")
 
 <!--------------------------------------
             Escaping
