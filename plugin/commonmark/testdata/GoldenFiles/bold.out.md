@@ -122,11 +122,11 @@ before*middle*after
 
 * * *
 
-before*.middle*after
+before.*middle*after
 
-before*middle.*after
+before*middle*.after
 
-before*.middle.*after
+before.*middle*.after
 
 * * *
 
@@ -138,25 +138,25 @@ before *.middle.* after
 
 * * *
 
-before*?!!middle?!!*after
+before?*!!middle?!*!after
 
 * * *
 
 before-*middle*-after
 
-before*-middle-*after
+before-*middle*-after
 
 * * *
 
-check it out*.*
+check it out.
 
-check it out*?*
+check it out?
 
-check it out*!!!*
+check it out!*!!*
 
-*!*just after
+!just after
 
-just before*!*
+just before!
 
 * * *
 
@@ -180,18 +180,18 @@ paragraph
 
 <!-- punctuation next to a letter -->
 
-**Note:**please read this
+**Note**:please read this
 
-the price**(incl. VAT)**is final
+the price(**incl. VAT**)is final
 
-**10€**per month
+**10**€per month
 
-これは**「重要」**です
+これは「**重要**」です
 
-the***last.***word
+the***last***.word
 
 first**line one.**  
-**line two.**last
+**line two**.last
 
 <!-- link, image or code next to a letter -->
 
