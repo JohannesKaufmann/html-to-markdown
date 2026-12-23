@@ -17,10 +17,17 @@ var altReplacer = strings.NewReplacer(
 
 // The alt description will be placed between two square brackets `[alt]`
 // so make sure that those characters are escaped.
-func escapeAlt(alt string) string {
+func escapeAlt(ctx converter.Context, alt string) string {
 	content := escape.EscapeBackslashes([]byte(escape.EscapeHTML(alt)))
+	alt = altReplacer.Replace(string(content))
 
-	return altReplacer.Replace(string(content))
+	// The alt is parsed as markdown, so "*new*" would lose the asterisks.
+	// Like in the normal text, the UnEscapers decide if the escaping is needed.
+	for _, char := range []string{"*", "_", "`", "~"} {
+		alt = strings.ReplaceAll(alt, char, string(ctx.EscapeContent([]byte(char))))
+	}
+
+	return alt
 }
 
 func (c *commonmark) renderImage(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
@@ -37,7 +44,7 @@ func (c *commonmark) renderImage(ctx converter.Context, w converter.Writer, n *h
 
 	alt := dom.GetAttributeOr(n, "alt", "")
 	alt = strings.ReplaceAll(alt, "\n", " ")
-	alt = escapeAlt(alt)
+	alt = escapeAlt(ctx, alt)
 
 	w.WriteRune('!')
 	w.WriteRune('[')

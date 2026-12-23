@@ -66,7 +66,7 @@
 
 ![C:\Windows\System32](/url)
 
-![C:\Users\\_shared](/url)
+![C:\Users\\\_shared](/url)
 
 ![\\\server\share](/url)
 
@@ -84,13 +84,13 @@
 
 <!--formatting in the alt-->
 
-![*new* and **sale**](/url)
+![\*new* and \*\*sale\*\*](/url)
 
-![_new_ and __sale__](/url)
+![\_new_ and \_\_sale\_\_](/url)
 
-![the `map` function](/url)
+![the \`map\` function](/url)
 
-**![Price* incl. VAT](/url)**
+**![Price\* incl. VAT](/url)**
 
 <!--no escaping needed in the alt-->
 
