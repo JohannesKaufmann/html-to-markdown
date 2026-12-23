@@ -176,6 +176,20 @@ Our **cat** [![Cat](/cat@2x.jpg)](/cats)is sleeping
             Picture / Figure
 --------------------------------------->
 
+<!--no src: the first source that is not just for small screens-->
+
+![Cat](/cat-1200.jpg) 
+
+<!--no src: the first source-->
+
+![Cat](/cat@2x.webp "Our cat") 
+
+<!--no src: the srcset of the image is used first-->
+
+![Cat](/cat-800.jpg) 
+
+<!--a normal src is kept-->
+
 ![alt text](/image.jpg "title text")
 
 * * *
