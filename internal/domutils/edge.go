@@ -90,6 +90,11 @@ func touchesWord(node *html.Node, s side) bool {
 	return isWordRune(runeOn(neighbor.Data, s.opposite()))
 }
 
+// IsInsideWord checks if the node touches a word on at least one side, e.g. "un<i>believ</i>able".
+func IsInsideWord(node *html.Node) bool {
+	return touchesWord(node, sideStart) || touchesWord(node, sideEnd)
+}
+
 // isWordRune is true for everything that is not whitespace or punctuation.
 //
 // Non-ASCII symbols (e.g. "€") are only punctuation since version 0.31 of the

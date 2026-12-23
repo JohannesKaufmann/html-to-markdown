@@ -84,7 +84,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithStrongDelimiter("__"),
 			},
 			input:    `<p><strong>bold</strong><em>italic</em></p>`,
-			expected: `__bolditalic__`,
+			expected: `**bold***italic*`,
 		},
 		{
 			desc: "WithEmDelimiter and WithStrongDelimiter inside a word",
@@ -93,7 +93,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithStrongDelimiter("__"),
 			},
 			input:    `<p>un<em>believ</em>able, price<strong>s</strong>, a <em>normal</em> <strong>word</strong>.</p>`,
-			expected: `un_believ_able, price__s__, a _normal_ __word__.`,
+			expected: `un*believ*able, price**s**, a _normal_ __word__.`,
 		},
 		{
 			desc: "WithEmDelimiter inside of strong that touches a word",
@@ -101,7 +101,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithEmDelimiter("_"),
 			},
 			input:    `<p>the<strong><em>last</em></strong>word</p>`,
-			expected: `the**_last_**word`,
+			expected: `the***last***word`,
 		},
 		{
 			desc: "WithEmDelimiter next to the default strong delimiter",
@@ -109,7 +109,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithEmDelimiter("_"),
 			},
 			input:    `<p><strong>bold</strong><em>italic</em></p>`,
-			expected: `**bold**_italic_`,
+			expected: `**bold***italic*`,
 		},
 		{
 			desc: "WithStrongDelimiter",

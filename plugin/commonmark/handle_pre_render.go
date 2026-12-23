@@ -36,15 +36,12 @@ func nameIsBothBoldOrItalic(a, b *html.Node) bool {
 // For bold next to italic that is only a problem if they are also nested:
 //   - "**bold***italic*" is recognized
 //   - "**bold *both****italic*" is NOT recognized
-func (c *commonmark) needsMerge(a, b *html.Node) bool {
+func needsMerge(a, b *html.Node) bool {
 	if !nameIsBoldOrItalic(a) || !nameIsBoldOrItalic(b) {
 		return false
 	}
 
-	// An underscore is not recognized inside a word, e.g. "__bold___italic_"
-	isUnderscore := c.StrongDelimiter == "__" && c.EmDelimiter == "_"
-
-	return isUnderscore || nameIsBothBoldOrItalic(a, b) ||
+	return nameIsBothBoldOrItalic(a, b) ||
 		containsBoldOrItalic(a) || containsBoldOrItalic(b)
 }
 func containsBoldOrItalic(node *html.Node) bool {
@@ -118,7 +115,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	// - - - Bold / Italic - - - //
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 	domutils.MergeAdjacent(doc, nameIsBothBoldOrItalic)
-	domutils.MergeAdjacent(doc, c.needsMerge)
+	domutils.MergeAdjacent(doc, needsMerge)
 	// Merging bold into italic can cause italic inside of italic
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 
