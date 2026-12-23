@@ -126,7 +126,7 @@ a(b)\[c]
 
 \[a]
 
-[a
+\[a
 
 a]
 
@@ -138,18 +138,18 @@ a)
 
 <!--split over multiple lines-->
 
-[a  
+\[a  
 b](/c)
 
-![a  
+!\[a  
 b](/c)
 
-[Note  
+\[Note  
 1]: /url
 
 <!--no closing bracket-->
 
-the range [0, 1)
+the range \[0, 1)
 
 <!--------------------------------------
             Adjacent

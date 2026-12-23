@@ -40,12 +40,12 @@ func TestIsImageOrLink(t *testing.T) {
 		{
 			name:     "newline in content",
 			chars:    []byte{'[', 'a', '\n', ']'},
-			expected: []int{-1, -1, -1, -1},
+			expected: []int{1, -1, -1, -1},
 		},
 		{
-			name:     "at end of file",
+			name:     "no closing bracket",
 			chars:    []byte{'[', 'a'},
-			expected: []int{-1, -1},
+			expected: []int{1, -1},
 		},
 		{
 			name:     "at end of file",
