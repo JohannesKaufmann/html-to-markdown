@@ -22,6 +22,13 @@ func findSingleImage(node *html.Node) *html.Node {
 	return images[0]
 }
 
+func isTrackingPixel(image *html.Node) bool {
+	width := dom.GetAttributeOr(image, "width", "")
+	height := dom.GetAttributeOr(image, "height", "")
+
+	return width == "0" || width == "1" || height == "0" || height == "1"
+}
+
 // parseNoscript is needed since the html parser treats the content of a noscript as text.
 func parseNoscript(noscript *html.Node) *html.Node {
 	container := &html.Node{Type: html.ElementNode, Data: "div", DataAtom: atom.Div}
@@ -62,8 +69,7 @@ func UseNoscriptImages(ctx context.Context, doc *html.Node) {
 		}
 
 		newImage := findSingleImage(parseNoscript(noscript))
-		isTrackingPixel := newImage != nil && dom.GetAttributeOr(newImage, "width", "") == "1"
-		if newImage == nil || isTrackingPixel {
+		if newImage == nil || isTrackingPixel(newImage) {
 			continue
 		}
 

@@ -115,3 +115,27 @@ func TestUseNoscriptImages_WithoutParent(t *testing.T) {
 	// Should not panic
 	UseNoscriptImages(context.Background(), &html.Node{Type: html.ElementNode, Data: "img"})
 }
+
+func TestIsTrackingPixel(t *testing.T) {
+	runs := []struct {
+		input    string
+		expected bool
+	}{
+		{`<img src="/track" width="1" height="1">`, true},
+		{`<img src="/track" width="0" height="0">`, true},
+		{`<img src="/track" height="1">`, true},
+
+		{`<img src="/cat.jpg">`, false},
+		{`<img src="/cat.jpg" width="100" height="100">`, false},
+		{`<img src="/cat.jpg" width="100%">`, false},
+	}
+	for _, run := range runs {
+		t.Run(run.input, func(t *testing.T) {
+			image := findSingleImage(tester.Parse(t, run.input, ""))
+
+			if output := isTrackingPixel(image); output != run.expected {
+				t.Errorf("expected %v but got %v", run.expected, output)
+			}
+		})
+	}
+}
