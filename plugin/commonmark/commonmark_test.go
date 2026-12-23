@@ -232,17 +232,22 @@ func TestHeading_EscapeModeDisabled(t *testing.T) {
 		{
 			desc:     "pound sign directly after a character",
 			input:    `<h2>Learn C#</h2>`,
-			expected: `## Learn \#`,
+			expected: `## Learn C#`,
 		},
 		{
 			desc:     "pound sign after a space",
 			input:    `<h2>Heading #</h2>`,
-			expected: `## Heading\#`,
+			expected: `## Heading \#`,
 		},
 		{
 			desc:     "multiple pound signs after a space",
 			input:    `<h2>Heading ##</h2>`,
-			expected: `## Heading \#`,
+			expected: `## Heading #\#`,
+		},
+		{
+			desc:     "only a pound sign",
+			input:    `<h2>#</h2>`,
+			expected: `## \#`,
 		},
 	}
 	for _, tC := range testCases {

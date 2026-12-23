@@ -68,9 +68,9 @@ Heading 7
 
 <!-- directly after a character it would not be removed -->
 
-# Learn C\#
+# Learn C#
 
-# C# or F#\#
+# C# or F##
 
 # Learn **C#**
 
