@@ -105,5 +105,7 @@ func (p *lazyloadPlugin) handlePreRender(ctx converter.Context, doc *html.Node) 
 		useLazyAttribute(node, "srcset", defaultSrcsetAttributes)
 	}
 
+	// Only the images that still don't have a src need the image from the noscript
+	domutils.UseImageSrcset(ctx, doc)
 	domutils.UseNoscriptImages(ctx, doc)
 }
