@@ -203,6 +203,14 @@ please**run `go test`** first
 
 please run **`go test`**.
 
+<!-- image without src is not displayed -->
+
+our**new** logo
+
+our  logo
+
+**Note:**please read this
+
 * * *
 
 <!-- TODO: the movement of this puncuation is not really nessesary... -->
