@@ -287,6 +287,7 @@ You want to write custom logic?
 
    ![](./.github/images/autocomplete_register.png)
    - 🧑‍💻 [Example code, register](/examples/register/main.go)
+   - [Keep HTML description lists with a custom renderer](/examples/descriptionlist/main.go)
 
 2. _Optional:_ Package your logic into a **plugin** and publish it.
    - 🗒️ [WRITING_PLUGINS.md](/WRITING_PLUGINS.md)
