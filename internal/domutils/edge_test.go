@@ -143,6 +143,9 @@ func TestTouchesWord(t *testing.T) {
 			if actual := touchesWord(bold, sideEnd); actual != run.after {
 				t.Errorf("after: expected %v but got %v", run.after, actual)
 			}
+			if actual := IsInsideWord(bold); actual != (run.before || run.after) {
+				t.Errorf("inside word: expected %v but got %v", run.before || run.after, actual)
+			}
 		})
 	}
 }

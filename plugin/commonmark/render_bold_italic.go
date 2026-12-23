@@ -2,23 +2,31 @@ package commonmark
 
 import (
 	"bytes"
+	"strings"
 
-	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/domutils"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
 	"golang.org/x/net/html"
 )
 
 func (c commonmark) getDelimiter(n *html.Node) []byte {
-	name := dom.NodeName(n)
-	if name == "strong" || name == "b" {
-		return []byte(c.StrongDelimiter)
-	} else if name == "em" || name == "i" {
-		return []byte(c.EmDelimiter)
+	var delimiter string
+	if nameIsBold(n) {
+		delimiter = c.StrongDelimiter
 	} else {
-		return nil
+		delimiter = c.EmDelimiter
 	}
+
+	// An underscore is not recognized inside a word, e.g. "un_believ_able".
+	// So there we need to use the asterisk instead.
+	if domutils.IsInsideWord(n) {
+		delimiter = strings.ReplaceAll(delimiter, "_", "*")
+	}
+
+	return []byte(delimiter)
 }
+
 func (c commonmark) renderBoldItalic(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
 	var buf bytes.Buffer
 	ctx.RenderChildNodes(ctx, &buf, n)

@@ -128,6 +128,22 @@ file\_**name**\_final
 
 *italicboth bold*
 
+<!-- next to each other, but the first one is nested in a span -->
+
+**onetwo**
+
+**onetwo**
+
+**one** **two**
+
+<!-- asterisk directly after bold or italic -->
+
+**Price**\*
+
+*Price*\* incl. VAT
+
+\**Price*
+
 <!--------------------------------------
                 Combinations
 --------------------------------------->

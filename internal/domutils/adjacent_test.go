@@ -229,6 +229,35 @@ func TestMergeAdjacent(t *testing.T) {
 			`,
 		},
 		{
+			desc:  "merge next strong outside of the span",
+			input: `<p><span><span><strong>a</strong></span></span><strong>b</strong><span></span><span><strong>c</strong></span></p>`,
+			expected: `
+├─body
+│ ├─p
+│ │ ├─span
+│ │ │ ├─span
+│ │ │ │ ├─strong
+│ │ │ │ │ ├─#text "a"
+│ │ │ │ │ ├─#text "b"
+│ │ │ │ │ ├─#text "c"
+│ │ ├─span
+│ │ ├─span
+			`,
+		},
+		{
+			desc:  "dont merge with content outside of the paragraph",
+			input: `<p><strong>a</strong><strong>b</strong></p><strong>c</strong>`,
+			expected: `
+├─body
+│ ├─p
+│ │ ├─strong
+│ │ │ ├─#text "a"
+│ │ │ ├─#text "b"
+│ ├─strong
+│ │ ├─#text "c"
+			`,
+		},
+		{
 			desc:  "dont merge other span tags",
 			input: `<p><strong>a</strong><span>other text</span></p>`,
 			expected: `
