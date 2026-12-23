@@ -38,6 +38,34 @@ normal**bold**normal
 
 **bold**normal**bold**
 
+<!-- underscore inside a word -->
+
+snake\_case\_name
+
+IMG\_2024\_01.jpg
+
+größe\_ändern
+
+https://example.com/my\_page\_name
+
+**max\_file\_size** and *max\_file\_size*
+
+<!-- underscore not inside a word -->
+
+\_private_ and \_\_init\__
+
+two\_\_underscores
+
+\_leading and trailing_
+
+file\_(1)\_final
+
+file\_**name**\_final
+
+<!-- asterisk inside a word -->
+
+2\*3\*4
+
 <!--------------------------------------
                 Nested
 --------------------------------------->
