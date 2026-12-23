@@ -66,6 +66,14 @@ Heading 7
 
 # Heading \\#
 
+<!-- directly after a character it would not be removed -->
+
+# Learn C#
+
+# C# or F##
+
+# Learn **C#**
+
 * * *
 
 These should not be recognized as headings:

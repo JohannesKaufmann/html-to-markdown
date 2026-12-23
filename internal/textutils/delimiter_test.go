@@ -20,6 +20,14 @@ func TestDelimiterForEveryLine(t *testing.T) {
 			want: "**bold text**",
 		},
 		{
+			name: "escape the character of the delimiter",
+
+			text:      "\a* text \a_",
+			delimiter: "**",
+
+			want: "**\\* text \a_**",
+		},
+		{
 			name: "keep whitespace outside (normal space)",
 
 			text:      " bold text ",

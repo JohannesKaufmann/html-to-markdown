@@ -2,7 +2,6 @@ package commonmark
 
 import (
 	"bytes"
-	"regexp"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
@@ -10,9 +9,6 @@ import (
 	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
 )
-
-// TODO: remove regex
-var multipleSpacesR = regexp.MustCompile(`  +`)
 
 func (r *commonmark) setextUnderline(level int, width int) []byte {
 	line := "-"
@@ -77,28 +73,23 @@ func getUnderlineWidth(content []byte, minVal int) int {
 	return width
 }
 
-func escapePoundSignAtEnd(s []byte) []byte {
-	// -1 #
-	// -2 placeholder
-	// -3 maybe \
-
-	if s[len(s)-1] != '#' {
-		// We don't have a # at the end,
-		// so there is no work to do...
-		return s
-	}
-	if len(s) >= 3 && s[len(s)-3] == '\\' {
-		// It is already escaped,
-		// so there is no work to do...
-		return s
+// A "#" at the end of the heading would be removed, but only if there is a space before.
+// So "# Heading #" needs to be escaped while "# Learn C#" is fine.
+func escapePoundSignAtEnd(content []byte) []byte {
+	withoutLast, found := bytes.CutSuffix(content, []byte("#"))
+	if !found {
+		return content
 	}
 
-	// Because we have a # at the end,
-	// we should manually force the escaping
-	// by overriding the placeholder.
-	s[len(s)-2] = '\\'
+	before := bytes.TrimRight(content, "#"+string(marker.MarkerEscaping))
+	if len(before) != 0 && !bytes.HasSuffix(before, []byte(" ")) {
+		return content
+	}
 
-	return s
+	// There is no placeholder if the escaping is disabled.
+	withoutLast = bytes.TrimSuffix(withoutLast, marker.BytesMarkerEscaping)
+
+	return append(withoutLast, `\#`...)
 }
 
 func (c *commonmark) renderHeading(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
@@ -129,14 +120,7 @@ func (c *commonmark) renderHeading(ctx converter.Context, w converter.Writer, n 
 		w.Write(underline)
 		w.WriteString("\n\n")
 	} else {
-		content = bytes.ReplaceAll(content, []byte("\n"), []byte(" "))
-		content = bytes.ReplaceAll(content, []byte("\r"), []byte(" "))
-		// Replace multiple spaces by one space.
-		content = multipleSpacesR.ReplaceAll(content, []byte(" "))
-
-		content = bytes.TrimSpace(content)
-
-		// A # sign at the end would be removed otherwise
+		content = textutils.CollapseToSingleLine(content)
 		content = escapePoundSignAtEnd(content)
 
 		w.WriteString("\n\n")

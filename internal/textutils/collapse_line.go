@@ -4,9 +4,12 @@ import (
 	"bytes"
 )
 
-func CollapseInlineCodeContent(content []byte) []byte {
+// CollapseToSingleLine is for content that can only be on one line (e.g. inline code or a heading).
+// Newlines are replaced by a space, and multiple spaces by one space.
+func CollapseToSingleLine(content []byte) []byte {
 	// TODO: what about other characters like the reset char? Maybe unicode.IsSpace?
 	content = bytes.ReplaceAll(content, []byte{'\n'}, []byte{' '})
+	content = bytes.ReplaceAll(content, []byte{'\r'}, []byte{' '})
 	content = bytes.ReplaceAll(content, []byte{'\t'}, []byte{' '})
 
 	content = bytes.TrimSpace(content)

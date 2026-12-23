@@ -1,6 +1,6 @@
 ## Escaping
 
-Some characters have a special meaning in markdown. For example, the character "\*" can be used for lists, emphasis and dividers. By placing a backlash before that character (e.g. "\\\*") you can "escape" it. Then the character will render as a raw "\*" without the _"markdown meaning"_ applied.
+Some characters have a special meaning in markdown. For example, the character "\*" can be used for lists, emphasis and dividers. By placing a backslash before that character (e.g. "\\\*") you can "escape" it. Then the character will render as a raw "\*" without the _"markdown meaning"_ applied.
 
 But why is "escaping" even necessary?
 
@@ -47,14 +47,14 @@ Lets try it out with this HTML input:
 | input    | `<p>fake **bold** and real <strong>bold</strong></p>` |
 |          |                                                       |
 |          | **With EscapeMode "smart"**                           |
-| output   | `fake \*\*bold\*\* and real **bold**`                 |
+| output   | `fake \*\*bold\** and real **bold**`                  |
 | rendered | fake \*\*bold\*\* and real **bold**                   |
 |          |                                                       |
 |          | **With EscapeMode "disabled"**                        |
 | output   | `fake **bold** and real **bold**`                     |
 | rendered | fake **bold** and real **bold**                       |
 
-With **smart** escaping, we get some escape characters (the backlash "\\") but it renders correctly.
+With **smart** escaping, we get some escape characters (the backslash "\\") but it renders correctly.
 
 With escaping **disabled**, the fake and real bold can't be distinguished in the markdown. That means it is both going to render as bold.
 
