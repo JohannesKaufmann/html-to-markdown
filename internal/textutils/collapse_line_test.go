@@ -2,7 +2,7 @@ package textutils
 
 import "testing"
 
-func TestCollapseInlineCodeContent(t *testing.T) {
+func TestCollapseToSingleLine(t *testing.T) {
 	runs := []struct {
 		desc     string
 		input    string
@@ -29,6 +29,11 @@ func TestCollapseInlineCodeContent(t *testing.T) {
 			expected: "a b c",
 		},
 		{
+			desc:     "other whitespace",
+			input:    "a\tb\r\nc",
+			expected: "a b c",
+		},
+		{
 			desc:     "also trim",
 			input:    " a b ",
 			expected: "a b",
@@ -48,7 +53,7 @@ func TestCollapseInlineCodeContent(t *testing.T) {
 	}
 	for _, run := range runs {
 		t.Run(run.desc, func(t *testing.T) {
-			actual := CollapseInlineCodeContent([]byte(run.input))
+			actual := CollapseToSingleLine([]byte(run.input))
 			if string(actual) != run.expected {
 				t.Errorf("expected %q but got %q", run.expected, string(actual))
 			}

@@ -2,7 +2,6 @@ package commonmark
 
 import (
 	"bytes"
-	"regexp"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
@@ -10,9 +9,6 @@ import (
 	"github.com/JohannesKaufmann/html-to-markdown/v2/marker"
 	"golang.org/x/net/html"
 )
-
-// TODO: remove regex
-var multipleSpacesR = regexp.MustCompile(`  +`)
 
 func (r *commonmark) setextUnderline(level int, width int) []byte {
 	line := "-"
@@ -124,13 +120,7 @@ func (c *commonmark) renderHeading(ctx converter.Context, w converter.Writer, n 
 		w.Write(underline)
 		w.WriteString("\n\n")
 	} else {
-		content = bytes.ReplaceAll(content, []byte("\n"), []byte(" "))
-		content = bytes.ReplaceAll(content, []byte("\r"), []byte(" "))
-		// Replace multiple spaces by one space.
-		content = multipleSpacesR.ReplaceAll(content, []byte(" "))
-
-		content = bytes.TrimSpace(content)
-
+		content = textutils.CollapseToSingleLine(content)
 		content = escapePoundSignAtEnd(content)
 
 		w.WriteString("\n\n")

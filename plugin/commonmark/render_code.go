@@ -40,7 +40,7 @@ func (c *commonmark) renderInlineCode(_ converter.Context, w converter.Writer, n
 	// Newlines in the text aren't great, since this is inline code and not a code block.
 	// Newlines will be stripped anyway in the browser, but it won't be recognized as code
 	// from the markdown parser when there is more than one newline.
-	codeContent = textutils.CollapseInlineCodeContent(codeContent)
+	codeContent = textutils.CollapseToSingleLine(codeContent)
 
 	code := string(codeContent)
 
