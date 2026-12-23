@@ -112,6 +112,55 @@ func TestIsItalicOrBold(t *testing.T) {
 
 		// - - - - //
 		{
+			desc:     "underscore between letters",
+			chars:    []rune("a_b"),
+			index:    1,
+			expected: -1,
+		},
+		{
+			desc:     "underscore between digits",
+			chars:    []rune("1_2"),
+			index:    1,
+			expected: -1,
+		},
+		{
+			desc:     "underscore between non-ascii letters",
+			chars:    []rune("é_é"),
+			index:    2,
+			expected: -1,
+		},
+		{
+			desc:     "underscore between letters with placeholder",
+			chars:    []rune("a\a_b"),
+			index:    2,
+			expected: -1,
+		},
+		{
+			desc:     "underscore before punctuation",
+			chars:    []rune("a_("),
+			index:    1,
+			expected: 1,
+		},
+		{
+			desc:     "underscore after punctuation",
+			chars:    []rune(")_a"),
+			index:    1,
+			expected: 1,
+		},
+		{
+			desc:     "two underscores between letters",
+			chars:    []rune("a__b"),
+			index:    1,
+			expected: 1,
+		},
+		{
+			desc:     "asterisk between letters",
+			chars:    []rune("a*b"),
+			index:    1,
+			expected: 1,
+		},
+		// - - - - //
+		{
 			desc:     "exclamation mark as content",
 			chars:    []rune("*!*"),
 			index:    0,

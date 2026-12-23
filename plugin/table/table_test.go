@@ -756,9 +756,9 @@ A12
 </table>
 			`,
 			expected: `
-|               |                                                                  |
-|---------------|------------------------------------------------------------------|
-| access\_token | The token for the request.<br /><br />It expires after one hour. |
+|              |                                                                  |
+|--------------|------------------------------------------------------------------|
+| access_token | The token for the request.<br /><br />It expires after one hour. |
 			`,
 		},
 		{
