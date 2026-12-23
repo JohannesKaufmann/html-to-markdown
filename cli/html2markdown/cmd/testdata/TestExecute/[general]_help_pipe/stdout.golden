@@ -94,6 +94,9 @@ Use a HTML sanitizer before displaying the HTML in the browser!
     --opt-table-span-cell-behavior
         [for --plugin-table] how colspan/rowspan should be rendered: "empty" or "mirror"
 
+    --plugin-footnote
+        enable the plugin footnote
+
     --plugin-strikethrough
         enable the plugin ~~strikethrough~~
 

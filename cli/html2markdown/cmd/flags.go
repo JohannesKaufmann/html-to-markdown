@@ -94,6 +94,7 @@ func (cli *CLI) initFlags(progname string) {
 	// - - - - - Plugins - - - - - //
 	// TODO: --opt-strikethrough-delimiter for the strikethrough plugin
 	cli.flags.BoolVar(&cli.config.enablePluginStrikethrough, "plugin-strikethrough", false, "enable the plugin ~~strikethrough~~")
+	cli.flags.BoolVar(&cli.config.enablePluginFootnote, "plugin-footnote", false, "enable the plugin footnote")
 
 	cli.flags.BoolVar(&cli.config.enablePluginTable, "plugin-table", false, "enable the plugin table")
 	cli.flags.BoolVar(&cli.config.tableSkipEmptyRows, "opt-table-skip-empty-rows", false, "[for --plugin-table] omit empty rows from the output")
