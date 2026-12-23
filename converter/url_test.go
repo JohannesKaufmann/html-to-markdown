@@ -185,6 +185,15 @@ func TestDefaultAssembleAbsoluteURL(t *testing.T) {
 			expected: "mailto:hi@example.com?body=Hello%0AJohannes",
 		},
 		{
+			desc: "invalid url with windows newline in mailto",
+
+			tagName: "a",
+			input:   "mailto:hi@example.com?body=Hello\r\nJohannes",
+			domain:  "test.com",
+
+			expected: "mailto:hi@example.com?body=Hello\r%0AJohannes",
+		},
+		{
 			desc: "mailto with already encoded space",
 
 			tagName: "a",
