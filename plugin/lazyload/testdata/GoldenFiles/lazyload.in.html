@@ -1,0 +1,46 @@
+<h1>Lazy Loading</h1>
+
+<h2>The src is missing</h2>
+<p><img data-src="/cat.jpg" alt="Cat" /></p>
+<p><img src="" data-original="/cat.jpg" alt="Cat" title="Our cat" /></p>
+
+<h2>The src is a placeholder</h2>
+<p><img src="data:image/gif;base64,abcdefghij" data-lazy-src="/cat.jpg" alt="Inline image" /></p>
+<p><img src="/images/blank.gif" data-src="/cat.jpg" alt="Image file" /></p>
+<p><img src="/cat.jpg?width=20" data-src="/cat.jpg?width=1200" alt="Small preview" /></p>
+
+<h2>The image is already loaded</h2>
+<p><img src="/cat.jpg" data-src="/cat.jpg" alt="Cat" /></p>
+
+<h2>Not lazy loaded</h2>
+<p><img src="/cat.jpg" alt="Cat" /></p>
+<p><img src="/cat.jpg" data-permalink="/posts/cat" alt="Other attribute" /></p>
+<p><img src="data:image/gif;base64,abcdefghij" alt="Inline image" /></p>
+
+<h2>Srcset</h2>
+<p><img data-srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" /></p>
+<p>
+	<img
+		src="data:image/gif;base64,abcdefghij"
+		srcset="data:image/gif;base64,abcdefghij 1w"
+		data-lazy-srcset="/cat-320.jpg 320w, /cat-800.jpg 800w"
+		alt="Placeholder in both"
+	/>
+</p>
+<p><img data-src="/cat.jpg" data-srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="The src is used first" /></p>
+
+<h2>Picture</h2>
+<picture>
+	<source media="(max-width: 639px)" data-srcset="/cat-mobile.jpg" />
+	<source media="(min-width: 640px)" data-srcset="/cat-desktop.jpg" />
+	<img src="data:image/gif;base64,abcdefghij" alt="Cat" />
+</picture>
+
+<h2>With noscript</h2>
+<p>
+	<img src="/images/blank.gif" data-src="/cat.jpg" alt="Cat" />
+	<noscript><img src="/cat.jpg" alt="Cat" /></noscript>
+</p>
+
+<h2>Next to other content</h2>
+<p>This is<b> our cat </b><img data-src="/cat.jpg" alt="Cat" />and <a href="/dogs"><img data-src="/dog.jpg" alt="Dog" /></a></p>
