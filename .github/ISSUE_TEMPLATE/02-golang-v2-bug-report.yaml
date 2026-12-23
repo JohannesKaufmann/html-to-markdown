@@ -70,6 +70,7 @@ body:
         - base
         - commonmark
         - strikethrough
+        - lazyload
         - other plugin
 
   - type: markdown

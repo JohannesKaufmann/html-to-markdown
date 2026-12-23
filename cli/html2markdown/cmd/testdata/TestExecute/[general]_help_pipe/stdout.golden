@@ -94,6 +94,9 @@ Use a HTML sanitizer before displaying the HTML in the browser!
     --opt-table-span-cell-behavior
         [for --plugin-table] how colspan/rowspan should be rendered: "empty" or "mirror"
 
+    --plugin-lazyload
+        enable the plugin lazyload, to support lazy loaded images (e.g. "data-src")
+
     --plugin-strikethrough
         enable the plugin ~~strikethrough~~
 
