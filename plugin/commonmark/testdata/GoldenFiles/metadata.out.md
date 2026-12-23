@@ -4,7 +4,7 @@
 
 * * *
 
-\\a \\* \\\\
+\a \\* \\\\
 
 .&lt;name&gt; .&lt; name &gt;. &lt;name&gt;
 
@@ -23,6 +23,25 @@ A & B
 \# not a heading  
 \[foo]: /url "not a reference"  
 &ouml; not a character entity
+
+<!--backslashes in the text-->
+
+C:\Windows\System32
+
+C:\Users\\\_shared\\
+
+\\\server\share
+
+\alpha + \frac{a}{b}
+
+\\(x + y\\)
+
+\d+\\.\d*
+
+C:\\**Windows**\\*System32*
+
+first\\  
+second
 
 Start Line
 

@@ -1,30 +1,26 @@
 package commonmark
 
 import (
-	"bytes"
 	"strings"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/escape"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/textutils"
 	"golang.org/x/net/html"
 )
 
-func escapeAlt(altString string) string {
-	alt := []byte(altString)
+var altReplacer = strings.NewReplacer(
+	`[`, `\[`,
+	`]`, `\]`,
+)
 
-	var buf bytes.Buffer
-	for i := range alt {
-		if alt[i] == '[' || alt[i] == ']' {
-			prevIndex := i - 1
-			if prevIndex < 0 || alt[prevIndex] != '\\' {
-				buf.WriteRune('\\')
-			}
-		}
-		buf.WriteByte(alt[i])
-	}
+// The alt description will be placed between two square brackets `[alt]`
+// so make sure that those characters are escaped.
+func escapeAlt(alt string) string {
+	content := escape.EscapeBackslashes([]byte(alt))
 
-	return buf.String()
+	return altReplacer.Replace(string(content))
 }
 
 func (c *commonmark) renderImage(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
@@ -41,9 +37,6 @@ func (c *commonmark) renderImage(ctx converter.Context, w converter.Writer, n *h
 
 	alt := dom.GetAttributeOr(n, "alt", "")
 	alt = strings.ReplaceAll(alt, "\n", " ")
-
-	// The alt description will be placed between two square brackets `[alt]`
-	// so make sure that those characters are escaped.
 	alt = escapeAlt(alt)
 
 	w.WriteRune('!')

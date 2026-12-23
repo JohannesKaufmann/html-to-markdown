@@ -13,6 +13,7 @@ var percentEncodingReplacer = strings.NewReplacer(
 	")", "%29",
 	"<", "%3C",
 	">", "%3E",
+	`\`, "%5C",
 )
 
 func parseBaseDomain(rawDomain string) *url.URL {

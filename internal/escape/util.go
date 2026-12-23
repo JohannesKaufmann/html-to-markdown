@@ -20,6 +20,11 @@ func IsDigit(b byte) bool {
 	return false
 }
 
+// isLetterOrDigit only checks for ASCII characters.
+func isLetterOrDigit(b byte) bool {
+	return IsDigit(b) || ('a' <= b && b <= 'z') || ('A' <= b && b <= 'Z')
+}
+
 func getPrev(chars []byte, index int) byte {
 	for i := index - 1; i >= 0; i-- {
 		if chars[i] == placeholderByte {

@@ -72,6 +72,28 @@ Wir freuen uns über eine [Mail](mailto:hi@example.com?body=Hello%0AJohannes)!
 
 [content](/ '"link title"')
 
+<!--link with backslashes in the title-->
+
+[backslash at the end](/ "C:\Windows\\")
+
+[backslash before a letter](/ "C:\Windows\System32")
+
+[backslash before punctuation](/ "C:\Users\\_shared")
+
+[two backslashes](/ "\\\server\share")
+
+[backslash before double quotes](/ 'print(\\"hello\\")')
+
+[backslash before both quotes](/ "it's print(\\\"hello\\\")")
+
+<!--link with backslashes in the href-->
+
+[relative](/docs%5C_shared%5C)
+
+[windows path](c:%5CUsers%5C_shared%5Cfile.pdf)
+
+[windows path with backslash at the end](c:%5CUsers%5C)
+
 <!--------------------------------------
             Escaping
 --------------------------------------->
