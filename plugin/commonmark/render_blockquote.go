@@ -22,6 +22,11 @@ func (c *commonmark) renderBlockquote(ctx converter.Context, w converter.Writer,
 
 	content = textutils.TrimConsecutiveNewlines(content)
 	content = textutils.TrimUnnecessaryHardLineBreaks(content)
+
+	// Needs to happen before the prefix is added. Otherwise a character
+	// (e.g. "-" or "#") would not be recognized as being at the start of the line.
+	content = ctx.UnEscapeContent(content)
+
 	prefix := []byte{'>', ' '}
 	content = textutils.PrefixLines(content, prefix)
 

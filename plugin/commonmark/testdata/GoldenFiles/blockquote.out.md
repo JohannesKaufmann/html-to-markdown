@@ -115,18 +115,18 @@ Not a &gt; blockquote
 
 > Stay curious.
 > 
-> - Jane Doe
+> \- Jane Doe
 
-> 1. Install the app
+> 1\. Install the app
 
-> # make install
+> \# make install
 
 > Total  
-> ---
+> \---
 
-> > + nested
+> > \+ nested
 
-- > - inside a list
+- > \- inside a list
 
 <!--no escaping needed inside a blockquote-->
 
