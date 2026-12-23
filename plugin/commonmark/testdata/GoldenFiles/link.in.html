@@ -71,6 +71,19 @@ title
 <p><a href="/" title="'link title'">content</a></p>
 <p><a href="/" title='"link title"'>content</a></p>
 
+<!--link with backslashes in the title-->
+<p><a href="/" title="C:\Windows\">backslash at the end</a></p>
+<p><a href="/" title="C:\Windows\System32">backslash before a letter</a></p>
+<p><a href="/" title="C:\Users\_shared">backslash before punctuation</a></p>
+<p><a href="/" title="\\server\share">two backslashes</a></p>
+<p><a href="/" title='print(\"hello\")'>backslash before double quotes</a></p>
+<p><a href="/" title="it&#39;s print(\&quot;hello\&quot;)">backslash before both quotes</a></p>
+
+<!--link with backslashes in the href-->
+<p><a href="/docs\_shared\">relative</a></p>
+<p><a href="C:\Users\_shared\file.pdf">windows path</a></p>
+<p><a href="C:\Users\">windows path with backslash at the end</a></p>
+
 
 
 

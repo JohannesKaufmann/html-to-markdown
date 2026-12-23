@@ -52,6 +52,34 @@
 
 ![](/url "the )(title) attribute")
 
+* * *
+
+<!--backslashes in the title-->
+
+![](/url "C:\Windows\")
+
+![](/url "C:\Users\_shared")
+
+<!--backslashes in the alt-->
+
+![C:\Windows\](/url)
+
+![C:\Windows\System32](/url)
+
+![C:\Users\_shared](/url)
+
+![\\server\share](/url)
+
+![the regex \[a-z\]](/url)
+
+![the regex \\[a-z\]](/url)
+
+<!--backslashes in the src-->
+
+![](c:\Users\_shared\image.png)
+
+![](c:\Users\)
+
 <!--------------------------------------
                 Weird URLs
 --------------------------------------->
