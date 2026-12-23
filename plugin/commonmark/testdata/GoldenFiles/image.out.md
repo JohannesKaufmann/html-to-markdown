@@ -82,6 +82,24 @@
 
 ![the &lt;video> tag](/url)
 
+<!--formatting in the alt-->
+
+![*new* and **sale**](/url)
+
+![_new_ and __sale__](/url)
+
+![the `map` function](/url)
+
+**![Price* incl. VAT](/url)**
+
+<!--no escaping needed in the alt-->
+
+![IMG_2024_01.jpg](/url)
+
+![2 * 3 = 6](/url)
+
+![# 1. - + > ~](/url)
+
 <!--backslashes in the src-->
 
 ![](c:%5CUsers%5C_shared%5Cimage.png)
