@@ -107,9 +107,9 @@
             Special Characters
 --------------------------------------->
 
-Not a &gt; blockquote
+Not a > blockquote
 
-&gt; not a blockquote
+\> not a blockquote
 
 <!--start of the line inside a blockquote-->
 

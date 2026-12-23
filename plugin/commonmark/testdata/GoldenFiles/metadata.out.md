@@ -6,23 +6,23 @@
 
 \a \\* \\\\
 
-.&lt;name&gt; .&lt; name &gt;. &lt;name&gt;
+.&lt;name> .< name >. &lt;name>
 
-2 &gt; 1  
-1 &lt; 2  
+2 > 1  
+1 < 2  
 A & B  
 A & B  
-&ouml;
+&amp;ouml;
 
 \*not emphasized*  
-&lt;br/&gt; not a tag  
+&lt;br/> not a tag  
 \[not a link](/foo)  
 \`not code\`  
 1\. not a list  
 \* not a list  
 \# not a heading  
 \[foo]: /url "not a reference"  
-&ouml; not a character entity
+&amp;ouml; not a character entity
 
 <!--backslashes in the text-->
 
@@ -45,30 +45,30 @@ second
 
 <!--html characters that are harmless-->
 
-1 &lt; 2 and x &lt;= y
+1 < 2 and x <= y
 
-2 &gt; 1 and a -&gt; b and c =&gt; d
+2 > 1 and a -> b and c => d
 
-File &gt; Settings &gt; Privacy
+File > Settings > Privacy
 
 Fish & Chips, AT&T, a && b;
 
 <!--html characters that need to be escaped-->
 
-Use the &lt;video&gt; tag, then close it with &lt;/video&gt;
+Use the &lt;video> tag, then close it with &lt;/video>
 
-&lt;!-- not a comment --&gt;
+&lt;!-- not a comment -->
 
-&lt;https://example.com&gt; and &lt;hi@example.com&gt; and &lt;123@example.com&gt;
+&lt;https://example.com> and &lt;hi@example.com> and &lt;123@example.com>
 
-&lt;b&gt;split into two elements
+&lt;b>split into two elements
 
-&gt; not a quote
+\> not a quote
 
 first line  
-&gt; not a quote
+\> not a quote
 
-Write &lt; or &#60; or &#x3C; for the less-than sign
+Write &amp;lt; or &amp;#60; or &amp;#x3C; for the less-than sign
 
 Start Line
 

@@ -18,7 +18,7 @@ var altReplacer = strings.NewReplacer(
 // The alt description will be placed between two square brackets `[alt]`
 // so make sure that those characters are escaped.
 func escapeAlt(alt string) string {
-	content := escape.EscapeBackslashes([]byte(alt))
+	content := escape.EscapeBackslashes([]byte(escape.EscapeHTML(alt)))
 
 	return altReplacer.Replace(string(content))
 }

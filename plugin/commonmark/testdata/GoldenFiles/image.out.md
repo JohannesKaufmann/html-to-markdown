@@ -76,11 +76,11 @@
 
 <!--html characters in the alt-->
 
-![Use &lt; here](/url)
+![Use &amp;lt; here](/url)
 
 ![Fish & Chips](/url)
 
-![the <video> tag](/url)
+![the &lt;video> tag](/url)
 
 <!--backslashes in the src-->
 

@@ -25,7 +25,7 @@ func SurroundByQuotes(content []byte) []byte {
 
 	// Needs to happen before the quotes are escaped,
 	// since that adds backslashes that should stay as they are.
-	content = escape.EscapeBackslashes(content)
+	content = escape.EscapeBackslashes([]byte(escape.EscapeHTML(string(content))))
 
 	containsDoubleQuote := bytes.ContainsRune(content, DOUBLE_QUOTE)
 	containsSingleQuote := bytes.ContainsRune(content, SINGLE_QUOTE)
