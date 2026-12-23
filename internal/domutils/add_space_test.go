@@ -37,6 +37,47 @@ func TestAddSpace(t *testing.T) {
 │ │ │ ├─#text "inline code"
 			`,
 		},
+		{
+			desc:  "no space needed next to punctuation",
+			input: `(<strong><code>inline code</code></strong>).`,
+			expected: `
+├─body
+│ ├─#text "("
+│ ├─strong
+│ │ ├─code
+│ │ │ ├─#text "inline code"
+│ ├─#text ")."
+			`,
+		},
+		{
+			desc:  "only on the side of the code",
+			input: `before<strong>run <em><code>inline code</code></em></strong><span>after</span>`,
+			expected: `
+├─body
+│ ├─#text "before"
+│ ├─strong
+│ │ ├─#text "run "
+│ │ ├─em
+│ │ │ ├─code
+│ │ │ │ ├─#text "inline code"
+│ ├─#text " "
+│ ├─span
+│ │ ├─#text "after"
+			`,
+		},
+		{
+			desc:  "don't change the content of a code block",
+			input: `<pre>before<strong><code>inline code</code></strong>after</pre>`,
+			expected: `
+├─body
+│ ├─pre
+│ │ ├─#text "before"
+│ │ ├─strong
+│ │ │ ├─code
+│ │ │ │ ├─#text "inline code"
+│ │ ├─#text "after"
+			`,
+		},
 	}
 	for _, run := range runs {
 		t.Run(run.desc, func(t *testing.T) {

@@ -57,6 +57,8 @@ func (s *strikethroughPlugin) handlePreRender(ctx converter.Context, doc *html.N
 	domutils.MergeAdjacent(doc, nameIsStrikethough)
 
 	domutils.MovePunctuation(ctx, doc, nameIsStrikethough)
+	domutils.AddSpace(ctx, doc, nameIsStrikethough, nameHasInlineSyntax)
+	domutils.AddSpace(ctx, doc, nameIsBoldOrItalic, nameIsStrikethough)
 }
 
 func (s *strikethroughPlugin) handleUnEscapers(chars []byte, index int) int {
@@ -80,6 +82,21 @@ func nameIsStrikethough(node *html.Node) bool {
 
 	return name == "del" || name == "s" || name == "strike"
 }
+func nameIsBoldOrItalic(node *html.Node) bool {
+	name := dom.NodeName(node)
+
+	return name == "strong" || name == "b" || name == "em" || name == "i"
+}
+
+// nameHasInlineSyntax checks for the other elements that start & end with markdown syntax.
+func nameHasInlineSyntax(node *html.Node) bool {
+	switch dom.NodeName(node) {
+	case "a", "img", "code", "var", "samp", "kbd", "tt":
+		return true
+	}
+	return nameIsBoldOrItalic(node)
+}
+
 func nameIsBothStrikethough(a *html.Node, b *html.Node) bool {
 	return nameIsStrikethough(a) && nameIsStrikethough(b)
 }

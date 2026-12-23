@@ -8,4 +8,4 @@
 
 the~~old~~.new
 
-was~~**20**~~now
+was ~~**20**~~ now

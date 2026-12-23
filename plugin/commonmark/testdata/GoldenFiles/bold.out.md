@@ -195,13 +195,13 @@ first**line one.**
 
 <!-- link, image or code next to a letter -->
 
-please**see [the docs](/docs)**first
+please**see [the docs](/docs)** first
 
-our**![logo](/logo.png)**logo
+our **![logo](/logo.png)** logo
 
 please**run `go test`** first
 
-please run **`go test`** .
+please run **`go test`**.
 
 * * *
 

@@ -58,6 +58,10 @@ func nameIsLink(node *html.Node) bool {
 	return dom.NodeName(node) == "a"
 }
 
+func nameIsLinkImageOrCode(node *html.Node) bool {
+	return nameIsLink(node) || dom.NodeName(node) == "img" || nameIsInlineCode(node)
+}
+
 func nameIsBothLink(a, b *html.Node) bool {
 	return dom.NodeName(a) == "a" && dom.NodeName(b) == "a"
 }
@@ -95,11 +99,12 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	domutils.SwapTags(ctx, doc, nameIsInlineCode, nameIsPre)
 	domutils.MergeAdjacent(doc, nameIsInlineCodeOutsidePre)
 
-	domutils.AddSpace(ctx, doc, nameIsBoldOrItalic, nameIsInlineCode)
-
 	// - - - Link - - - //
 	domutils.RemoveRedundant(doc, nameIsBothLink)
 	domutils.SwapTags(ctx, doc, nameIsBoldOrItalic, nameIsLink)
+
+	// Note: Should run after the bold & link tags are swapped
+	domutils.AddSpace(ctx, doc, nameIsBoldOrItalic, nameIsLinkImageOrCode)
 
 	// - - - Heading - - - //
 	domutils.SwapTags(ctx, doc, nameIsLink, nameIsHeading)
