@@ -291,7 +291,7 @@ before [**middle**](/) after
 
 before [**middle**](/) after
 
-before**[with empty span](/)**after
+before **[with empty span](/)** after
 
 before **[with empty span](/)** after
 
@@ -299,11 +299,11 @@ before **[with empty span](/)** after
 
 * * *
 
-before**[a](/) b**after
+before **[a](/) b**after
 
-before**[a](/)b**after
+before **[a](/)b**after
 
-before**[a](/) b [c](/)**after
+before **[a](/) b [c](/)** after
 
 * * *
 
@@ -319,13 +319,13 @@ before[**already bold**](/)after
 
 * * *
 
-before**[middle](/)**after
+before **[middle](/)** after
 
-before**[*inside bold & italic*](/)**after
+before **[*inside bold & italic*](/)** after
 
-before***[inside bold & italic](/)a*b**after
+before ***[inside bold & italic](/)a*b**after
 
-before**[inside bold & italic](/)**after
+before **[inside bold & italic](/)** after
 
 before**a*b[c](/)d*e**after
 
