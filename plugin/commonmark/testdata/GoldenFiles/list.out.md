@@ -221,3 +221,12 @@ text between
 \+ not a list
 
 \* not a list
+
+* * *
+
+<!-- together with the marker of the list it would be a divider -->
+
+- --
+- \- -
+- \**
+- -- a

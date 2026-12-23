@@ -38,6 +38,14 @@ before `A` `B` after
 
 before`AB`after
 
+<!--backticks in the text before the code-->
+
+\```code`
+
+\````code`
+
+\~~~`code\`
+
 `ABCDE`
 
 <!--------------------------------------

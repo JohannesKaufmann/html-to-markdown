@@ -136,6 +136,21 @@ a]
 
 a)
 
+<!--split over multiple lines-->
+
+[a  
+b](/c)
+
+![a  
+b](/c)
+
+[Note  
+1]: /url
+
+<!--no closing bracket-->
+
+the range [0, 1)
+
 <!--------------------------------------
             Adjacent
 --------------------------------------->
