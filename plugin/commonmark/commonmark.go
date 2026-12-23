@@ -184,6 +184,8 @@ func (cm *commonmark) Init(conv *converter.Converter) error {
 
 	conv.Register.TextTransformer(cm.handleTextTransform, converter.PriorityLate)
 
+	// Note: Should run before "base" trims the content
+	conv.Register.PostRenderer(cm.handlePostRenderLinkDefinitions, converter.PriorityEarly)
 	conv.Register.PostRenderer(cm.handlePostRenderCodeBlockNewline, converter.PriorityLate)
 
 	return nil

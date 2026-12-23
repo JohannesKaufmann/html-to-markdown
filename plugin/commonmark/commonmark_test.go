@@ -224,7 +224,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p>Read the <a href="/dough">dough guide</a> or the <a href="/sauce">sauce guide</a>.</p><p>The end.</p>`,
-			expected: "Read the dough guide or the sauce guide.\n\nThe end.",
+			expected: "Read the [dough guide][1] or the [sauce guide][2].\n\nThe end.\n\n[1]: /dough\n[2]: /sauce",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) same link",
@@ -232,7 +232,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p><a href="/dough">dough guide</a>, <a href="/sauce">sauce guide</a> and <a href="/dough">the dough</a></p>`,
-			expected: "dough guide, sauce guide and the dough",
+			expected: "[dough guide][1], [sauce guide][2] and [the dough][1]\n\n[1]: /dough\n[2]: /sauce",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) same link with another title",
@@ -240,7 +240,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p><a href="/dough">A</a> <a href="/dough" title="The &quot;best&quot; dough">B</a></p>`,
-			expected: "A B",
+			expected: "[A][1] [B][2]\n\n[1]: /dough\n[2]: /dough 'The \"best\" dough'",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) without href",
@@ -248,7 +248,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p><a href="">A</a> <a href="/dough">B</a></p>`,
-			expected: "A B",
+			expected: "[A]() [B][1]\n\n[1]: /dough",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) without content",
@@ -256,7 +256,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p><a href="/dough"></a></p>`,
-			expected: "",
+			expected: "[][1]\n\n[1]: /dough",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) image",
@@ -264,7 +264,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p><a href="/dough"><img src="/dough.png" alt="dough" /></a></p>`,
-			expected: "![dough](/dough.png)",
+			expected: "[![dough](/dough.png)][1]\n\n[1]: /dough",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) after a list",
@@ -272,7 +272,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<blockquote><ul><li><a href="/dough">A</a></li></ul></blockquote>`,
-			expected: "> - A",
+			expected: "> - [A][1]\n\n[1]: /dough",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) text that looks like a definition",
@@ -280,7 +280,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p>[1]: /text</p><p>[A][1] <a href="/dough">B</a>[1]</p>`,
-			expected: "\\[1]: /text\n\n\\[A]\\[1] B\\[1]",
+			expected: "\\[1]: /text\n\n\\[A]\\[1] [B][1]\\[1]\n\n[1]: /dough",
 		},
 		{
 			desc: "WithLinkStyle(referenced_index) empty paragraph at the end",
@@ -288,7 +288,7 @@ func TestOptionFunc(t *testing.T) {
 				commonmark.WithLinkStyle(commonmark.LinkStyleReferencedIndex),
 			},
 			input:    `<p><a href="/dough">A</a></p><p>&nbsp;</p>`,
-			expected: "A",
+			expected: "[A][1]\n\n[1]: /dough",
 		},
 	}
 	for _, tC := range testCases {

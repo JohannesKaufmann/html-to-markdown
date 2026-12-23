@@ -1589,7 +1589,7 @@ func TestLinkStyleReferenced_SkippedTable(t *testing.T) {
 </table>
 <p><a href="/salt">Salt</a></p>
 	`
-	expected := "Flour\n\nWater cold  \nor warm\n\nSalt"
+	expected := "[Flour][1]\n\n[Water][2] cold  \nor warm\n\n[Salt][3]\n\n[1]: /flour\n[2]: /water\n[3]: /salt"
 
 	output, err := conv.ConvertString(input)
 	if err != nil {
