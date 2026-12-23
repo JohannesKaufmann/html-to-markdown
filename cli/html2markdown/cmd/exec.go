@@ -36,6 +36,7 @@ type Config struct {
 
 	// - - - - - Options - - - - - //
 	strongDelimiter string
+	linkStyle       string
 
 	// - - - - - Plugins - - - - - //
 	enablePluginStrikethrough bool

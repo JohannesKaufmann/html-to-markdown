@@ -316,6 +316,18 @@ func TestExecute(t *testing.T) {
 			},
 		},
 		{
+			desc: "[convert] link style referenced_index",
+
+			input: CLIGoldenInput{
+				modeStdin:  modePipe,
+				modeStdout: modePipe,
+				modeStderr: modePipe,
+
+				inputStdin: []byte(`<p>Read the <a href="/dough">dough guide</a></p>`),
+				inputArgs:  []string{"html2markdown", `--opt-link-style=referenced_index`},
+			},
+		},
+		{
 			desc: "[convert] collapse",
 
 			input: CLIGoldenInput{
@@ -415,6 +427,18 @@ func TestExecute(t *testing.T) {
 
 				inputStdin: []byte("<strong>text</strong>"),
 				inputArgs:  []string{"html2markdown", `--opt-strong-delimiter=1234`},
+			},
+		},
+		{
+			desc: "[validation] invalid link style",
+
+			input: CLIGoldenInput{
+				modeStdin:  modePipe,
+				modeStdout: modePipe,
+				modeStderr: modePipe,
+
+				inputStdin: []byte(`<p>Read the <a href="/dough">dough guide</a></p>`),
+				inputArgs:  []string{"html2markdown", `--opt-link-style=bottom`},
 			},
 		},
 		{
