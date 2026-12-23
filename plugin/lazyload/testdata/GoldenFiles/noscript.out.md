@@ -1,10 +1,18 @@
 # Noscript that is used
 
-![](data:image/gif;base64,abcdefghij)
+![Our cat](/cat.jpg "Sleeping")
+
+![Our cat](/cat.jpg?width=800&height=600)
+
+![Our cat](/cat.jpg)
 
 ## Placeholder inside a wrapper
 
+![Our cat](/cat.jpg)
+
 ## Multiple images
+
+![Cat](/cat.jpg) ![Dog](/dog.jpg)
 
 # Noscript that is NOT used
 
