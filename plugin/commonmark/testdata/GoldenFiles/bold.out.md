@@ -40,15 +40,15 @@ normal**bold**normal
 
 <!-- underscore inside a word -->
 
-snake\_case\_name
+snake_case_name
 
-IMG\_2024\_01.jpg
+IMG_2024_01.jpg
 
-größe\_ändern
+größe_ändern
 
-https://example.com/my\_page\_name
+https://example.com/my_page_name
 
-**max\_file\_size** and *max\_file\_size*
+**max_file_size** and *max_file_size*
 
 <!-- underscore not inside a word -->
 
