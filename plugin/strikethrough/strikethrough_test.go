@@ -35,7 +35,7 @@ func TestNewStrikethroughPlugin(t *testing.T) {
 		{
 			desc:     "with tilde before a space",
 			input:    `<p><s>~ 5 EUR</s></p>`,
-			expected: `~~~ 5 EUR~~`,
+			expected: `~~\~ 5 EUR~~`,
 		},
 		{
 			desc:     "nested",
