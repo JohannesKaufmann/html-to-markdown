@@ -34,11 +34,11 @@ func TestIsTextOnly(t *testing.T) {
 }
 
 func TestFindEdge(t *testing.T) {
-	body := tester.Parse(t, `text<b>bold</b><!--comment--><b></b><img/><img src=" "/><img src="/a.png"/><b><code>code</code></b>`, "")
+	body := tester.Parse(t, `text<b>bold</b><!--comment--><b></b><img/><b><code>code</code></b>`, "")
 	childs := dom.AllChildNodes(body)
 	childs = append(childs, &html.Node{Type: html.TextNode, Data: ""})
 
-	expected := []string{"text:text", "text:bold", "nil", "nil", "nil", "nil", "img", "code", "nil"}
+	expected := []string{"text:text", "text:bold", "nil", "nil", "img", "code", "nil"}
 	if len(childs) != len(expected) {
 		t.Fatalf("expected %d childs but got %d", len(expected), len(childs))
 	}
@@ -94,11 +94,10 @@ func TestFindNeighbor(t *testing.T) {
 		{"text", `one<b>x</b>two`, "text:one", "text:two"},
 		{"closest text in sibling", `<u>one<i>two</i></u><b>x</b><u><i>three</i>four</u>`, "text:two", "text:three"},
 		{"skip empty siblings", `one<i></i><!--c--><b>x</b><!--c--><i></i>two`, "text:one", "text:two"},
-		{"skip images without src", `one<img/><b>x</b><img src=""/>two`, "text:one", "text:two"},
 		{"outside of the parents", `one<span><i><b>x</b></i></span>two`, "text:one", "text:two"},
 		{"sibling before parent", `one<i>two<b>x</b>three</i>four`, "text:two", "text:three"},
 
-		{"syntax", `<a href="/">one</a><b>x</b><img src="/a.png"/>`, "a", "img"},
+		{"syntax", `<a href="/">one</a><b>x</b><img/>`, "a", "img"},
 		{"line break", `one<br/><b>x</b><br/>two`, "br", "br"},
 		{"block", `<p>one</p><b>x</b><p>two</p>`, "p", "p"},
 

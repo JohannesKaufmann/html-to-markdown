@@ -1,7 +1,6 @@
 package domutils
 
 import (
-	"strings"
 	"unicode"
 	"unicode/utf8"
 
@@ -27,13 +26,6 @@ func isTextOnly(node *html.Node) bool {
 	return dom.NameIsInlineNode(name)
 }
 
-// isEmptyImage is true for images without a src (e.g. because of lazy loading).
-// Those are not rendered.
-func isEmptyImage(node *html.Node) bool {
-	return dom.NodeName(node) == "img" &&
-		strings.TrimSpace(dom.GetAttributeOr(node, "src", "")) == ""
-}
-
 func isNotTextOnly(node *html.Node) bool {
 	return !isTextOnly(node)
 }
@@ -51,9 +43,6 @@ func findEdge(node *html.Node, s side, isEdge func(*html.Node) bool) *html.Node 
 		return nil
 	}
 
-	if isEmptyImage(node) {
-		return nil
-	}
 	if isEdge(node) {
 		return node
 	}
