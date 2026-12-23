@@ -100,33 +100,142 @@ func (c *codeCollector) walkChildren(n *html.Node) {
 	}
 }
 
-// getCodeLanguage returns the language from the class of the first pre or code tag,
-// e.g. "language-go" or "lang-go".
+// maxWrapperDepth is how many ancestors of the code block are checked for the language.
+// Some libraries put the language on a wrapper, e.g. Jekyll:
+//
+//	<div class="language-go highlighter-rouge"><div class="highlight"><pre>
+const maxWrapperDepth = 3
+
+// getCodeLanguage returns the language of a code block.
+//
+// The first pre or code tag with a language wins:
+//   - class "language-go" or "lang-go" (e.g. highlight.js, Prism, prettify)
+//   - attribute data-lang="go" or data-language="go" (e.g. Hugo, Astro, rehype-pretty-code)
+//   - class "highlight go" or "sourceCode go" (e.g. Pandoc)
+//   - class "brush: go" (e.g. MDN, SyntaxHighlighter)
+//
+// Otherwise the wrappers around the code block are checked:
+//   - class "language-go" (e.g. VitePress, MkDocs, Jekyll)
+//   - class "highlight go" (e.g. Hexo)
+//   - class "highlight-source-go" (GitHub)
+//   - class "highlight-go notranslate" (Sphinx)
+//
+// A "lang-" class on a wrapper is ignored, since websites also use it
+// for the natural language of the content (e.g. "lang-en").
 func getCodeLanguage(startNode *html.Node) string {
-	var language string
+	if lang := findLanguageOfCode(startNode); lang != "" {
+		return lang
+	}
 
-	var find func(n *html.Node)
-	find = func(n *html.Node) {
-		if n.Type == html.ElementNode && (n.Data == "pre" || n.Data == "code") {
-			for _, class := range dom.GetClasses(n) {
-				lang, ok := strings.CutPrefix(class, "language-")
-				if !ok {
-					lang, ok = strings.CutPrefix(class, "lang-")
-				}
-
-				// A backtick would break the code fence.
-				if ok && lang != "" && !strings.Contains(lang, "`") {
-					language = lang
-					return
-				}
-			}
+	node := startNode.Parent
+	for depth := 0; node != nil && depth < maxWrapperDepth; depth++ {
+		if lang := getLanguageOfWrapper(node); lang != "" {
+			return lang
 		}
+		node = node.Parent
+	}
+	return ""
+}
 
-		for child := n.FirstChild; child != nil && language == ""; child = child.NextSibling {
-			find(child)
+// findLanguageOfCode returns the language of the first pre or code tag
+// (including the start node itself) that has a language.
+func findLanguageOfCode(n *html.Node) string {
+	if name := dom.NodeName(n); name == "pre" || name == "code" {
+		if lang := getLanguageOfCode(n); lang != "" {
+			return lang
 		}
 	}
-	find(startNode)
+	for child := n.FirstChild; child != nil; child = child.NextSibling {
+		if lang := findLanguageOfCode(child); lang != "" {
+			return lang
+		}
+	}
+	return ""
+}
 
-	return language
+func getLanguageOfCode(n *html.Node) string {
+	for _, class := range dom.GetClasses(n) {
+		if lang, ok := strings.CutPrefix(class, "language-"); ok && isValidLanguage(lang) {
+			return lang
+		}
+		if lang, ok := strings.CutPrefix(class, "lang-"); ok && isValidLanguage(lang) {
+			return lang
+		}
+	}
+	for _, key := range []string{"data-lang", "data-language"} {
+		if lang := dom.GetAttributeOr(n, key, ""); isValidLanguage(lang) {
+			return lang
+		}
+	}
+	if lang := getLanguageOfBrush(n); lang != "" {
+		return lang
+	}
+	return getLanguageOfClassPair(n)
+}
+
+// getLanguageOfBrush returns the language of a class like
+// "brush: go notranslate" (MDN) or "brush: go; gutter: false" (SyntaxHighlighter).
+func getLanguageOfBrush(n *html.Node) string {
+	_, params, _ := strings.Cut(dom.GetAttributeOr(n, "class", ""), "brush:")
+
+	lang, _, _ := strings.Cut(strings.TrimSpace(params), " ")
+	lang, _, _ = strings.Cut(lang, ";")
+	if !isValidLanguage(lang) {
+		return ""
+	}
+	return lang
+}
+
+func getLanguageOfWrapper(n *html.Node) string {
+	for _, class := range dom.GetClasses(n) {
+		if lang, ok := strings.CutPrefix(class, "language-"); ok && isValidLanguage(lang) {
+			return lang
+		}
+		if lang, ok := strings.CutPrefix(class, "highlight-source-"); ok && isValidLanguage(lang) {
+			return lang
+		}
+	}
+	if lang := getLanguageOfSphinx(n); lang != "" {
+		return lang
+	}
+	return getLanguageOfClassPair(n)
+}
+
+// getLanguageOfSphinx returns the language of exactly the classes "highlight-go notranslate".
+func getLanguageOfSphinx(n *html.Node) string {
+	classes := dom.GetClasses(n)
+	if len(classes) != 2 || classes[1] != "notranslate" {
+		return ""
+	}
+
+	lang, ok := strings.CutPrefix(classes[0], "highlight-")
+	if !ok || lang == "default" || lang == "none" || !isValidLanguage(lang) {
+		return ""
+	}
+	return lang
+}
+
+// getLanguageOfClassPair returns the language of exactly two classes,
+// e.g. "highlight go" (Hexo) or "sourceCode go" (Pandoc).
+func getLanguageOfClassPair(n *html.Node) string {
+	classes := dom.GetClasses(n)
+	if len(classes) != 2 {
+		return ""
+	}
+	if classes[0] != "highlight" && classes[0] != "sourceCode" {
+		return ""
+	}
+	if !isValidLanguage(classes[1]) {
+		return ""
+	}
+	return classes[1]
+}
+
+func isValidLanguage(lang string) bool {
+	if lang == "" {
+		return false
+	}
+	// A backtick would break the code fence and
+	// a space would end the language in the info string.
+	return !strings.ContainsAny(lang, "` \t\n\r")
 }

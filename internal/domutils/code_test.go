@@ -276,6 +276,192 @@ func TestCollectCodeBlock(t *testing.T) {
 			expectedCode:     "a",
 			expectedLanguage: "",
 		},
+
+		// - - - attributes - - - //
+		{
+			desc:             "data-lang on pre",
+			input:            `<pre data-lang="go">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "data-language on code",
+			input:            `<pre><code data-language="go">a</code></pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "class wins over data-lang",
+			input:            `<pre class="language-go" data-lang="golang">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "data-lang on pre wins over class on code",
+			input:            `<pre data-lang="one"><code class="language-two">a</code></pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "one",
+		},
+		{
+			desc:             "data-lang with a space",
+			input:            `<pre data-lang="java script">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "the lang attribute is the natural language",
+			input:            `<pre lang="en">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - class pair - - - //
+		{
+			desc:             "class pair highlight",
+			input:            `<pre class="highlight go">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "class pair sourceCode",
+			input:            `<pre class="sourceCode go"><code class="sourceCode go">a</code></pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "only highlight",
+			input:            `<pre class="highlight">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "highlight with more than one other class",
+			input:            `<pre class="highlight go notranslate">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - wrapper - - - //
+		{
+			desc:             "language on the parent",
+			input:            `<div class="language-go highlight"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "language on the grandparent",
+			input:            `<div class="language-go"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "class pair on the parent",
+			input:            `<figure class="highlight go"><pre>a</pre></figure>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "the closest wrapper wins",
+			input:            `<div class="language-one"><div class="language-two"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "two",
+		},
+		{
+			desc:             "the code block wins over the wrapper",
+			input:            `<div class="language-one"><pre class="language-two">a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "two",
+		},
+		{
+			desc:             "wrapper at the maximum depth",
+			input:            `<div class="language-go"><div><div><pre>a</pre></div></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "wrapper is too far away",
+			input:            `<div class="language-go"><div><div><div><pre>a</pre></div></div></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "lang prefix on a wrapper is the natural language",
+			input:            `<div class="lang-en"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "data-lang on a wrapper is ignored",
+			input:            `<div data-lang="go"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - brush - - - //
+		{
+			desc:             "mdn",
+			input:            `<pre class="brush: js notranslate">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "js",
+		},
+		{
+			desc:             "syntaxhighlighter with parameters",
+			input:            `<pre class="brush: php; gutter: false">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "php",
+		},
+		{
+			desc:             "syntaxhighlighter without spaces",
+			input:            `<pre class="brush:php;gutter:false">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "php",
+		},
+		{
+			desc:             "brush without a language",
+			input:            `<pre class="brush:">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - github - - - //
+		{
+			desc:             "github",
+			input:            `<div class="highlight highlight-source-go notranslate position-relative"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "github without a source language",
+			input:            `<div class="highlight highlight-text-html-basic notranslate position-relative"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - sphinx - - - //
+		{
+			desc:             "sphinx",
+			input:            `<div class="highlight-python3 notranslate"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "python3",
+		},
+		{
+			desc:             "sphinx default",
+			input:            `<div class="highlight-default notranslate"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "sphinx none",
+			input:            `<div class="highlight-none notranslate"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "other class with the highlight prefix",
+			input:            `<div class="highlight-box"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
