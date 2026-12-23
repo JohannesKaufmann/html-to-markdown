@@ -159,6 +159,28 @@ attribute" /></p>
 <!--------------------------------------
             Picture / Figure
 --------------------------------------->
+
+<!--no src: the largest image of the sources-->
+<picture>
+	<source media="(max-width: 639px)" srcset="/cat-320.jpg 320w, /cat-640.jpg 640w" />
+	<source media="(min-width: 640px)" srcset="/cat-800.jpg 800w, /cat-1200.jpg 1200w" />
+	<img alt="Cat" />
+</picture>
+
+<!--no src: the first source if they are the same size-->
+<picture>
+	<source type="image/webp" srcset="/cat.webp, /cat@2x.webp 2x" />
+	<source type="image/png" srcset="/cat.png, /cat@2x.png 2x" />
+	<img src="data:image/gif;base64,abcdefghij" alt="Cat" title="Our cat" />
+</picture>
+
+<!--no src: the srcset of the image is used first-->
+<picture>
+	<source type="image/webp" srcset="/cat-1200.webp 1200w" />
+	<img srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" />
+</picture>
+
+<!--a normal src is kept-->
 <picture>
 	<source srcset="/image.webp 960w, /image.webp 520w" sizes="(max-width: 519px) 100vw" type="image/webp" />
 	<img src="/image.jpg" title="title text" alt="alt text" />
