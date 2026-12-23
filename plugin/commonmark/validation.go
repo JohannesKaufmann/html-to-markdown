@@ -88,12 +88,12 @@ func validateConfig(cfg *config) error {
 		}
 	}
 
-	possibleLinkStyles := []string{string(LinkStyleInlined), string(LinkStyleReferencedIndex), string(LinkStyleReferencedShort)}
+	possibleLinkStyles := []string{string(LinkStyleInlined), string(LinkStyleReferencedIndex)}
 	if !contains(possibleLinkStyles, string(cfg.LinkStyle)) {
 		return &ValidateConfigError{
 			Key:                "LinkStyle",
 			Value:              string(cfg.LinkStyle),
-			patternDescription: `one of "inlined", "referenced_index" or "referenced_short"`,
+			patternDescription: `one of "inlined" or "referenced_index"`,
 		}
 	}
 

@@ -104,16 +104,22 @@ func WithLinkEmptyContentBehavior(behavior linkRenderingBehavior) OptionFunc {
 	}
 }
 
-// TODO: allow changing the link style once the render logic is implemented
+// WithLinkStyle configures where the url of a link is placed.
+// Take for example:
 //
-// "inlined" or "referenced_index" or "referenced_short"
+//	<a href="/about.html">view more</a>
 //
-// default: inlined
-// func WithLinkStyle(style linkStyle) OptionFunc {
-// 	return func(config *config) {
-// 		config.LinkStyle = style
-// 	}
-// }
+// LinkStyleInlined would result in "[view more](/about.html)"
+//
+// LinkStyleReferencedIndex would result in "[view more][1]"
+// and "[1]: /about.html" at the end of the document.
+//
+// default: "inlined"
+func WithLinkStyle(style LinkStyle) OptionFunc {
+	return func(config *config) {
+		config.LinkStyle = style
+	}
+}
 
 // NewCommonmarkPlugin registers the markdown syntax of commonmark.
 func NewCommonmarkPlugin(opts ...OptionFunc) converter.Plugin {
