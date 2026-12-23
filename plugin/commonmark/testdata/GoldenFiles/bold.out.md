@@ -108,17 +108,17 @@ file\_**name**\_final
 
 <!-- bold and italic next to each other -->
 
-**Price:10 €**
+**Price**:*10 €*
 
-*byAnna*
+*by***Anna**
 
-**new(since 2024)**
+**new**(*since 2024)*
 
-**onetwothree**
+**one***two***three**
 
-**one`two`**
+**one** *`two`*
 
-**one[two](/)**
+**one**[*two*](/)
 
 ***both*italic**
 
@@ -126,7 +126,7 @@ file\_**name**\_final
 
 **bold *both*italic**
 
-*italic*both* bold*
+*italicboth bold*
 
 <!--------------------------------------
                 Combinations

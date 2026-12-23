@@ -259,14 +259,39 @@ func TestMergeAdjacent(t *testing.T) {
 		t.Run(run.desc, func(t *testing.T) {
 			doc := tester.Parse(t, run.input, "")
 
-			MergeAdjacent(doc, func(n *html.Node) bool {
+			isStrongOrEm := func(n *html.Node) bool {
 				name := dom.NodeName(n)
 				return name == "strong" || name == "em"
+			}
+			MergeAdjacent(doc, func(a, b *html.Node) bool {
+				return isStrongOrEm(a) && isStrongOrEm(b)
 			})
 
 			tester.ExpectRepresentation(t, doc, "output", run.expected)
 		})
 	}
+}
+
+// The matchFn gets both elements, so it can decide to not merge different elements.
+func TestMergeAdjacent_OnlySameName(t *testing.T) {
+	doc := tester.Parse(t, `<strong>a</strong><strong>b</strong><em>c</em><em>d</em><strong>e</strong>`, "")
+
+	MergeAdjacent(doc, func(a, b *html.Node) bool {
+		name := dom.NodeName(a)
+		return (name == "strong" || name == "em") && name == dom.NodeName(b)
+	})
+
+	tester.ExpectRepresentation(t, doc, "output", `
+├─body
+│ ├─strong
+│ │ ├─#text "a"
+│ │ ├─#text "b"
+│ ├─em
+│ │ ├─#text "c"
+│ │ ├─#text "d"
+│ ├─strong
+│ │ ├─#text "e"
+	`)
 }
 
 func TestMergeAdjacentTextNodes(t *testing.T) {

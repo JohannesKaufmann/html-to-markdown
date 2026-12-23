@@ -54,7 +54,7 @@ func (s *strikethroughPlugin) Init(conv *converter.Converter) error {
 
 func (s *strikethroughPlugin) handlePreRender(ctx converter.Context, doc *html.Node) {
 	domutils.RemoveRedundant(doc, nameIsBothStrikethough)
-	domutils.MergeAdjacent(doc, nameIsStrikethough)
+	domutils.MergeAdjacent(doc, nameIsBothStrikethough)
 
 	domutils.MovePunctuation(ctx, doc, nameIsStrikethough)
 	domutils.AddSpace(ctx, doc, nameIsStrikethough, nameHasInlineSyntax)
