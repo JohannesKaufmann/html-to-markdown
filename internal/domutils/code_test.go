@@ -396,6 +396,72 @@ func TestCollectCodeBlock(t *testing.T) {
 			expectedCode:     "a",
 			expectedLanguage: "",
 		},
+
+		// - - - brush - - - //
+		{
+			desc:             "mdn",
+			input:            `<pre class="brush: js notranslate">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "js",
+		},
+		{
+			desc:             "syntaxhighlighter with parameters",
+			input:            `<pre class="brush: php; gutter: false">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "php",
+		},
+		{
+			desc:             "syntaxhighlighter without spaces",
+			input:            `<pre class="brush:php;gutter:false">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "php",
+		},
+		{
+			desc:             "brush without a language",
+			input:            `<pre class="brush:">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - github - - - //
+		{
+			desc:             "github",
+			input:            `<div class="highlight highlight-source-go notranslate position-relative"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "github without a source language",
+			input:            `<div class="highlight highlight-text-html-basic notranslate position-relative"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
+		// - - - sphinx - - - //
+		{
+			desc:             "sphinx",
+			input:            `<div class="highlight-python3 notranslate"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "python3",
+		},
+		{
+			desc:             "sphinx default",
+			input:            `<div class="highlight-default notranslate"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "sphinx none",
+			input:            `<div class="highlight-none notranslate"><div class="highlight"><pre>a</pre></div></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "other class with the highlight prefix",
+			input:            `<div class="highlight-box"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {

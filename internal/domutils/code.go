@@ -112,10 +112,13 @@ const maxWrapperDepth = 3
 //   - class "language-go" or "lang-go" (e.g. highlight.js, Prism, prettify)
 //   - attribute data-lang="go" or data-language="go" (e.g. Hugo, Astro, rehype-pretty-code)
 //   - class "highlight go" or "sourceCode go" (e.g. Pandoc)
+//   - class "brush: go" (e.g. MDN, SyntaxHighlighter)
 //
 // Otherwise the wrappers around the code block are checked:
 //   - class "language-go" (e.g. VitePress, MkDocs, Jekyll)
 //   - class "highlight go" (e.g. Hexo)
+//   - class "highlight-source-go" (GitHub)
+//   - class "highlight-go notranslate" (Sphinx)
 //
 // A "lang-" class on a wrapper is ignored, since websites also use it
 // for the natural language of the content (e.g. "lang-en").
@@ -164,7 +167,23 @@ func getLanguageOfCode(n *html.Node) string {
 			return lang
 		}
 	}
+	if lang := getLanguageOfBrush(n); lang != "" {
+		return lang
+	}
 	return getLanguageOfClassPair(n)
+}
+
+// getLanguageOfBrush returns the language of a class like
+// "brush: go notranslate" (MDN) or "brush: go; gutter: false" (SyntaxHighlighter).
+func getLanguageOfBrush(n *html.Node) string {
+	_, params, _ := strings.Cut(dom.GetAttributeOr(n, "class", ""), "brush:")
+
+	lang, _, _ := strings.Cut(strings.TrimSpace(params), " ")
+	lang, _, _ = strings.Cut(lang, ";")
+	if !isValidLanguage(lang) {
+		return ""
+	}
+	return lang
 }
 
 func getLanguageOfWrapper(n *html.Node) string {
@@ -172,8 +191,28 @@ func getLanguageOfWrapper(n *html.Node) string {
 		if lang, ok := strings.CutPrefix(class, "language-"); ok && isValidLanguage(lang) {
 			return lang
 		}
+		if lang, ok := strings.CutPrefix(class, "highlight-source-"); ok && isValidLanguage(lang) {
+			return lang
+		}
+	}
+	if lang := getLanguageOfSphinx(n); lang != "" {
+		return lang
 	}
 	return getLanguageOfClassPair(n)
+}
+
+// getLanguageOfSphinx returns the language of exactly the classes "highlight-go notranslate".
+func getLanguageOfSphinx(n *html.Node) string {
+	classes := dom.GetClasses(n)
+	if len(classes) != 2 || classes[1] != "notranslate" {
+		return ""
+	}
+
+	lang, ok := strings.CutPrefix(classes[0], "highlight-")
+	if !ok || lang == "default" || lang == "none" || !isValidLanguage(lang) {
+		return ""
+	}
+	return lang
 }
 
 // getLanguageOfClassPair returns the language of exactly two classes,

@@ -455,13 +455,13 @@ return nil
 
 <!--github-->
 
-```
+```go
 return nil
 ```
 
 <!--sphinx (pygments)-->
 
-```
+```go
 return nil
 ```
 
@@ -481,7 +481,7 @@ return None;
 
 js
 
-```
+```js
 return null;
 ```
 
