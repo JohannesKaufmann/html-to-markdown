@@ -70,6 +70,12 @@
 
 ![\\\server\share](/url)
 
+<!--windows newlines-->
+
+![First line  Second line](/url)
+
+![](/url "First line  Second line")
+
 ![the regex \\\[a-z\\\]](/url)
 
 ![the regex \\\\\[a-z\]](/url)

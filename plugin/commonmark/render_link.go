@@ -14,6 +14,13 @@ import (
 // - the link text (the visible text)
 // - a link destination (the URI that is the link destination)
 // - an optional link title
+// The title & alt need to stay on one line, since a blank line would end the link.
+var newlineReplacer = strings.NewReplacer(
+	"\r\n", " ",
+	"\r", " ",
+	"\n", " ",
+)
+
 type link struct {
 	*html.Node
 
@@ -59,7 +66,7 @@ func (c *commonmark) renderLink(ctx converter.Context, w converter.Writer, n *ht
 	}
 
 	title := dom.GetAttributeOr(n, "title", "")
-	title = strings.ReplaceAll(title, "\n", " ")
+	title = newlineReplacer.Replace(title)
 
 	l := &link{
 		Node:  n,

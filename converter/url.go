@@ -45,6 +45,7 @@ func defaultAssembleAbsoluteURL(tagName string, rawURL string, domain string) st
 	}
 
 	// Increase the chance that the url will be parsed
+	rawURL = strings.ReplaceAll(rawURL, "\r", "%0D")
 	rawURL = strings.ReplaceAll(rawURL, "\n", "%0A")
 	rawURL = strings.ReplaceAll(rawURL, "\t", "%09")
 

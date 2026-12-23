@@ -13,13 +13,16 @@ const (
 
 	// Marker0                rune = '\uF000' // 61440
 	// Marker1                rune = '\uF001' // 61441
-	MarkerCodeBlockNewline rune = '\uF002' // 61442
+
+	// This is a "noncharacter" that is reserved for internal use, so it does not appear in text.
+	// The private use area (e.g. \uF002) is used by icon fonts.
+	MarkerCodeBlockNewline rune = '\uFDD0'
 )
 
 var (
 	BytesMarkerEscaping = []byte{7}
 
-	BytesMarkerCodeBlockNewline = []byte{239, 128, 130}
+	BytesMarkerCodeBlockNewline = []byte{239, 183, 144}
 )
 
 func init() {
