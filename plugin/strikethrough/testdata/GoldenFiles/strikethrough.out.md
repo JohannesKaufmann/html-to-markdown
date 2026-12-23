@@ -9,3 +9,5 @@
 the~~old~~.new
 
 was ~~**20**~~ now
+
+~~20~~~ now 10
