@@ -1,14 +1,11 @@
 package domutils
 
 import (
-	"bytes"
 	"context"
-	"strings"
 	"testing"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/tester"
-	"golang.org/x/net/html"
 )
 
 func TestRemoveLineNumberTables(t *testing.T) {
@@ -152,36 +149,37 @@ func TestRemoveLineNumberTables(t *testing.T) {
 	}
 }
 
+// After removing the table, the language of the wrapper is still found.
 func TestRemoveLineNumberTables_Language(t *testing.T) {
 	runs := []struct {
-		desc     string
-		input    string
-		expected string
+		desc             string
+		input            string
+		expectedLanguage string
 	}{
 		{
-			desc:     "hexo: language from figure",
-			input:    `<figure class="highlight go"><table><tr><td><pre>1</pre></td><td><pre>a</pre></td></tr></table></figure>`,
-			expected: `<figure class="highlight go"><pre class="language-go">a</pre></figure>`,
+			desc:             "hexo: language from figure",
+			input:            `<figure class="highlight go"><table><tr><td><pre>1</pre></td><td><pre>a</pre></td></tr></table></figure>`,
+			expectedLanguage: "go",
 		},
 		{
-			desc:     "mkdocs: language from div",
-			input:    `<div class="language-py highlight"><table><tr><td><pre>1</pre></td><td><div><pre>a</pre></div></td></tr></table></div>`,
-			expected: `<div class="language-py highlight"><div><pre class="language-py">a</pre></div></div>`,
+			desc:             "mkdocs: language from div",
+			input:            `<div class="language-py highlight"><table><tr><td><pre>1</pre></td><td><div><pre>a</pre></div></td></tr></table></div>`,
+			expectedLanguage: "py",
 		},
 		{
-			desc:     "existing class on pre is kept",
-			input:    `<figure class="highlight go"><table><tr><td><pre>1</pre></td><td><pre class="chroma">a</pre></td></tr></table></figure>`,
-			expected: `<figure class="highlight go"><pre class="chroma language-go">a</pre></figure>`,
+			desc:             "existing class on pre",
+			input:            `<figure class="highlight go"><table><tr><td><pre>1</pre></td><td><pre class="chroma">a</pre></td></tr></table></figure>`,
+			expectedLanguage: "go",
 		},
 		{
-			desc:     "language of the code wins over the wrapper",
-			input:    `<figure class="highlight go"><table><tr><td><pre>1</pre></td><td><pre><code class="language-html">a</code></pre></td></tr></table></figure>`,
-			expected: `<figure class="highlight go"><pre><code class="language-html">a</code></pre></figure>`,
+			desc:             "language of the code wins over the wrapper",
+			input:            `<figure class="highlight go"><table><tr><td><pre>1</pre></td><td><pre><code class="language-html">a</code></pre></td></tr></table></figure>`,
+			expectedLanguage: "html",
 		},
 		{
-			desc:     "no language",
-			input:    `<div class="highlight"><table><tr><td><pre>1</pre></td><td><pre>a</pre></td></tr></table></div>`,
-			expected: `<div class="highlight"><pre>a</pre></div>`,
+			desc:             "no language",
+			input:            `<div class="highlight"><table><tr><td><pre>1</pre></td><td><pre>a</pre></td></tr></table></div>`,
+			expectedLanguage: "",
 		},
 	}
 	for _, run := range runs {
@@ -190,15 +188,17 @@ func TestRemoveLineNumberTables_Language(t *testing.T) {
 
 			RemoveLineNumberTables(context.TODO(), doc)
 
-			// The parsed doc is the <body> node.
-			var buf bytes.Buffer
-			for child := doc.FirstChild; child != nil; child = child.NextSibling {
-				if err := html.Render(&buf, child); err != nil {
-					t.Fatal(err)
-				}
+			pres := dom.FindAllNodes(doc, nameIsPre)
+			if len(pres) != 1 {
+				t.Fatalf("expected one pre but got %d", len(pres))
 			}
-			if actual := strings.TrimSpace(buf.String()); actual != run.expected {
-				t.Errorf("expected\n%s\nbut got\n%s", run.expected, actual)
+
+			code, language := CollectCodeBlock(pres[0])
+			if code != "a" {
+				t.Errorf("expected code %q but got %q", "a", code)
+			}
+			if language != run.expectedLanguage {
+				t.Errorf("expected language %q but got %q", run.expectedLanguage, language)
 			}
 		})
 	}

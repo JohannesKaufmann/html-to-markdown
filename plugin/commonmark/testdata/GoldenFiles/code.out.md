@@ -417,19 +417,19 @@ return nil
 
 <!--wechat (data-lang)-->
 
-```
+```go
 return nil
 ```
 
 <!--astro (expressive code)-->
 
-```
+```go
 return nil
 ```
 
 <!--rehype-pretty-code-->
 
-```
+```go
 return nil
 ```
 
@@ -437,19 +437,19 @@ return nil
 
 go
 
-```
+```go
 return nil
 ```
 
 <!--mkdocs material (pygments)-->
 
-```
+```go
 return nil
 ```
 
 <!--jekyll (kramdown + rouge)-->
 
-```
+```go
 return nil
 ```
 
@@ -467,7 +467,7 @@ return nil
 
 <!--pandoc-->
 
-```
+```go
 return nil
 ```
 

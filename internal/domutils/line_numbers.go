@@ -35,11 +35,6 @@ func RemoveLineNumberTables(ctx context.Context, doc *html.Node) {
 		}
 
 		codePre := dom.FindFirstNode(codeCell, nameIsPre)
-		if !hasCodeLanguage(codePre) {
-			if lang := getLanguageFromWrapper(table); lang != "" {
-				addClass(codePre, "language-"+lang)
-			}
-		}
 
 		replacement := codeCell
 		if hasAncestor(table, nameIsPre) {
@@ -125,47 +120,6 @@ func isConsecutiveLineNumbers(node *html.Node) bool {
 	return true
 }
 
-// getLanguageFromClass returns the language of a "language-go" or "lang-go" class.
-func getLanguageFromClass(n *html.Node) string {
-	for _, class := range dom.GetClasses(n) {
-		if lang, ok := strings.CutPrefix(class, "language-"); ok {
-			return lang
-		}
-		if lang, ok := strings.CutPrefix(class, "lang-"); ok {
-			return lang
-		}
-	}
-	return ""
-}
-
-func hasCodeLanguage(pre *html.Node) bool {
-	return dom.ContainsNode(pre, func(n *html.Node) bool {
-		name := dom.NodeName(n)
-		return (name == "pre" || name == "code") && getLanguageFromClass(n) != ""
-	})
-}
-
-// getLanguageFromWrapper looks at the elements around the table for the language, e.g.
-// <figure class="highlight go"> (Hexo) or <div class="language-py highlight"> (MkDocs).
-func getLanguageFromWrapper(table *html.Node) string {
-	const maxDepth = 3
-
-	node := table.Parent
-	for depth := 0; node != nil && depth < maxDepth; depth++ {
-		if lang := getLanguageFromClass(node); lang != "" {
-			return lang
-		}
-
-		classes := dom.GetClasses(node)
-		if len(classes) == 2 && classes[0] == "highlight" {
-			return classes[1]
-		}
-
-		node = node.Parent
-	}
-	return ""
-}
-
 func hasAncestor(node *html.Node, matchFn func(*html.Node) bool) bool {
 	for p := node.Parent; p != nil; p = p.Parent {
 		if matchFn(p) {
@@ -173,16 +127,6 @@ func hasAncestor(node *html.Node, matchFn func(*html.Node) bool) bool {
 		}
 	}
 	return false
-}
-
-func addClass(node *html.Node, class string) {
-	for i, attr := range node.Attr {
-		if attr.Key == "class" {
-			node.Attr[i].Val = strings.TrimSpace(attr.Val + " " + class)
-			return
-		}
-	}
-	node.Attr = append(node.Attr, html.Attribute{Key: "class", Val: class})
 }
 
 // replaceWithChildren replaces the target node with the children of the source node.
