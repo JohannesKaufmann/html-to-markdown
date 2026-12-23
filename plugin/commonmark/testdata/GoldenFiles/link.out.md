@@ -80,6 +80,14 @@ Wir freuen uns über eine [Mail](mailto:hi@example.com?body=Hello%0AJohannes)!
 
 [backslash before punctuation](/ "C:\Users\\_shared")
 
+<!--link with html characters in the title-->
+
+[character entity](/ "Use &lt; here")
+
+[ampersand](/ "Fish & Chips")
+
+[tag](/ "the <video> tag")
+
 [two backslashes](/ "\\\server\share")
 
 [backslash before double quotes](/ 'print(\\"hello\\")')
