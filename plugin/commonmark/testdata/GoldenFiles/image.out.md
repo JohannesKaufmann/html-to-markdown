@@ -128,13 +128,21 @@
 
 <!--only srcset: the largest width-->
 
+![Cat](/cat-1200.jpg)
+
+![Cat](/cat-800.jpg "Our cat")
+
 <!--only srcset: the largest density-->
+
+![Logo](/logo@2x.png)
 
 <!--only srcset: commas in the url-->
 
+![Cat](/w_600,h_400/cat.jpg)
+
 <!--the src is just an inline placeholder-->
 
-![Cat](data:image/gif;base64,abcdefghij)
+![Cat](/cat-800.jpg)
 
 <!--a normal src is kept-->
 
@@ -142,7 +150,7 @@
 
 <!--next to text and inside a link-->
 
-Our **cat** [](/cats)is sleeping
+Our **cat** [![Cat](/cat@2x.jpg)](/cats)is sleeping
 
 <!--------------------------------------
             Combinations
