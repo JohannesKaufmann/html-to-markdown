@@ -150,3 +150,24 @@
     <div>before<p><em>!paragraph!</em></p>after</div>
 </div>
 
+
+
+<!--------------------------------------
+        Asterisks inside
+--------------------------------------->
+
+<div>
+    <p><strong>* Required fields</strong></p>
+    <p><strong>Price* incl. VAT</strong></p>
+    <p><em>Price* incl. VAT</em></p>
+    <p><strong>2 * 3</strong></p>
+    <p><strong>Price* <em>incl. VAT</em></strong></p>
+    <p><strong>Name*<br />* Required</strong></p>
+</div>
+
+<!-- no escaping needed outside -->
+<div>
+    <p>* Required <strong>fields</strong></p>
+    <p>Price* incl. <strong>VAT</strong></p>
+    <p>2 * 3</p>
+</div>
