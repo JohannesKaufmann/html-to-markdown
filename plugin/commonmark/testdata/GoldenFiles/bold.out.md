@@ -162,18 +162,18 @@ after
         Asterisks inside
 --------------------------------------->
 
-*** Required fields**
+**\* Required fields**
 
-**Price* incl. VAT**
+**Price\* incl. VAT**
 
-*Price* incl. VAT*
+*Price\* incl. VAT*
 
-**2 * 3**
+**2 \* 3**
 
-**Price* *incl. VAT***
+**Price\* *incl. VAT***
 
 **Name\***  
-*** Required**
+**\* Required**
 
 <!-- no escaping needed outside -->
 
