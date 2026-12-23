@@ -1,7 +1,8 @@
 package escape
 
+// IsFencedCode only looks for tildes, since IsInlineCode already escapes every backtick.
 func IsFencedCode(chars []byte, index int) int {
-	if chars[index] != '`' && chars[index] != '~' {
+	if chars[index] != '~' {
 		return -1
 	}
 
@@ -22,7 +23,7 @@ func IsFencedCode(chars []byte, index int) int {
 		if chars[i] == placeholderByte {
 			continue
 		}
-		if chars[i] == '`' || chars[i] == '~' {
+		if chars[i] == '~' {
 			count++
 			continue
 		}

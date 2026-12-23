@@ -40,7 +40,9 @@ func IsDivider(chars []byte, index int) int {
 		return -1
 	}
 
-	if count >= 3 {
+	// A divider needs three characters. But inside of a list item
+	// the marker of the list also counts (e.g. "- --").
+	if count >= 2 {
 		return lastChar - index
 	}
 	return -1

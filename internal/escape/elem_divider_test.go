@@ -20,7 +20,12 @@ func TestIsDivider(t *testing.T) {
 		{
 			name:     "two dashes",
 			chars:    []byte{'-', '-'},
-			expected: []int{-1, -1},
+			expected: []int{2, -1},
+		},
+		{
+			name:     "one dash",
+			chars:    []byte{'-'},
+			expected: []int{-1},
 		},
 		{
 			name:     "char afterwards",
