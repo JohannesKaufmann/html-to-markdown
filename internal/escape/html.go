@@ -1,11 +1,8 @@
 package escape
 
 import (
-	"regexp"
 	"strings"
 )
-
-var characterEntity = regexp.MustCompile(`&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*);`)
 
 // EscapeHTML makes sure that the text is not recognized as html.
 //
@@ -14,20 +11,38 @@ var characterEntity = regexp.MustCompile(`&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a
 //
 // The ">" is only a problem at the start of a line, see IsBlockQuote.
 func EscapeHTML(content string) string {
-	// The text "&lt;" would otherwise be displayed as "<". But in most
-	// cases the "&" is completely fine and should stay readable.
-	// https://github.com/JohannesKaufmann/html-to-markdown/issues/178
-	content = characterEntity.ReplaceAllString(content, "&amp;$1;")
+	if !strings.ContainsAny(content, "<&") {
+		return content
+	}
 
 	var buf strings.Builder
 	for i := range len(content) {
-		if content[i] == '<' && !isHarmlessAngleBracket(content, i) {
+		switch {
+		case content[i] == '<' && !isHarmlessAngleBracket(content, i):
 			buf.WriteString("&lt;")
-			continue
+		case content[i] == '&' && isCharacterEntity(content, i):
+			buf.WriteString("&amp;")
+		default:
+			buf.WriteByte(content[i])
 		}
-		buf.WriteByte(content[i])
 	}
 	return buf.String()
+}
+
+// The text "&lt;" or "&#60;" would otherwise be displayed as "<". But in most
+// cases the "&" is completely fine and should stay readable.
+// https://github.com/JohannesKaufmann/html-to-markdown/issues/178
+func isCharacterEntity(content string, index int) bool {
+	name := strings.TrimPrefix(content[index+1:], "#")
+	for i := range len(name) {
+		if name[i] == ';' {
+			return i > 0
+		}
+		if !isLetterOrDigit(name[i]) {
+			return false
+		}
+	}
+	return false
 }
 
 // There can't be a space at the start of a tag or autolink, so "a < b" and "a <= b"
