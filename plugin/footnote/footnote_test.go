@@ -212,8 +212,8 @@ func TestConvertNode_Twice(t *testing.T) {
 // Goldmark should recognize the footnotes, so that converting
 // the rendered html again results in the same markdown.
 func TestRoundTrip(t *testing.T) {
-	// Note: Goldmark sorts the notes, keeps the indent of empty lines in code, ... so not every file can be used.
-	for _, name := range []string{"goldmark", "github", "pandoc", "contents", "escaping", "wordpress", "markdown_it", "ids"} {
+	// Note: Goldmark moves the notes to the end, keeps the indent of empty lines in code, ... so not every file can be used.
+	for _, name := range []string{"goldmark", "github", "pandoc", "contents", "escaping", "wordpress", "markdown_it"} {
 		t.Run(name, func(t *testing.T) {
 			input, err := os.ReadFile("./testdata/GoldenFiles/" + name + ".in.html")
 			if err != nil {

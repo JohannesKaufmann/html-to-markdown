@@ -15,3 +15,11 @@ Let it rest[^1]
       
       echo "done"
       ```
+
+### Reference inside of code
+
+```
+bake(250)1
+```
+
+1. In celsius. [↩](#fnref:2)

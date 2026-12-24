@@ -11,3 +11,9 @@ NameNotes
 B
 
 1. A note. [↩](#fnref:2)
+
+### The table is only used for the layout
+
+Text[3](#fn:3)
+
+1. A note. [↩](#fnref:3)

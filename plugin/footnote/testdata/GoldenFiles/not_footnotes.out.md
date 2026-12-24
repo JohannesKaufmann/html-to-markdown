@@ -16,21 +16,3 @@ Text[1](#fn:1)
 Text[3](#fn:3)
 
 1. [The note.](#fnref:3)
-
-### Two articles that use the same ids
-
-First article[1](#fn:4)
-
-1. Note of the first article. [↩](#fnref:4)
-
-Second article[1](#fn:4)
-
-1. Note of the second article. [↩](#fnref:4)
-
-### Reference inside of code
-
-```
-bake(250)1
-```
-
-1. In celsius. [↩](#fnref:5)
