@@ -198,7 +198,7 @@ conv.Register.RendererFor(
 )
 ```
 
-There are several _pre-built_ renderers available. For example:
+There are several [pre-built renderers](/plugin/base/renderers.go) available. For example:
 
 - `RenderAsHTML` will render the node (including children) as HTML.
 - `RenderAsHTMLWrapper` will render the node as HTML and render the children as markdown.
@@ -234,6 +234,59 @@ conv.Register.TagType(
 
 - **Removed, including their content:** `<head>`, `<script>`, `<style>`, `<link>`, `<meta>`, `<iframe>`, `<noscript>`, `<input>`, `<textarea>` and comments.
 - **Tag removed, text kept:** All other tags that have no Markdown equivalent (e.g. `<sup>`, `<sub>`, `<u>`, `<mark>`, `<dl>`, ...).
+
+### Custom Rules
+
+For your own logic, write a function and **register** it:
+
+```go
+// Input: <p>This is <mark>very <strong>important</strong></mark></p>
+//
+// Output: This is ==very **important**==
+conv.Register.RendererFor(
+	"mark",
+	converter.TagTypeInline,
+	renderHighlight, // <-- our own function
+	converter.PriorityStandard,
+)
+
+func renderHighlight(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+	w.WriteString("==")
+	ctx.RenderChildNodes(ctx, w, n)
+	w.WriteString("==")
+
+	return converter.RenderSuccess
+}
+```
+
+`RenderChildNodes` converts everything inside the tag, using all the other registered renderers. That's why the `<strong>` also becomes `**important**`, without any extra code.
+
+To handle only _some_ of the elements, return `RenderTryNext` for the others. Then the next renderer gets its turn:
+
+```go
+// Input:  <p><span class="highlight">important</span> and <span>normal</span></p>
+//
+// Output: ==important== and normal
+conv.Register.RendererFor(
+	"span",
+	converter.TagTypeInline,
+	renderSpan,
+	converter.PriorityStandard,
+)
+
+func renderSpan(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
+	if dom.GetAttributeOr(n, "class", "") != "highlight" {
+		// Not a highlight, so let the next renderer handle it
+		return converter.RenderTryNext
+	}
+
+	w.WriteString("==")
+	ctx.RenderChildNodes(ctx, w, n)
+	w.WriteString("==")
+
+	return converter.RenderSuccess
+}
+```
 
 ### Plugins
 
