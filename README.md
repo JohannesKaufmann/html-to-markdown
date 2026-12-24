@@ -288,6 +288,38 @@ func renderSpan(ctx converter.Context, w converter.Writer, n *html.Node) convert
 }
 ```
 
+#### Going further
+
+A _renderer_ is only one of the steps you can hook into:
+
+```
+     [HTML]
+       │
+       ▼
+  PreRenderer        change the HTML nodes before rendering
+       │
+       ▼
+   Renderer          write the markdown for a node
+       │               └─ TextTransformer: change the text
+       ▼
+  PostRenderer       change the finished markdown
+       │
+       ▼
+   [Markdown]
+```
+
+- `RendererFor` from above is a small helper around `TagType` and `Renderer`.
+
+- `TextTransformer` is called for `#text` nodes, so the actual text inside of `<p>`, `<span>`, ... It receives the text and returns the changed one.
+
+- 🧑‍💻 [Example code, register](/examples/register/main.go)
+
+Everything is registered on `conv.Register`, so let the autocomplete guide you:
+
+![](./.github/images/autocomplete_register.png)
+
+Do you use the same rules in multiple projects, or could others benefit from them? Package them as a [plugin](#writing-plugins).
+
 ### Plugins
 
 #### Published Plugins
@@ -408,15 +440,35 @@ These are the plugins in other repositories:
 
 #### Writing Plugins
 
-You want to write custom logic?
+You believe that your [custom rules](#custom-rules) could also benefit others? Package them into a **plugin** and publish it.
 
-1. Write your logic and **register** it.
+A plugin is a name plus the same `Register` calls:
 
-   ![](./.github/images/autocomplete_register.png)
-   - 🧑‍💻 [Example code, register](/examples/register/main.go)
+```go
+type highlightPlugin struct{}
 
-2. _Optional:_ Package your logic into a **plugin** and publish it.
-   - 🗒️ [WRITING_PLUGINS.md](/WRITING_PLUGINS.md)
+func NewHighlightPlugin() converter.Plugin {
+	return &highlightPlugin{}
+}
+
+func (p *highlightPlugin) Name() string {
+	return "highlight"
+}
+
+func (p *highlightPlugin) Init(conv *converter.Converter) error {
+	conv.Register.RendererFor(
+		"mark",
+		converter.TagTypeInline,
+		renderHighlight, // <-- the function from "Custom Rules"
+		converter.PriorityStandard,
+	)
+	return nil
+}
+```
+
+Then use it like `converter.WithPlugins(..., NewHighlightPlugin())`, next to the base and commonmark plugins.
+
+Have a look at the [plugin folder](/plugin) to see how the existing plugins do it. Then add yours to the table above.
 
 ---
 
