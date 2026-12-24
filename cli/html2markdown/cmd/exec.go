@@ -42,6 +42,8 @@ type Config struct {
 	enablePluginStrikethrough bool
 	enablePluginFootnote      bool
 
+	enablePluginLazyload bool
+
 	enablePluginTable        bool
 	tableSkipEmptyRows       bool
 	tableHeaderPromotion     bool

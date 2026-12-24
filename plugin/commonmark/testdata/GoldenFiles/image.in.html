@@ -97,6 +97,30 @@ attribute" /></p>
 
 
 <!--------------------------------------
+                Srcset
+--------------------------------------->
+
+<!--only srcset: the largest width-->
+<p><img srcset="/cat-320.jpg 320w, /cat-1200.jpg 1200w, /cat-800.jpg 800w" sizes="100vw" alt="Cat" /></p>
+<p><img src="" srcset="/cat-320.jpg 320w,/cat-800.jpg 800w" alt="Cat" title="Our cat" /></p>
+
+<!--only srcset: the largest density-->
+<p><img srcset="/logo.png, /logo@2x.png 2x" alt="Logo" /></p>
+
+<!--only srcset: commas in the url-->
+<p><img srcset="/w_300,h_200/cat.jpg 300w, /w_600,h_400/cat.jpg 600w" alt="Cat" /></p>
+
+<!--the src is just an inline placeholder-->
+<p><img src="data:image/gif;base64,abcdefghij" srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" /></p>
+
+<!--a normal src is kept-->
+<p><img src="/cat.jpg" srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" /></p>
+
+<!--next to text and inside a link-->
+<p>Our<b> cat </b><a href="/cats"><img srcset="/cat.jpg 1x, /cat@2x.jpg 2x" alt="Cat" /></a>is sleeping</p>
+
+
+<!--------------------------------------
             Combinations
 --------------------------------------->
 
@@ -135,6 +159,28 @@ attribute" /></p>
 <!--------------------------------------
             Picture / Figure
 --------------------------------------->
+
+<!--no src: the first source that is not just for small screens-->
+<picture>
+	<source media="(max-width: 639px)" srcset="/cat-320.jpg 320w, /cat-640.jpg 640w" />
+	<source media="(min-width: 640px)" srcset="/cat-800.jpg 800w, /cat-1200.jpg 1200w" />
+	<img alt="Cat" />
+</picture>
+
+<!--no src: the first source-->
+<picture>
+	<source type="image/webp" srcset="/cat.webp, /cat@2x.webp 2x" />
+	<source type="image/png" srcset="/cat.png, /cat@2x.png 2x" />
+	<img src="data:image/gif;base64,abcdefghij" alt="Cat" title="Our cat" />
+</picture>
+
+<!--no src: the srcset of the image is used first-->
+<picture>
+	<source type="image/webp" srcset="/cat-1200.webp 1200w" />
+	<img srcset="/cat-320.jpg 320w, /cat-800.jpg 800w" alt="Cat" />
+</picture>
+
+<!--a normal src is kept-->
 <picture>
 	<source srcset="/image.webp 960w, /image.webp 520w" sizes="(max-width: 519px) 100vw" type="image/webp" />
 	<img src="/image.jpg" title="title text" alt="alt text" />

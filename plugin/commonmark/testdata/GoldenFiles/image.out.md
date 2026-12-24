@@ -123,6 +123,36 @@
 ![](data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='1080'%20height='956'%3E%3C/svg%3E)
 
 <!--------------------------------------
+                Srcset
+--------------------------------------->
+
+<!--only srcset: the largest width-->
+
+![Cat](/cat-1200.jpg)
+
+![Cat](/cat-800.jpg "Our cat")
+
+<!--only srcset: the largest density-->
+
+![Logo](/logo@2x.png)
+
+<!--only srcset: commas in the url-->
+
+![Cat](/w_600,h_400/cat.jpg)
+
+<!--the src is just an inline placeholder-->
+
+![Cat](/cat-800.jpg)
+
+<!--a normal src is kept-->
+
+![Cat](/cat.jpg)
+
+<!--next to text and inside a link-->
+
+Our **cat** [![Cat](/cat@2x.jpg)](/cats)is sleeping
+
+<!--------------------------------------
             Combinations
 --------------------------------------->
 
@@ -145,6 +175,20 @@
 <!--------------------------------------
             Picture / Figure
 --------------------------------------->
+
+<!--no src: the first source that is not just for small screens-->
+
+![Cat](/cat-1200.jpg) 
+
+<!--no src: the first source-->
+
+![Cat](/cat@2x.webp "Our cat") 
+
+<!--no src: the srcset of the image is used first-->
+
+![Cat](/cat-800.jpg) 
+
+<!--a normal src is kept-->
 
 ![alt text](/image.jpg "title text")
 

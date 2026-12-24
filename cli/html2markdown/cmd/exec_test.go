@@ -698,6 +698,24 @@ func TestExecute_Plugins(t *testing.T) {
 			expectedStdout: []byte("Text[^1]\n\n[^1]: A note.\n"),
 		},
 
+		// - - - - - plugin: lazyload - - - - - //
+		{
+			desc: "[plugin-lazyload] disabled by default",
+
+			inputStdin: []byte(`<img src="/blank.gif" data-src="/cat.jpg" alt="Cat" />`),
+			inputArgs:  []string{"html2markdown"},
+
+			expectedStdout: []byte("![Cat](/blank.gif)\n"),
+		},
+		{
+			desc: "[plugin-lazyload] enabled",
+
+			inputStdin: []byte(`<img src="/blank.gif" data-src="/cat.jpg" alt="Cat" />`),
+			inputArgs:  []string{"html2markdown", "--plugin-lazyload"},
+
+			expectedStdout: []byte("![Cat](/cat.jpg)\n"),
+		},
+
 		// - - - - - plugin: table - - - - - //
 		{
 			desc: "[plugin-table] disabled by default",

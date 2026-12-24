@@ -97,6 +97,9 @@ Use a HTML sanitizer before displaying the HTML in the browser!
     --plugin-footnote
         enable the plugin footnote
 
+    --plugin-lazyload
+        enable the plugin lazyload, to support lazy loaded images (e.g. "data-src")
+
     --plugin-strikethrough
         enable the plugin ~~strikethrough~~
 

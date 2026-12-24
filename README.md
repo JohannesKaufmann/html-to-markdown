@@ -207,6 +207,7 @@ These are the plugins located in the [plugin folder](/plugin):
 | Footnote              | Converts footnotes (e.g. from Hugo, GitHub, Pandoc) to the `[^1]` syntax.                          |
 | Strikethrough         | Converts `<strike>`, `<s>`, and `<del>` to the `~~` syntax.                                        |
 | Table                 | Implements Tables according to the [GitHub Flavored Markdown Spec](https://github.github.com/gfm/) |
+| Lazyload              | Uses the actual url for lazy loaded images (e.g. `data-src`).                                      |
 |                       |                                                                                                    |
 | VimeoEmbed            | _planned_                                                                                          |
 | YoutubeEmbed          | _planned_                                                                                          |
@@ -271,6 +272,28 @@ For example:
 ```
 
 There are more options (`WithSpanCellBehavior`, `WithCellPaddingBehavior`, `WithSkipEmptyRows`, `WithHeaderPromotion`, `WithPresentationTables`): see the [GoDoc](https://pkg.go.dev/github.com/JohannesKaufmann/html-to-markdown/v2/plugin/table), or use the `--opt-table-...` flags on the command line.
+
+#### Lazyload Plugin
+
+Many websites load their images with JavaScript. The `src` is then empty or just a placeholder, and the actual url is in an attribute like `data-src`:
+
+```html
+<img src="/blank.gif" data-src="/cat.jpg" alt="Cat" />
+```
+
+With this plugin you get `![Cat](/cat.jpg)` instead of `![Cat](/blank.gif)`. It also works if the actual image is only in a `<noscript>` after the placeholder. If a website uses its own attribute, you can add it:
+
+```go
+conv := converter.NewConverter(
+    converter.WithPlugins(
+        base.NewBasePlugin(),
+        commonmark.NewCommonmarkPlugin(),
+        lazyload.NewLazyloadPlugin(
+            lazyload.WithImageSrcAttributes("data-image-url"),
+        ),
+    ),
+)
+```
 
 ---
 
@@ -377,7 +400,7 @@ Use `--help` to learn about the configurations, for example:
 - `--exclude-selector=".ad"` to exclude the html elements with `class="ad"` from the conversion.
 - `--include-selector="article"` to only include the `<article>` html elements in the conversion.
 - `--opt-link-style="referenced_index"` to place the urls of links at the bottom.
-- `--plugin-strikethrough`, `--plugin-table` or `--plugin-footnote` to enable plugins.
+- `--plugin-strikethrough`, `--plugin-table`, `--plugin-lazyload` or `--plugin-footnote` to enable plugins.
 
 _(The cli does not support every option yet. Over time more customization will be added)_
 

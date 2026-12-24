@@ -10,6 +10,7 @@ import (
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/base"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/footnote"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/lazyload"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/strikethrough"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/table"
 	"github.com/andybalholm/cascadia"
@@ -110,6 +111,10 @@ func (cli *CLI) convert(input []byte) ([]byte, error) {
 
 	if cli.config.enablePluginFootnote {
 		conv.Register.Plugin(footnote.NewFootnotePlugin())
+	}
+
+	if cli.config.enablePluginLazyload {
+		conv.Register.Plugin(lazyload.NewLazyloadPlugin())
 	}
 
 	if cli.config.enablePluginTable {
