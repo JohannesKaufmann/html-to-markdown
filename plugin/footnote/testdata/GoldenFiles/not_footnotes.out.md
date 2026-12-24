@@ -11,6 +11,13 @@ Text[1](#fn:1)
 1. Referenced. [↩](#fnref:1)
 2. Never referenced.
 
+### One note links back to a missing reference
+
+Text[5](#fn:5)
+
+1. Referenced. [↩](#fnref:5)
+2. The reference was removed. [↩](#fnref:6)
+
 ### The whole note is a link
 
 Text[3](#fn:3)
