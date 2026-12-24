@@ -416,6 +416,17 @@ _(The cli does not support every option yet. Over time more customization will b
 
 ## FAQ
 
+### Why does the output look different than the website?
+
+The goal is to **mirror** what a browser would display. But only the HTML itself is considered:
+
+- **No CSS:** Styles are not applied, so elements that are hidden with CSS still show up in the output.
+- **No JavaScript:** Content that is added by scripts is missing.
+  - For lazy loaded images there is the [Lazyload Plugin](#lazyload-plugin).
+- **No external files:** Stylesheets, scripts, iframes, ... are not loaded.
+
+Want to remove something from the output? See [Keep, Remove or Change Tags](#keep-remove-or-change-tags).
+
 ### Character Encoding
 
 Regardless of which method you use (`ConvertString()`, `ConvertNode()`, etc.), the input is expected to _already_ be UTF-8 encoded. Under the hood, Go's `html.Parse()` is used to build the DOM and it requires UTF-8. It does not detect or convert other charsets.
@@ -459,6 +470,12 @@ You can use the `Converter` from (multiple) goroutines. Internally a mutex is us
 Some characters have a special meaning in markdown (e.g. "\*" for emphasis). The backslash `\` character is used to "escape" those characters. That is perfectly safe and won't be displayed in the final render.
 
 🗒️ [ESCAPING.md](/ESCAPING.md)
+
+This also means that markdown inside the HTML _stays plain text_, just like in the browser:
+
+```
+<p># abc</p>    →    \# abc
+```
 
 ### Contributing
 
