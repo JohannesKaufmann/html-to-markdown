@@ -18,6 +18,8 @@ Let it rest[^1]
       echo "done"
       ```
 
+* * *
+
 ### Reference inside of code
 
 ```

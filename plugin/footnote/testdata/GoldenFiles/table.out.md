@@ -4,6 +4,8 @@
 
 [^1]: A note.
 
+* * *
+
 The notes are inside of a table cell:[^2]
 
 NameNotes
@@ -11,6 +13,8 @@ NameNotes
 B
 
 [^2]: A note.
+
+* * *
 
 ### The table is only used for the layout
 
