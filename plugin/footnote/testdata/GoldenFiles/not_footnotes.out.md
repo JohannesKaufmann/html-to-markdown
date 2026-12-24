@@ -16,3 +16,15 @@ Text[1](#fn:1)
 Text[3](#fn:3)
 
 1. [The note.](#fnref:3)
+
+### The note links to the chapter, not to the reference
+
+#### The oven[4](#fn:4)
+
+1. Already mentioned in [the chapter about the oven](#chapter).
+
+### The link has more than the superscript
+
+[New: Can I freeze the dough?](#answer)
+
+- Yes, for up to three months. [Back to the question](#question)

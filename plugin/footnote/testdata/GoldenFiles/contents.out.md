@@ -6,6 +6,8 @@
 
 Text[^4]
 
+Picture[^5]
+
 * * *
 
 [^1]: First paragraph.
@@ -29,6 +31,8 @@ Text[^4]
       y
       ```
 
-[^4]: \- Not a list, see also[^5]
+[^4]: \- Not a list, see also[^6]
 
-[^5]: Referenced from a note.
+[^5]: ![A pizza](/pizza.png)
+
+[^6]: Referenced from a note.
