@@ -8,6 +8,7 @@ import (
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
+	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/domutils"
 	"golang.org/x/net/html"
 )
 
@@ -109,12 +110,13 @@ func containsOnly(node *html.Node, reference *html.Node) bool {
 // hasOtherContent checks that there is something left without the links back.
 // For example, the items in a table of contents are only links.
 func hasOtherContent(item *html.Node, backlinks []*html.Node) bool {
-	length := len(getText(item))
-	for _, link := range backlinks {
-		length -= len(getText(link))
-	}
-	return length > 0 || dom.ContainsNode(item, func(node *html.Node) bool {
-		return dom.NodeName(node) == "img"
+	isBacklink := func(node *html.Node) bool { return slices.Contains(backlinks, node) }
+
+	return dom.ContainsNode(item, func(node *html.Node) bool {
+		isContent := dom.NodeName(node) == "img" ||
+			(node.Type == html.TextNode && strings.TrimSpace(node.Data) != "")
+
+		return isContent && !domutils.HasAncestor(node, isBacklink)
 	})
 }
 
@@ -161,10 +163,8 @@ func isSuperscriptLink(node *html.Node) bool {
 		return false
 	}
 
-	for p := node.Parent; p != nil; p = p.Parent {
-		if isSup(p) {
-			return true
-		}
+	if domutils.HasAncestor(node, isSup) {
+		return true
 	}
 	return node.FirstChild != nil && node.FirstChild == node.LastChild && isSup(node.FirstChild)
 }

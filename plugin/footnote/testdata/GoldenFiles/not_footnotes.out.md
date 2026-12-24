@@ -35,3 +35,17 @@ Text[3](#fn:3)
 [New: Can I freeze the dough?](#answer)
 
 - Yes, for up to three months. [Back to the question](#question)
+
+### The items in the table of contents are only links
+
+- [The area](#area) [The heat](#heat)
+
+#### The area [↑ top](#toc)
+
+#### The heat [↑ top](#toc)
+
+### The whole note is a linked image
+
+Text[7](#fn:7)
+
+1. [![A pizza](/pizza.png)](#fnref:7)
