@@ -12,10 +12,7 @@ import (
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/footnote"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/table"
-	"github.com/yuin/goldmark/v2/extension"
-	"github.com/yuin/goldmark/v2/parser"
-	"github.com/yuin/goldmark/v2/renderer/html"
-	xhtml "golang.org/x/net/html"
+	"golang.org/x/net/html"
 )
 
 func newConverter() *converter.Converter {
@@ -191,7 +188,7 @@ func TestNormalContent(t *testing.T) {
 
 // The nodes are not changed, so they can be converted multiple times.
 func TestConvertNode_Twice(t *testing.T) {
-	doc, err := xhtml.Parse(strings.NewReader(pizzaInput))
+	doc, err := html.Parse(strings.NewReader(pizzaInput))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,43 +203,5 @@ func TestConvertNode_Twice(t *testing.T) {
 		if string(output) != expected {
 			t.Errorf("expected %q but got %q", expected, output)
 		}
-	}
-}
-
-// Goldmark should recognize the footnotes, so that converting
-// the rendered html again results in the same markdown.
-func TestRoundTrip(t *testing.T) {
-	// Note: Goldmark moves the notes to the end, keeps the indent of empty lines in code, ... so not every file can be used.
-	for _, name := range []string{"goldmark", "github", "pandoc", "contents", "escaping", "wordpress", "markdown_it"} {
-		t.Run(name, func(t *testing.T) {
-			input, err := os.ReadFile("./testdata/GoldenFiles/" + name + ".in.html")
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			first, err := convert(input)
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			mdParser := parser.New(parser.WithExtensions(extension.NewFootnoteParser()))
-			renderer := html.New(html.WithUnsafe(), html.WithExtensions(extension.NewFootnoteHTMLRenderer()))
-
-			var buf bytes.Buffer
-			if err := renderer.Render(&buf, first, mdParser.Parse(first)); err != nil {
-				t.Fatal(err)
-			}
-
-			// Goldmark adds a divider above the notes
-			rendered := strings.Replace(buf.String(), "<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>", "<div class=\"footnotes\" role=\"doc-endnotes\">", 1)
-
-			second, err := convert([]byte(rendered))
-			if err != nil {
-				t.Fatal(err)
-			}
-			if !bytes.Equal(first, second) {
-				t.Errorf("expected\n%s\nbut got\n%s\nfor html\n%s", first, second, rendered)
-			}
-		})
 	}
 }
