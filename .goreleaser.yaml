@@ -65,3 +65,10 @@ changelog:
     exclude:
       - "^docs:"
       - "^test:"
+
+release:
+  # Write the release notes as a *draft* on GitHub before pushing the tag.
+  # The title of the draft has to be the tag name (e.g. "v2.6.0").
+  # Goreleaser then adds the binaries to that draft and publishes it.
+  # That way the notes are already part of the email notification.
+  use_existing_draft: true
