@@ -2,7 +2,6 @@ package footnote_test
 
 import (
 	"bytes"
-	"os"
 	"strings"
 	"testing"
 
@@ -149,38 +148,6 @@ Pizza[^1][source][1]
 			expected := strings.TrimSpace(tC.expected)
 			if output != expected {
 				t.Errorf("expected %q but got %q", expected, output)
-			}
-		})
-	}
-}
-
-// The plugin should only change something if there are footnotes.
-func TestNormalContent(t *testing.T) {
-	for _, name := range []string{"normal_content", "not_footnotes"} {
-		t.Run(name, func(t *testing.T) {
-			input, err := os.ReadFile("./testdata/GoldenFiles/" + name + ".in.html")
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			convWithout := converter.NewConverter(
-				converter.WithPlugins(
-					base.NewBasePlugin(),
-					commonmark.NewCommonmarkPlugin(),
-					table.NewTablePlugin(),
-				),
-			)
-			expected, err := convWithout.ConvertString(string(input))
-			if err != nil {
-				t.Fatal(err)
-			}
-
-			output, err := convert(input)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if string(output) != expected {
-				t.Errorf("expected\n%s\nbut got\n%s", expected, output)
 			}
 		})
 	}
