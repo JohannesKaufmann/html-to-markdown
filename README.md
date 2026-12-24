@@ -171,25 +171,69 @@ func main() {
 
 You can specify how different HTML tags should be handled during conversion.
 
-- **Tag Types:** When _collapsing_ whitespace it is useful to know if a node is _block_ or _inline_.
-  - So if you have Web Components/Custom Elements remember to register the type using `TagType` or `RendererFor`.
-  - Additionally, you can _remove_ tags completely from the output.
-- **Pre-built Renderers:** There are several pre-built renderers available. For example:
-  - `RenderAsHTML` will render the node (including children) as HTML.
-  - `RenderAsHTMLWrapper` will render the node as HTML and render the children as markdown.
-
-> [!NOTE]  
-> By default, some tags are automatically removed (e.g. `<style>`). You can override existing configuration by using a different _priority_. For example, you could keep `<style>` tags by registering them with `PriorityEarly`.
-
 Here are the examples for the screenshot above:
 
 ```go
-conv.Register.TagType("nav", converter.TagTypeRemove, converter.PriorityStandard)
+// Remove <nav> completely
+conv.Register.TagType(
+	"nav",
+	converter.TagTypeRemove,
+	converter.PriorityStandard,
+)
 
-conv.Register.RendererFor("b", converter.TagTypeInline, base.RenderAsHTML, converter.PriorityEarly)
+// Keep <b> and everything inside it as HTML
+conv.Register.RendererFor(
+	"b",
+	converter.TagTypeInline,
+	base.RenderAsHTML,
+	converter.PriorityEarly,
+)
 
-conv.Register.RendererFor("article", converter.TagTypeBlock, base.RenderAsHTMLWrapper, converter.PriorityStandard)
+// Keep <article> as HTML, but convert its content to markdown
+conv.Register.RendererFor(
+	"article",
+	converter.TagTypeBlock,
+	base.RenderAsHTMLWrapper,
+	converter.PriorityStandard,
+)
 ```
+
+There are several _pre-built_ renderers available. For example:
+
+- `RenderAsHTML` will render the node (including children) as HTML.
+- `RenderAsHTMLWrapper` will render the node as HTML and render the children as markdown.
+- You can also write your own (see [Custom Rules](#custom-rules)).
+
+**Custom elements** are treated as _inline_ by default, just like in the browser. If yours is a block, register it:
+
+```go
+// Input:  <my-card>First</my-card> <my-card>Second</my-card>
+//
+// Before: "First Second"
+// After: "First\n\nSecond"
+conv.Register.TagType(
+	"my-card",
+	converter.TagTypeBlock,
+	converter.PriorityStandard,
+)
+```
+
+Some tags are _removed by default_ (e.g. `head`, `script`, `style`). To keep the content, register the tag type with `PriorityEarly`, so that it runs **before** the default:
+
+```go
+// Input:  <head><title>My Page</title></head><body><p>Content</p></body>
+//
+// Before: "Content"
+// After:  "My Page\n\nContent"
+conv.Register.TagType(
+	"head",
+	converter.TagTypeBlock,
+	converter.PriorityEarly, // <-- before the default (PriorityStandard)
+)
+```
+
+- **Removed, including their content:** `<head>`, `<script>`, `<style>`, `<link>`, `<meta>`, `<iframe>`, `<noscript>`, `<input>`, `<textarea>` and comments.
+- **Tag removed, text kept:** All other tags that have no Markdown equivalent (e.g. `<sup>`, `<sub>`, `<u>`, `<mark>`, `<dl>`, ...).
 
 ### Plugins
 
