@@ -584,15 +584,13 @@ If your HTML uses a different charset (e.g. `ISO-8859-1`, `Windows-1252`), the r
 
 This library does not handle charset detection or conversion. It is your responsibility to decode the HTML to UTF-8 before passing it in. When fetching HTML over HTTP, the `Content-Type` header tells you the charset. When reading from a file, you may need to detect it from `<meta>` tags or by inspecting the bytes. The [`golang.org/x/net/html/charset`](https://pkg.go.dev/golang.org/x/net/html/charset) package can help with these cases.
 
-### Extending with Plugins
+### Custom Rules & Plugins
 
-- Need your own logic? Write your own code and then **register** it.
-  - Don't like the **defaults** that the library uses? You can use `PriorityEarly` to run you logic _earlier_ than others.
+The output is not what you want? You can change almost everything:
 
-  - 🧑‍💻 [Example code, register](/examples/register/main.go)
-
-- If you believe that you logic could also benefit others, you can package it up into a **plugin**.
-  - 🗒️ [WRITING_PLUGINS.md](/WRITING_PLUGINS.md)
+- **Keep or remove a tag:** See [Keep, Remove or Change Tags](#keep-remove-or-change-tags).
+- **Write your own logic:** See [Custom Rules](#custom-rules).
+- **Share your logic with others:** See [Writing Plugins](#writing-plugins).
 
 ### Bugs
 
