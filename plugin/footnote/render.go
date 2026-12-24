@@ -12,7 +12,7 @@ import (
 func (p *footnotePlugin) handleRender(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
 	state := converter.GetState[footnotes](ctx, stateKeyFootnotes)
 
-	if state.skipped[n] {
+	if state.backlinks[n] {
 		return converter.RenderSuccess
 	}
 	if state.lists[n] {

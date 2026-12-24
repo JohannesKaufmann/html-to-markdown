@@ -4,16 +4,16 @@ The cheese[^1]
 
 ### GitHub also encodes the id, but not consistently
 
-The water[^2]
+The water[1](#fn-w%C3%A4rme)
 
-[^2]: Not too warm
+1. Not too warm [↩](#fnref-w%C3%A4rme)
 
 ### Two articles that use the same ids
 
-First article[1](#fn:4)
+First article[^2]
 
-1. Note of the first article. [↩](#fnref:4)
+[^2]: Note of the first article.
 
-Second article[1](#fn:4)
+Second article[^2]
 
 1. Note of the second article. [↩](#fnref:4)

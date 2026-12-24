@@ -6,6 +6,8 @@
 
 Text[^4]
 
+* * *
+
 [^1]: First paragraph.
     
     Second paragraph.

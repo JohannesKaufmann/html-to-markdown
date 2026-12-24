@@ -6,4 +6,12 @@ Test Text A
 
 Test Text B
 
+* * *
+
+* * *
+
+* * *
+
+* * *
+
 [^1]: And that's the footnote.

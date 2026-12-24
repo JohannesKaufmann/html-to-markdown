@@ -19,9 +19,9 @@ type footnotePlugin struct{}
 //
 // A footnote is a <sup> link to a list item (the note) that also links back.
 // If one of the list items is not a footnote, the whole list stays a normal list.
-// The same applies to notes inside a table, since that is not possible with markdown.
 //
-// The labels are numbered in the order in which the notes are first referenced.
+// The notes stay at the same position and are numbered in the order of the list.
+// Everything else on the page (e.g. a divider above the notes) is not changed.
 func NewFootnotePlugin(opts ...option) converter.Plugin {
 	plugin := &footnotePlugin{}
 	for _, opt := range opts {

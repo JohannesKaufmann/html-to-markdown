@@ -1,5 +1,5 @@
-Add the cheese[^1] on the dough[^2]
+Add the cheese[^2] on the dough[^1]
 
-[^2]: Rested for 24 hours.
+[^1]: Rested for 24 hours.
 
-[^1]: Mozzarella.
+[^2]: Mozzarella.

@@ -1,5 +1,7 @@
 Let it rest[^1]
 
+* * *
+
 [^1]: Set a timer:
     
     ```bash
@@ -22,4 +24,4 @@ Let it rest[^1]
 bake(250)1
 ```
 
-1. In celsius. [↩](#fnref:2)
+[^2]: In celsius.

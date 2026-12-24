@@ -233,12 +233,15 @@ func TestRoundTrip(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			second, err := convert(buf.Bytes())
+			// Goldmark adds a divider above the notes
+			rendered := strings.Replace(buf.String(), "<div class=\"footnotes\" role=\"doc-endnotes\">\n<hr>", "<div class=\"footnotes\" role=\"doc-endnotes\">", 1)
+
+			second, err := convert([]byte(rendered))
 			if err != nil {
 				t.Fatal(err)
 			}
 			if !bytes.Equal(first, second) {
-				t.Errorf("expected\n%s\nbut got\n%s\nfor html\n%s", first, second, buf.String())
+				t.Errorf("expected\n%s\nbut got\n%s\nfor html\n%s", first, second, rendered)
 			}
 		})
 	}
