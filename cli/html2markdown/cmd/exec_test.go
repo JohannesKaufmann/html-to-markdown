@@ -680,6 +680,24 @@ func TestExecute_Plugins(t *testing.T) {
 			expectedStdout: []byte("Some ~~outdated~~ text\n"),
 		},
 
+		// - - - - - plugin: footnote - - - - - //
+		{
+			desc: "[plugin-footnote] disabled by default",
+
+			inputStdin: []byte(`<p>Text<sup id="r"><a href="#n">1</a></sup></p><ol><li id="n">A note. <a href="#r">↩</a></li></ol>`),
+			inputArgs:  []string{"html2markdown"},
+
+			expectedStdout: []byte("Text[1](#n)\n\n1. A note. [↩](#r)\n"),
+		},
+		{
+			desc: "[plugin-footnote] enabled",
+
+			inputStdin: []byte(`<p>Text<sup id="r"><a href="#n">1</a></sup></p><ol><li id="n">A note. <a href="#r">↩</a></li></ol>`),
+			inputArgs:  []string{"html2markdown", "--plugin-footnote"},
+
+			expectedStdout: []byte("Text[^1]\n\n[^1]: A note.\n"),
+		},
+
 		// - - - - - plugin: lazyload - - - - - //
 		{
 			desc: "[plugin-lazyload] disabled by default",

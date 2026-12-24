@@ -37,7 +37,7 @@ func RemoveLineNumberTables(ctx context.Context, doc *html.Node) {
 		codePre := dom.FindFirstNode(codeCell, nameIsPre)
 
 		replacement := codeCell
-		if hasAncestor(table, nameIsPre) {
+		if HasAncestor(table, nameIsPre) {
 			// The table is already inside a <pre> (e.g. Jekyll's highlight tag),
 			// so we don't need another <pre>.
 			replacement = codePre
@@ -120,7 +120,8 @@ func isConsecutiveLineNumbers(node *html.Node) bool {
 	return true
 }
 
-func hasAncestor(node *html.Node, matchFn func(*html.Node) bool) bool {
+// HasAncestor checks if one of the elements around the node matches.
+func HasAncestor(node *html.Node, matchFn func(*html.Node) bool) bool {
 	for p := node.Parent; p != nil; p = p.Parent {
 		if matchFn(p) {
 			return true

@@ -40,6 +40,7 @@ type Config struct {
 
 	// - - - - - Plugins - - - - - //
 	enablePluginStrikethrough bool
+	enablePluginFootnote      bool
 
 	enablePluginLazyload bool
 

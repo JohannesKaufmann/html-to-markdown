@@ -204,6 +204,7 @@ These are the plugins located in the [plugin folder](/plugin):
 |                       |                                                                                                    |
 | GitHubFlavored        | _planned_                                                                                          |
 | TaskListItems         | _planned_                                                                                          |
+| Footnote              | Converts footnotes (e.g. from Hugo, GitHub, Pandoc) to the `[^1]` syntax.                          |
 | Strikethrough         | Converts `<strike>`, `<s>`, and `<del>` to the `~~` syntax.                                        |
 | Table                 | Implements Tables according to the [GitHub Flavored Markdown Spec](https://github.github.com/gfm/) |
 | Lazyload              | Uses the actual url for lazy loaded images (e.g. `data-src`).                                      |
@@ -399,7 +400,7 @@ Use `--help` to learn about the configurations, for example:
 - `--exclude-selector=".ad"` to exclude the html elements with `class="ad"` from the conversion.
 - `--include-selector="article"` to only include the `<article>` html elements in the conversion.
 - `--opt-link-style="referenced_index"` to place the urls of links at the bottom.
-- `--plugin-strikethrough`, `--plugin-table` or `--plugin-lazyload` to enable plugins.
+- `--plugin-strikethrough`, `--plugin-table`, `--plugin-lazyload` or `--plugin-footnote` to enable plugins.
 
 _(The cli does not support every option yet. Over time more customization will be added)_
 

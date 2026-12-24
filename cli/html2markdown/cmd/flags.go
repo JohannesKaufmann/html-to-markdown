@@ -94,6 +94,7 @@ func (cli *CLI) initFlags(progname string) {
 	// - - - - - Plugins - - - - - //
 	// TODO: --opt-strikethrough-delimiter for the strikethrough plugin
 	cli.flags.BoolVar(&cli.config.enablePluginStrikethrough, "plugin-strikethrough", false, "enable the plugin ~~strikethrough~~")
+	cli.flags.BoolVar(&cli.config.enablePluginFootnote, "plugin-footnote", false, "enable the plugin footnote")
 
 	cli.flags.BoolVar(&cli.config.enablePluginLazyload, "plugin-lazyload", false, `enable the plugin lazyload, to support lazy loaded images (e.g. "data-src")`)
 

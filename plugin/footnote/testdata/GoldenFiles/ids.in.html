@@ -1,0 +1,34 @@
+<!-- The browser decodes the href, but not the id -->
+<p>The cheese<sup id="fnref-käse"><a href="#fn-k%C3%A4se">1</a></sup></p>
+
+<ol>
+  <li id="fn-käse">Mozzarella <a href="#fnref-k%C3%A4se">↩</a></li>
+</ol>
+
+
+
+<hr>
+
+<h3>GitHub also encodes the id, but not consistently</h3>
+<p>The water<sup><a href="#fn-w%C3%A4rme" id="fnref-w%c3%a4rme">1</a></sup></p>
+
+<ol>
+  <li id="fn-w%C3%A4rme">Not too warm <a href="#fnref-w%C3%A4rme">↩</a></li>
+</ol>
+
+
+
+<hr>
+
+<h3>Two articles that use the same ids</h3>
+<article>
+  <p>First article<sup id="fnref:4"><a href="#fn:4" class="footnote-ref">1</a></sup></p>
+
+  <ol><li id="fn:4">Note of the first article. <a href="#fnref:4" class="footnote-backref">↩</a></li></ol>
+</article>
+
+<article>
+  <p>Second article<sup id="fnref:4"><a href="#fn:4" class="footnote-ref">1</a></sup></p>
+
+  <ol><li id="fn:4">Note of the second article. <a href="#fnref:4" class="footnote-backref">↩</a></li></ol>
+</article>
