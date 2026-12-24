@@ -232,8 +232,9 @@ conv.Register.TagType(
 )
 ```
 
-- **Removed, including their content:** `<head>`, `<script>`, `<style>`, `<link>`, `<meta>`, `<iframe>`, `<noscript>`, `<input>`, `<textarea>` and comments.
-- **Tag removed, text kept:** All other tags that have no Markdown equivalent (e.g. `<sup>`, `<sub>`, `<u>`, `<mark>`, `<dl>`, ...).
+All other tags without a markdown equivalent (e.g. `<u>`, `<sup>`, `<mark>`) lose the tag, but keep their text. They are rendered as if they were just a `<span>` (or a `<div>` for block elements).
+
+On the [command line](#cli---using-it-on-the-command-line), use `--exclude-selector="nav"` to remove elements.
 
 ### Custom Rules
 
