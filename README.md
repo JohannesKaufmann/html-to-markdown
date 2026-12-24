@@ -165,7 +165,7 @@ func main() {
 
 ---
 
-### Collapse & Tag Type
+### Keep, Remove or Change Tags
 
 ![](./.github/images/tag_type_renderer.png)
 
@@ -238,6 +238,12 @@ conv := converter.NewConverter(
         ),
     ),
 )
+```
+
+On the command line that is:
+
+```bash
+html2markdown --plugin-table --opt-table-newline-behavior=html
 ```
 
 For example:
@@ -432,7 +438,7 @@ This library does not handle charset detection or conversion. It is your respons
 
 You found a bug?
 
-[Open an issue](https://github.com/JohannesKaufmann/html-to-markdown/issues/new/choose) with the HTML snippet that does not produce the expected results. Please, please, plase _submit the HTML snippet_ that caused the problem. Otherwise it is very difficult to reproduce and fix...
+[Open an issue](https://github.com/JohannesKaufmann/html-to-markdown/issues/new/choose) with the HTML snippet that does not produce the expected results. Please, please, please _submit the HTML snippet_ that caused the problem. Otherwise it is very difficult to reproduce and fix...
 
 ### Security
 
@@ -456,7 +462,7 @@ Some characters have a special meaning in markdown (e.g. "\*" for emphasis). The
 
 ### Contributing
 
-You want to contribute? Thats great to hear! There are many ways to help:
+You want to contribute? That's great to hear! There are many ways to help:
 
 Helping to answer questions, triaging issues, writing documentation, writing code, ...
 
