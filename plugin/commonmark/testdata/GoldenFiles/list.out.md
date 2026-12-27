@@ -65,6 +65,37 @@ List Item without Container
 1. one
 2. two
 
+<!--THE END-->
+
+<!-- a negative number is not valid in markdown -->
+
+-5. one
+-4. two
+
+<!--THE END-->
+
+<!-- zero is valid -->
+
+0. one
+1. two
+
+<!--THE END-->
+
+<!-- the maximum is nine digits -->
+
+999999998. one
+999999999. two
+
+<!--THE END-->
+
+0999999999. one
+1000000000. two
+
+<!--THE END-->
+
+20261227103000. one
+20261227103001. two
+
 * * *
 
 <!-- the max is one character: "9" -->
