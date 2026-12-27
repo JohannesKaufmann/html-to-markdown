@@ -1,12 +1,14 @@
 package converter_test
 
 import (
+	"slices"
 	"sync"
 	"testing"
 
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/base"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/plugin/commonmark"
+	"golang.org/x/net/html"
 )
 
 func TestTagType_Priority(t *testing.T) {
@@ -137,5 +139,74 @@ func TestTagType_Concurrent(t *testing.T) {
 		}
 		close(start)
 		wg.Wait()
+	}
+}
+
+func TestRegister_Order(t *testing.T) {
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(),
+		),
+	)
+
+	var order []int
+	registerFor := func(number int, priority int) {
+		conv.Register.TextTransformer(func(ctx converter.Context, content string) string {
+			order = append(order, number)
+			return content
+		}, priority)
+	}
+
+	// With the same priority, the one that is registered first also runs first.
+	var expected []int
+	for i := range 30 {
+		registerFor(100+i, converter.PriorityLate)
+		registerFor(i, converter.PriorityEarly)
+	}
+	for i := range 30 {
+		expected = append(expected, i)
+	}
+	for i := range 30 {
+		expected = append(expected, 100+i)
+	}
+
+	_, err := conv.ConvertString(`<p>text</p>`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(order, expected) {
+		t.Errorf("expected %v but got %v", expected, order)
+	}
+}
+
+// A handler can register another one, without changing the conversion that is already running.
+func TestRegister_WhileConverting(t *testing.T) {
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(),
+		),
+	)
+
+	var count int
+	conv.Register.PreRenderer(func(ctx converter.Context, doc *html.Node) {
+		count++
+		conv.Register.PreRenderer(func(ctx converter.Context, doc *html.Node) {
+			count += 100
+		}, converter.PriorityEarly-10)
+	}, converter.PriorityEarly)
+
+	for _, expected := range []int{1, 102} {
+		output, err := conv.ConvertString(`<p>text</p>`)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if output != "text" {
+			t.Errorf("got different output: %q", output)
+		}
+		if count != expected {
+			t.Errorf("expected %d but got %d", expected, count)
+		}
 	}
 }
