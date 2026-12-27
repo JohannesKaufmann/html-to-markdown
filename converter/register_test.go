@@ -1,6 +1,7 @@
 package converter_test
 
 import (
+	"sync"
 	"testing"
 
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
@@ -103,4 +104,38 @@ func TestTagType_Priority(t *testing.T) {
 			t.Errorf("expected %q but got %q", expected2, output)
 		}
 	})
+}
+
+// One converter can be used from multiple goroutines.
+// Note: This only fails with the race detector ("go test -race").
+func TestTagType_Concurrent(t *testing.T) {
+	// The timing is different every time, so one attempt is not enough.
+	for range 100 {
+		conv := converter.NewConverter(
+			converter.WithPlugins(
+				base.NewBasePlugin(),
+				commonmark.NewCommonmarkPlugin(),
+			),
+		)
+		// The base plugin already registered this with a later priority
+		conv.Register.TagType("script", converter.TagTypeInline, converter.PriorityEarly)
+
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		for range 10 {
+			wg.Go(func() {
+				<-start
+
+				output, err := conv.ConvertString(`<p>before <script>content</script> after</p>`)
+				if err != nil {
+					t.Error(err)
+				}
+				if output != "before content after" {
+					t.Errorf("got different output: %q", output)
+				}
+			})
+		}
+		close(start)
+		wg.Wait()
+	}
 }
