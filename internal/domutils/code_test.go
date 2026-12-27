@@ -410,6 +410,12 @@ func TestCollectCodeBlock(t *testing.T) {
 			expectedLanguage: "go",
 		},
 		{
+			desc:             "wrapper with an extremely long class",
+			input:            `<div class="language-go ` + strings.Repeat("a", 1000) + `"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
 			desc:             "backtick in the language of a wrapper",
 			input:            "<div class=\"language-a`b\"><pre>a</pre></div>",
 			expectedCode:     "a",
