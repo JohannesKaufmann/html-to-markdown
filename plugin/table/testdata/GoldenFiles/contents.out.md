@@ -94,7 +94,7 @@ npm test
 | Link with pipe in url                 | [Search](https://example.com/search?q=a%7Cb)          |
 | Image                                 | ![Build \| Test \| Deploy](/img/pipeline.png)         |
 
-| Icon | Name   |       |
-|------|--------|-------|
-| Ax   | x      | First |
-| B    | Second |       |
+| Icon | Name   |
+|------|--------|
+| Ax   | First  |
+| B    | Second |
