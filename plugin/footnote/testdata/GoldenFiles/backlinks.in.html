@@ -1,0 +1,65 @@
+<!-- The id is on an element around the reference -->
+<p>Wrapped<span id="a1"> <span><!--comment--><sup><a href="#note-a">1</a></sup></span> </span>.</p>
+<p>Only reference in the paragraph:</p>
+<p id="b1"><sup><a href="#note-b">2</a></sup></p>
+
+<ol>
+  <li id="note-a">Links to the wrapper. <a href="#a1">↩</a></li>
+  <li id="note-b">Links to the paragraph. <a href="#b1">↩</a></li>
+</ol>
+
+
+
+<hr>
+
+<h3>Multiple references and links back</h3>
+<p>Dough<sup id="c1"><a href="#note-c">1</a></sup>, sauce<sup id="c2"><a href="#note-c">1</a></sup> and cheese<sup id="c3"><a href="#note-c">1</a></sup>.</p>
+
+<ol>
+  <li id="note-c"><a href="#c1">a</a> <a href="#c2">b</a> <a href="#c3">c</a> Buy it <a href="/shop">here</a>.</li>
+</ol>
+
+
+
+<hr>
+
+<h3>The reference is an image</h3>
+<p>Text<sup id="d1"><a href="#note-d"><img src="/info.png" alt="info"></a></sup></p>
+
+<ol>
+  <li id="note-d">A note. <a href="#d1">↩</a></li>
+</ol>
+
+
+
+<hr>
+
+<h3>There is another reference inside the element</h3>
+<p>Text<span id="e1"><sup><a href="#note-e">1</a></sup><sup><a href="#note-e">2</a></sup></span></p>
+
+<ol>
+  <li id="note-e">Not a footnote. <a href="#e1">↩</a></li>
+</ol>
+
+
+
+<hr>
+
+<h3>The link goes to the reference of another note</h3>
+<p>One<sup id="f1"><a href="#note-f">1</a></sup> and two<sup id="g1"><a href="#note-g">2</a></sup></p>
+
+<ol>
+  <li id="note-f">First. <a href="#g1">↩</a></li>
+  <li id="note-g">Second. <a href="#f1">↩</a></li>
+</ol>
+
+
+
+<hr>
+
+<h3>Links that go nowhere</h3>
+<p>Text<sup id="h1"><a href="#note-h">1</a></sup> and <sup><a href="#100%">2</a></sup> and <sup><a href="#">3</a></sup></p>
+
+<ol>
+  <li id="note-h">A note. <a href="#h1">↩</a></li>
+</ol>
