@@ -167,15 +167,10 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 		return nil
 	}
 
-	cellNodes := findAllInTable(firstRow, func(node *html.Node) bool {
-		name := dom.NodeName(node)
-		return name == "th" || name == "td"
-	})
-
 	var alignments []string
-	for _, cellNode := range cellNodes {
+	for _, cellNode := range collectCells(firstRow) {
 		align := dom.GetAttributeOr(cellNode, "align", "")
-		colSpan := getNumberAttributeOr(cellNode, "colspan", 1)
+		colSpan := getColSpan(cellNode)
 
 		// The alignment applies to every column that the cell covers.
 		for range colSpan {
@@ -185,11 +180,48 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 
 	return alignments
 }
-func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, rowNode *html.Node) ([][]byte, []modification) {
-	cellNodes := findAllInTable(rowNode, func(node *html.Node) bool {
+
+// collectCells returns the cells of a row, but not the ones of a nested table.
+func collectCells(rowNode *html.Node) []*html.Node {
+	return findAllInTable(rowNode, func(node *html.Node) bool {
 		name := dom.NodeName(node)
 		return name == "th" || name == "td"
 	})
+}
+
+type tableSize struct {
+	rows    int
+	columns int
+}
+
+// getTableSize returns how many rows and columns the browser would display.
+//
+// If the last cell of a row covers more columns than the other rows have (e.g. colspan="100"),
+// the additional columns are not visible. So the last cell only counts as one column.
+func getTableSize(headerRowNode *html.Node, rowNodes []*html.Node) tableSize {
+	size := tableSize{
+		rows: len(rowNodes) + 1, // there is always a header row
+	}
+
+	countColumns := func(rowNode *html.Node) {
+		var index int
+		for _, cellNode := range collectCells(rowNode) {
+			size.columns = max(size.columns, index+1)
+			index += getColSpan(cellNode)
+		}
+	}
+
+	if headerRowNode != nil {
+		countColumns(headerRowNode)
+	}
+	for _, rowNode := range rowNodes {
+		countColumns(rowNode)
+	}
+	return size
+}
+
+func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, rowNode *html.Node, size tableSize) ([][]byte, []modification) {
+	cellNodes := collectCells(rowNode)
 
 	cellContents := make([][]byte, 0, len(cellNodes))
 	modifications := make([]modification, 0)
@@ -221,8 +253,9 @@ func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, row
 		cellContents = append(cellContents, content)
 
 		// - - col / row span - - //
-		rowSpan := getNumberAttributeOr(cellNode, "rowspan", 1)
-		colSpan := getNumberAttributeOr(cellNode, "colspan", 1)
+		// Like in the browser, a cell can't reach past the end of the table.
+		rowSpan := min(getNumberAttributeOr(cellNode, "rowspan", 1), size.rows-rowIndex)
+		colSpan := min(getColSpan(cellNode), size.columns-index)
 
 		mergedContent := p.getContentForMergedCell(content)
 		for range colSpan - 1 {
@@ -239,9 +272,11 @@ func (p *tablePlugin) collectRows(ctx converter.Context, headerRowNode *html.Nod
 	rowContents := make([][][]byte, 0, len(rowNodes)+1)
 	groupedModifications := make([][]modification, 0)
 
+	size := getTableSize(headerRowNode, rowNodes)
+
 	// - - 1. the header row - - //
 	if headerRowNode != nil {
-		cells, mods := p.collectCellsInRow(ctx, 0, headerRowNode)
+		cells, mods := p.collectCellsInRow(ctx, 0, headerRowNode, size)
 
 		rowContents = append(rowContents, cells)
 		groupedModifications = append(groupedModifications, mods)
@@ -253,7 +288,7 @@ func (p *tablePlugin) collectRows(ctx converter.Context, headerRowNode *html.Nod
 
 	// - - 2. the normal rows - - //
 	for index, rowNode := range rowNodes {
-		cells, mods := p.collectCellsInRow(ctx, index+1, rowNode)
+		cells, mods := p.collectCellsInRow(ctx, index+1, rowNode, size)
 
 		rowContents = append(rowContents, cells)
 		groupedModifications = append(groupedModifications, mods)

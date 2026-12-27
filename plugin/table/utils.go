@@ -79,6 +79,12 @@ func getNumberAttributeOr(node *html.Node, key string, fallback int) int {
 	return num
 }
 
+// getColSpan returns how many columns the cell covers.
+// The browser also limits it to 1000 columns.
+func getColSpan(cellNode *html.Node) int {
+	return min(getNumberAttributeOr(cellNode, "colspan", 1), 1000)
+}
+
 type modification struct {
 	y    int
 	x    int
