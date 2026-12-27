@@ -85,35 +85,17 @@ type modification struct {
 	data []byte
 }
 
+// calculateModifications returns the cells that a rowspan adds to the rows below.
 func calculateModifications(currentRowIndex, currentColIndex, rowSpan, colSpan int, data []byte) []modification {
-
 	mods := make([]modification, 0)
 
-	if colSpan <= 1 && rowSpan <= 1 {
-		// No modification is needed
-		return mods
-	}
-
-	// Calculate modifications for colspan
-	for dx := 1; dx < colSpan; dx++ {
-		// Add modifications for the same row
-		mods = append(mods, modification{
-			y:    currentRowIndex,
-			x:    currentColIndex + dx,
-			data: data,
-		})
-	}
-
-	// Calculate modifications for subsequent rows
-	if rowSpan > 1 {
-		for dy := 1; dy < rowSpan; dy++ {
-			for dx := 0; dx < colSpan; dx++ {
-				mods = append(mods, modification{
-					y:    currentRowIndex + dy,
-					x:    currentColIndex + dx,
-					data: data,
-				})
-			}
+	for dy := 1; dy < rowSpan; dy++ {
+		for dx := 0; dx < colSpan; dx++ {
+			mods = append(mods, modification{
+				y:    currentRowIndex + dy,
+				x:    currentColIndex + dx,
+				data: data,
+			})
 		}
 	}
 

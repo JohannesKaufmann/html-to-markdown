@@ -21,13 +21,13 @@
 |          |    | A2 |
 | A3       | B3 | C3 |
 
-| Morning |         | Lunch |        | Afternoon |
-|---------|---------|-------|--------|-----------|
-| Math    | English | Pizza | Sports | Music     |
+| Morning |         | Lunch | Afternoon |       |
+|---------|---------|-------|-----------|-------|
+| Math    | English | Pizza | Sports    | Music |
 
-| Name |   | City |
-|------|---|------|
-| John |   | Doe  |
+| Name |     | City |
+|------|-----|------|
+| John | Doe |      |
 
 | Product |     | Price |
 |:-------:|----:|-------|
