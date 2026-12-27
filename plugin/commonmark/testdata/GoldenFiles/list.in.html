@@ -128,6 +128,26 @@
   <li>two</li>
 </ol>
 
+<!-- number on the first item -->
+<ol>
+  <li value="5">five</li>
+  <li>six</li>
+</ol>
+<ol start="3">
+  <li value="5">five</li>
+  <li>six</li>
+</ol>
+<ol>
+  <li value="-5">not valid</li>
+  <li>two</li>
+</ol>
+
+<!-- number on another item is ignored, since markdown just counts up -->
+<ol>
+  <li>one</li>
+  <li value="5">two</li>
+</ol>
+
 
 <hr />
 

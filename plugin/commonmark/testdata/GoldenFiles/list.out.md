@@ -96,6 +96,30 @@ List Item without Container
 1. one
 2. two
 
+<!--THE END-->
+
+<!-- number on the first item -->
+
+5. five
+6. six
+
+<!--THE END-->
+
+5. five
+6. six
+
+<!--THE END-->
+
+1. not valid
+2. two
+
+<!--THE END-->
+
+<!-- number on another item is ignored, since markdown just counts up -->
+
+1. one
+2. two
+
 * * *
 
 <!-- the max is one character: "9" -->
