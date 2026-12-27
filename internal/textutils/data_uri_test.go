@@ -10,7 +10,15 @@ func TestIsDataURI(t *testing.T) {
 		{"data:image/gif;base64,R0lGOD=", true},
 		{" DATA:image/gif;base64,R0lGOD=", true},
 
+		{"\n\tdata:image/gif;base64,R0lGOD= ", true},
+		{"data:", true},
+		{"DaTa:,abc", true},
+
 		{"", false},
+		{" ", false},
+		{"data", false},
+		{"date:image.gif", false},
+		{"dätä:image.gif", false},
 		{"/data:image.gif", false},
 		{"/data/image.gif", false},
 		{"https://example.com/image.gif", false},

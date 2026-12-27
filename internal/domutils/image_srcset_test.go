@@ -180,6 +180,58 @@ func TestUseImageSrcset(t *testing.T) {
 			`,
 		},
 		{
+			desc:  "multiple images inside a picture",
+			input: `<picture><source media="(max-width: 600px)" srcset="/mobile.jpg"><img><source srcset="/desktop.jpg"><img><source srcset="/other.jpg"></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (media="(max-width: 600px)" srcset="/mobile.jpg")
+│ │ ├─img (src="/mobile.jpg")
+│ │ ├─source (srcset="/desktop.jpg")
+│ │ ├─img (src="/desktop.jpg")
+│ │ ├─source (srcset="/other.jpg")
+			`,
+		},
+		{
+			desc:  "multiple pictures",
+			input: `<picture><source srcset="/a.jpg"><img></picture><picture><img></picture><picture><source srcset="/b.jpg"><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/a.jpg")
+│ │ ├─img (src="/a.jpg")
+│ ├─picture
+│ │ ├─img
+│ ├─picture
+│ │ ├─source (srcset="/b.jpg")
+│ │ ├─img (src="/b.jpg")
+			`,
+		},
+		{
+			desc:  "other elements inside a picture",
+			input: `<picture><!--comment--><source srcset="/a.jpg"><span>text</span><img></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─#comment
+│ │ ├─source (srcset="/a.jpg")
+│ │ ├─span
+│ │ │ ├─#text "text"
+│ │ ├─img (src="/a.jpg")
+			`,
+		},
+		{
+			desc:  "image is not directly inside the picture",
+			input: `<picture><source srcset="/a.jpg"><span><img></span></picture>`,
+			expected: `
+├─body
+│ ├─picture
+│ │ ├─source (srcset="/a.jpg")
+│ │ ├─span
+│ │ │ ├─img
+			`,
+		},
+		{
 			desc:  "only for images",
 			input: `<picture><source srcset="/l.jpg 800w"></picture>`,
 			expected: `
