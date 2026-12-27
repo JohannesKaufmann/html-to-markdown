@@ -1,6 +1,7 @@
 package converter
 
 import (
+	"bytes"
 	"testing"
 )
 
@@ -51,5 +52,49 @@ func TestUnEscapeContent(t *testing.T) {
 	// Escaping needed
 	if output[0] != '\\' || output[1] != '>' || output[2] != 'a' {
 		t.Error("expected different characters")
+	}
+}
+
+func TestUnEscapeContent_MultipleHandlers(t *testing.T) {
+	const m = "\a" // the placeholder
+
+	conv := NewConverter()
+
+	// Registered first, but it should run last
+	conv.Register.UnEscaper(func(chars []byte, index int) int {
+		if chars[index] == '*' || chars[index] == '#' {
+			return 1
+		}
+		return -1
+	}, PriorityLate)
+
+	// Handles two stars at once, so that only the first one is escaped
+	conv.Register.UnEscaper(func(chars []byte, index int) int {
+		if bytes.HasPrefix(chars[index:], []byte("*"+m+"*")) {
+			return 3
+		}
+		return -1
+	}, PriorityEarly)
+
+	runs := []struct {
+		desc     string
+		input    string
+		expected string
+	}{
+		{"empty", "", ""},
+		{"no placeholder", "a*b", "a*b"},
+		{"no handler matches", "a" + m + "-b", "a-b"},
+		{"second handler matches", m + "*a" + m + "#", `\*a\#`},
+		{"first handler wins", m + "*" + m + "*a", `\**a`},
+		{"both handlers", m + "*" + m + "*" + m + "*", `\**\*`},
+		{"placeholder at the end", "a" + m, "a"},
+	}
+	for _, run := range runs {
+		t.Run(run.desc, func(t *testing.T) {
+			output := conv.unEscapeContent([]byte(run.input))
+			if string(output) != run.expected {
+				t.Errorf("expected %q but got %q", run.expected, output)
+			}
+		})
 	}
 }
