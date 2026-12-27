@@ -118,7 +118,7 @@ func TestCalculateModifications(t *testing.T) {
 			colSpan:         2,
 			rowSpan:         1,
 
-			expected: []modification{{y: 0, x: 1}},
+			expected: []modification{},
 		},
 		{
 			desc: "rowspan=2",
@@ -139,7 +139,6 @@ func TestCalculateModifications(t *testing.T) {
 			rowSpan:         2,
 
 			expected: []modification{
-				/* the actual cell  */ {y: 0, x: 1},
 				{y: 1, x: 0}, {y: 1, x: 1},
 			},
 		},

@@ -175,8 +175,12 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 	var alignments []string
 	for _, cellNode := range cellNodes {
 		align := dom.GetAttributeOr(cellNode, "align", "")
+		colSpan := getNumberAttributeOr(cellNode, "colspan", 1)
 
-		alignments = append(alignments, align)
+		// The alignment applies to every column that the cell covers.
+		for range colSpan {
+			alignments = append(alignments, align)
+		}
 	}
 
 	return alignments
@@ -194,7 +198,7 @@ func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, row
 		ctx = ctx.WithValue(ctxKeyBlockAsHTML, true)
 	}
 
-	for index, cellNode := range cellNodes {
+	for _, cellNode := range cellNodes {
 		var buf bytes.Buffer
 		// Note: Only the children are rendered, the cell itself
 		// is not written as an html tag by handleRenderBlockInCell.
@@ -212,14 +216,20 @@ func (p *tablePlugin) collectCellsInRow(ctx converter.Context, rowIndex int, row
 		content = bytes.ReplaceAll(content, []byte(`|`), []byte(`\|`))
 		content = ctx.UnEscapeContent(content)
 
+		// A previous cell with a colspan moves this cell to the right.
+		index := len(cellContents)
 		cellContents = append(cellContents, content)
 
 		// - - col / row span - - //
 		rowSpan := getNumberAttributeOr(cellNode, "rowspan", 1)
 		colSpan := getNumberAttributeOr(cellNode, "colspan", 1)
 
-		mods := calculateModifications(rowIndex, index, rowSpan, colSpan, p.getContentForMergedCell(content))
+		mergedContent := p.getContentForMergedCell(content)
+		for range colSpan - 1 {
+			cellContents = append(cellContents, mergedContent)
+		}
 
+		mods := calculateModifications(rowIndex, index, rowSpan, colSpan, mergedContent)
 		modifications = append(modifications, mods...)
 	}
 
