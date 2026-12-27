@@ -1,6 +1,6 @@
 package converter
 
-import "sort"
+import "slices"
 
 const (
 	// PriorityEarly means that the handler will be run **early** in the process.
@@ -20,14 +20,19 @@ type prioritizedValue[V any] struct {
 	Priority int
 }
 
+// prioritizedSlice is always sorted by the priority.
 type prioritizedSlice[V any] []prioritizedValue[V]
 
-func (s prioritizedSlice[V]) Sort() {
-	sort.Slice(s, func(i, j int) bool {
-		return s[i].Priority < s[j].Priority
-	})
-}
+// add returns a new slice that also contains the value. With the same
+// priority, the value that was added first also comes first.
+//
+// The existing slice is not changed, since it could currently
+// be used by a conversion in another goroutine.
+func (s prioritizedSlice[V]) add(value V, priority int) prioritizedSlice[V] {
+	index := len(s)
+	for index > 0 && s[index-1].Priority > priority {
+		index--
+	}
 
-func prioritized[V any](v V, priority int) prioritizedValue[V] {
-	return prioritizedValue[V]{v, priority}
+	return slices.Insert(slices.Clone(s), index, prioritizedValue[V]{value, priority})
 }
