@@ -47,17 +47,6 @@ func needsMerge(parents map[*html.Node]bool, a, b *html.Node) bool {
 		parents[a] || parents[b]
 }
 
-// collectParents returns all the elements that contain a matching node.
-func collectParents(doc *html.Node, matchFn func(*html.Node) bool) map[*html.Node]bool {
-	parents := make(map[*html.Node]bool)
-	for _, node := range dom.FindAllNodes(doc, matchFn) {
-		for p := node.Parent; p != nil && !parents[p]; p = p.Parent {
-			parents[p] = true
-		}
-	}
-	return parents
-}
-
 func nameIsPre(node *html.Node) bool {
 	name := dom.NodeName(node)
 	return name == "pre"
@@ -126,7 +115,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	domutils.RemoveEmptyElements(ctx, doc, nameIsBoldOrItalic)
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 	domutils.MergeAdjacent(doc, nameIsBothBoldOrItalic)
-	parents := collectParents(doc, nameIsBoldOrItalic)
+	parents := domutils.CollectParents(doc, nameIsBoldOrItalic)
 	domutils.MergeAdjacent(doc, func(a, b *html.Node) bool {
 		return needsMerge(parents, a, b)
 	})

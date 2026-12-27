@@ -69,6 +69,36 @@ func TestRenameFakeSpans(t *testing.T) {
 │ │ │ │ ├─#text "paragraph content"
 			`,
 		},
+		{
+			desc:  "only change the spans around the block element",
+			input: `<span>a<span>b</span><b><span><div>c</div><span>d</span></span></b></span><span>e</span>`,
+
+			expected: `
+├─body
+│ ├─div
+│ │ ├─#text "a"
+│ │ ├─span
+│ │ │ ├─#text "b"
+│ │ ├─b
+│ │ │ ├─div
+│ │ │ │ ├─div
+│ │ │ │ │ ├─#text "c"
+│ │ │ │ ├─span
+│ │ │ │ │ ├─#text "d"
+│ ├─span
+│ │ ├─#text "e"
+			`,
+		},
+		{
+			desc:  "empty span",
+			input: `<div><span></span></div>`,
+
+			expected: `
+├─body
+│ ├─div
+│ │ ├─span
+			`,
+		},
 	}
 	for _, run := range runs {
 		t.Run(run.desc, func(t *testing.T) {

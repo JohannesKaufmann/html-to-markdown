@@ -7,44 +7,22 @@ import (
 	"golang.org/x/net/html"
 )
 
-func isFakeSpan(node *html.Node) bool {
-	name := dom.NodeName(node)
-	if name != "span" {
-		return false
-	}
+func nameIsBlock(node *html.Node) bool {
+	return dom.NameIsBlockNode(dom.NodeName(node))
+}
 
-	var containsBlockNode = false
-
-	var finder func(*html.Node)
-	finder = func(node *html.Node) {
-		name := dom.NodeName(node)
-		if dom.NameIsBlockNode(name) {
-			containsBlockNode = true
-			return
-		}
-
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			finder(child)
-		}
-	}
-	finder(node)
-
-	return containsBlockNode
+func nameIsSpan(node *html.Node) bool {
+	return dom.NodeName(node) == "span"
 }
 
 // RenameFakeSpans renames all "span" nodes to "div" if
 // any block element is found as a child.
 func RenameFakeSpans(ctx context.Context, doc *html.Node) {
-	var finder func(node *html.Node)
-	finder = func(node *html.Node) {
-		if isFakeSpan(node) {
-			node.Data = "div"
-		}
+	parents := CollectParents(doc, nameIsBlock)
 
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			finder(child)
+	for _, span := range dom.FindAllNodes(doc, nameIsSpan) {
+		if parents[span] {
+			span.Data = "div"
 		}
 	}
-
-	finder(doc)
 }
