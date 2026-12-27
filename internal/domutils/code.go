@@ -106,6 +106,12 @@ func (c *codeCollector) walkChildren(n *html.Node) {
 //	<div class="language-go highlighter-rouge"><div class="highlight"><pre>
 const maxWrapperDepth = 3
 
+// An element with a longer class or more attributes is not a wrapper of a code block.
+const (
+	maxWrapperClassLength = 1000
+	maxWrapperAttributes  = 100
+)
+
 // getCodeLanguage returns the language of a code block.
 //
 // The first pre or code tag with a language wins:
@@ -187,6 +193,10 @@ func getLanguageOfBrush(n *html.Node) string {
 }
 
 func getLanguageOfWrapper(n *html.Node) string {
+	if len(n.Attr) > maxWrapperAttributes || len(dom.GetAttributeOr(n, "class", "")) > maxWrapperClassLength {
+		return ""
+	}
+
 	for _, class := range dom.GetClasses(n) {
 		if lang, ok := strings.CutPrefix(class, "language-"); ok && isValidLanguage(lang) {
 			return lang

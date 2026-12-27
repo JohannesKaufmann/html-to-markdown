@@ -341,6 +341,19 @@ func TestCollectCodeBlock(t *testing.T) {
 			expectedLanguage: "",
 		},
 
+		{
+			desc:             "class pair with a backtick in the language",
+			input:            "<pre class=\"highlight a`b\">a</pre>",
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "class pair in the wrong order",
+			input:            `<pre class="go highlight">a</pre>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+
 		// - - - wrapper - - - //
 		{
 			desc:             "language on the parent",
@@ -389,6 +402,30 @@ func TestCollectCodeBlock(t *testing.T) {
 			input:            `<div class="lang-en"><pre>a</pre></div>`,
 			expectedCode:     "a",
 			expectedLanguage: "",
+		},
+		{
+			desc:             "language between a lot of other classes on a wrapper",
+			input:            `<div class="not-prose relative my-6 overflow-hidden rounded-xl border border-gray-200 language-go bg-gray-50 text-sm dark:border-gray-800 dark:bg-gray-900" id="example" data-copy="true" style="color: red"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
+		},
+		{
+			desc:             "wrapper with an extremely long class",
+			input:            `<div class="language-go ` + strings.Repeat("a", 1000) + `"><pre>a</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "backtick in the language of a wrapper",
+			input:            "<div class=\"language-a`b\"><pre>a</pre></div>",
+			expectedCode:     "a",
+			expectedLanguage: "",
+		},
+		{
+			desc:             "multiple code blocks inside of the same wrapper",
+			input:            `<div class="language-go"><pre>a</pre><pre class="language-js">b</pre></div>`,
+			expectedCode:     "a",
+			expectedLanguage: "go",
 		},
 		{
 			desc:             "data-lang on a wrapper is ignored",
