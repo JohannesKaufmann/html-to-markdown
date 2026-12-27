@@ -36,7 +36,7 @@ func WithDomain(domain string) ConvertOptionFunc {
 }
 
 // WithMaxBytes changes how large the document and the output can be,
-// before the conversion is stopped and ErrTooLarge is returned.
+// before the conversion is stopped and `ErrTooLarge` is returned.
 //
 // For untrusted inputs you can use a lower limit, and for
 // large (but trusted) documents a higher limit.
@@ -73,7 +73,7 @@ var errBasePluginMissing = errors.New(`you registered the "commonmark" plugin bu
 // from the "golang.org/x/net/html" package then you can pass this node
 // directly to the converter.
 //
-// If the document or the output is too large, ErrTooLarge is returned (see WithMaxBytes).
+// If the document or the output is too large, `ErrTooLarge` is returned (see `WithMaxBytes`).
 func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([]byte, error) {
 
 	if err := conv.getError(); err != nil {
