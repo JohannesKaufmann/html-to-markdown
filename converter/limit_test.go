@@ -1,6 +1,7 @@
 package converter_test
 
 import (
+	"errors"
 	"strings"
 	"testing"
 
@@ -24,6 +25,7 @@ func TestLimit(t *testing.T) {
 		input string
 
 		expectedSize int
+		expectedErr  error
 	}{
 		{
 			desc:         "normal paragraphs",
@@ -32,9 +34,9 @@ func TestLimit(t *testing.T) {
 		},
 		{
 			// The script is not part of the output, but still needs to be processed.
-			desc:         "large script that gets removed",
-			input:        "<p>some text</p><script>" + strings.Repeat("a", 21_000_000) + "</script>",
-			expectedSize: 9,
+			desc:        "large script that gets removed",
+			input:       "<p>some text</p><script>" + strings.Repeat("a", 21_000_000) + "</script>",
+			expectedErr: converter.ErrTooLarge,
 		},
 		{
 			// Every blockquote copies the content of the blockquotes inside of it.
@@ -46,8 +48,8 @@ func TestLimit(t *testing.T) {
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
 			output, err := newLimitConverter().ConvertString(tC.input)
-			if err != nil {
-				t.Fatal(err)
+			if !errors.Is(err, tC.expectedErr) {
+				t.Errorf("expected error %v but got %v", tC.expectedErr, err)
 			}
 			if len(output) != tC.expectedSize {
 				t.Errorf("expected size %d but got %d (input %d)", tC.expectedSize, len(output), len(tC.input))

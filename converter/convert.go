@@ -55,6 +55,8 @@ var errBasePluginMissing = errors.New(`you registered the "commonmark" plugin bu
 // If you have already parsed an HTML page using the `html.Parse()` function
 // from the "golang.org/x/net/html" package then you can pass this node
 // directly to the converter.
+//
+// If the document or the output is too large, ErrTooLarge is returned.
 func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([]byte, error) {
 
 	if err := conv.getError(); err != nil {
@@ -80,6 +82,10 @@ func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([
 	containsBase := slices.Contains(conv.registeredPlugins, "base")
 	if containsCommonmark && !containsBase {
 		return nil, errBasePluginMissing
+	}
+
+	if documentSize(doc) > defaultMaxBytes {
+		return nil, ErrTooLarge
 	}
 
 	// - - - - - - - - - - - - - - - - - - - //
