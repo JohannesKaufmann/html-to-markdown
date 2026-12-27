@@ -106,6 +106,20 @@ file\_**name**\_final
 
 **Von Max Mustermann,** **Berlin**
 
+<!-- empty element in between -->
+
+**one****two**
+
+*one**two*
+
+**onetwo**
+
+**one****two**
+
+**one** **two**
+
+**one** **two**
+
 <!-- bold and italic next to each other -->
 
 **Price**:*10 €*
