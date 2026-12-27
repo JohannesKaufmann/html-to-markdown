@@ -106,3 +106,52 @@
     <td>1.50</td>
   </tr>
 </table>
+
+<!-- colspan is larger than the table -->
+<table>
+  <tr>
+    <th>Name</th>
+    <th>City</th>
+  </tr>
+  <tr>
+    <td>Anna</td>
+    <td>Berlin</td>
+  </tr>
+  <tr>
+    <td colspan="10">No more results</td>
+  </tr>
+</table>
+
+<!-- rowspan is larger than the table -->
+<table>
+  <tr>
+    <th>Name</th>
+    <th>City</th>
+  </tr>
+  <tr>
+    <td rowspan="5">Anna</td>
+    <td>Berlin</td>
+  </tr>
+  <tr>
+    <!-- here -->
+    <td>Hamburg</td>
+  </tr>
+</table>
+
+<!-- colspan is larger than the table, with a rowspan before it -->
+<table>
+  <tr>
+    <th>Name</th>
+    <th>City</th>
+    <th>Street</th>
+  </tr>
+  <tr>
+    <td rowspan="2">Anna</td>
+    <td>Berlin</td>
+    <td>Main Street</td>
+  </tr>
+  <tr>
+    <!-- here -->
+    <td colspan="10">unknown</td>
+  </tr>
+</table>
