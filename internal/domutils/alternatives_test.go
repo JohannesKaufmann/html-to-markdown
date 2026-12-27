@@ -69,6 +69,30 @@ func TestLeafBlockAlternatives(t *testing.T) {
 │ │ ├─#text "\n"
 			`,
 		},
+		{
+			desc:  "code block in heading",
+			input: `<h3>Run <pre>go test</pre></h3>`,
+			expected: `
+├─body
+│ ├─h3
+│ │ ├─#text "Run "
+│ │ ├─code
+│ │ │ ├─#text "go test"
+			`,
+		},
+		{
+			desc:  "blockquote in heading",
+			input: `<h3>He said <blockquote>Hello</blockquote></h3>`,
+			expected: `
+├─body
+│ ├─h3
+│ │ ├─#text "He said "
+│ │ ├─#text " \""
+│ │ ├─span
+│ │ │ ├─#text "Hello"
+│ │ ├─#text "\" "
+			`,
+		},
 	}
 	for _, run := range runs {
 		t.Run(run.desc, func(t *testing.T) {
