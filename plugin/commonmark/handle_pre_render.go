@@ -19,6 +19,15 @@ func nameIsItalic(node *html.Node) bool {
 func nameIsBoldOrItalic(node *html.Node) bool {
 	return nameIsBold(node) || nameIsItalic(node)
 }
+
+// nameIsFormatting is true for the elements that only change how their text looks.
+func nameIsFormatting(node *html.Node) bool {
+	switch dom.NodeName(node) {
+	case "u", "s", "strike", "del", "ins", "mark", "small", "big", "font":
+		return true
+	}
+	return nameIsBoldOrItalic(node)
+}
 func nameIsBothBoldOrItalic(a, b *html.Node) bool {
 	if nameIsBold(a) && nameIsBold(b) {
 		return true
@@ -112,7 +121,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	// domutils.SplitUp(ctx, doc, nameIsLink, nameIsBlockquote, atom.Div)
 
 	// - - - Bold / Italic - - - //
-	domutils.RemoveEmptyElements(ctx, doc, nameIsBoldOrItalic)
+	domutils.RemoveEmptyElements(ctx, doc, nameIsFormatting)
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 	domutils.MergeAdjacent(doc, nameIsBothBoldOrItalic)
 	parents := domutils.CollectParents(doc, nameIsBoldOrItalic)
