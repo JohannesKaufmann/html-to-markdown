@@ -19,6 +19,11 @@ func (conv *Converter) escapeContent(chars []byte) []byte {
 		return chars
 	}
 
+	// Only lock once and not for every character. Otherwise
+	// conversions that run in parallel would slow each other down.
+	conv.m.RLock()
+	defer conv.m.RUnlock()
+
 	newChars := make([]byte, 0, len(chars))
 	for index := 0; index < len(chars); index++ {
 		if chars[index] == '\u0000' {
@@ -29,7 +34,7 @@ func (conv *Converter) escapeContent(chars []byte) []byte {
 
 		r, _ := utf8.DecodeRune(chars[index:])
 
-		isMarkdownChar := conv.checkIsEscapedChar(r)
+		_, isMarkdownChar := conv.markdownChars[r]
 		if isMarkdownChar {
 			newChars = append(newChars, placeholderByte, chars[index])
 		} else {

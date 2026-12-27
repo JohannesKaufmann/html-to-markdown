@@ -133,13 +133,6 @@ func (r *register) EscapedChar(chars ...rune) {
 		r.conv.markdownChars[char] = struct{}{}
 	}
 }
-func (conv *Converter) checkIsEscapedChar(r rune) bool {
-	conv.m.RLock()
-	defer conv.m.RUnlock()
-
-	_, ok := conv.markdownChars[r]
-	return ok
-}
 
 type HandleUnEscapeFunc func(chars []byte, index int) int
 
