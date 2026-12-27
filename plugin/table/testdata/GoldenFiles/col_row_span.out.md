@@ -20,3 +20,15 @@
 | big cell |    | B1 |
 |          |    | A2 |
 | A3       | B3 | C3 |
+
+| Morning |         | Lunch |        | Afternoon |
+|---------|---------|-------|--------|-----------|
+| Math    | English | Pizza | Sports | Music     |
+
+| Name |   | City |
+|------|---|------|
+| John |   | Doe  |
+
+| Product |     | Price |
+|:-------:|----:|-------|
+| Apple   | Red | 1.50  |
