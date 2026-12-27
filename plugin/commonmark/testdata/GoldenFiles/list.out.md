@@ -65,6 +65,61 @@ List Item without Container
 1. one
 2. two
 
+<!--THE END-->
+
+<!-- a negative number is not valid in markdown -->
+
+1. one
+2. two
+
+<!--THE END-->
+
+<!-- zero is valid -->
+
+0. one
+1. two
+
+<!--THE END-->
+
+<!-- the maximum is nine digits -->
+
+999999998. one
+999999999. two
+
+<!--THE END-->
+
+1. one
+2. two
+
+<!--THE END-->
+
+1. one
+2. two
+
+<!--THE END-->
+
+<!-- number on the first item -->
+
+5. five
+6. six
+
+<!--THE END-->
+
+5. five
+6. six
+
+<!--THE END-->
+
+1. not valid
+2. two
+
+<!--THE END-->
+
+<!-- number on another item is ignored, since markdown just counts up -->
+
+1. one
+2. two
+
 * * *
 
 <!-- the max is one character: "9" -->

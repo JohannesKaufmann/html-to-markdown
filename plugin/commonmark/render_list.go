@@ -12,18 +12,28 @@ import (
 	"golang.org/x/net/html"
 )
 
-func getStartAt(node *html.Node) int {
+// A list marker in markdown can have at most nine digits.
+const maxListNumber = 999_999_999
+
+// getStartAt returns the number of the first item. If one of the numbers
+// would not be recognized in markdown, the list starts at 1 instead.
+func getStartAt(node *html.Node, itemCount int) int {
 	startVal := dom.GetAttributeOr(node, "start", "1")
+	if firstItem := dom.FirstChildElement(node); firstItem != nil {
+		// Like in the browser, the value of the first item overrides the start of the list
+		startVal = dom.GetAttributeOr(firstItem, "value", startVal)
+	}
+
 	startAt, err := strconv.Atoi(startVal)
-	if err != nil {
-		startAt = 1
+	if err != nil || startAt < 0 || startAt > maxListNumber-(itemCount-1) {
+		return 1
 	}
 
 	return startAt
 }
 
 func (c commonmark) getPrefixFunc(n *html.Node, sliceLength int) func(int) string {
-	startAt := getStartAt(n)
+	startAt := getStartAt(n, sliceLength)
 
 	return func(sliceIndex int) string {
 		if n.Data == "ul" {
