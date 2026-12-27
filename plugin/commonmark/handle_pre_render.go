@@ -36,18 +36,26 @@ func nameIsBothBoldOrItalic(a, b *html.Node) bool {
 // For bold next to italic that is only a problem if they are also nested:
 //   - "**bold***italic*" is recognized
 //   - "**bold *both****italic*" is NOT recognized
-func needsMerge(a, b *html.Node) bool {
+//
+// The parents are all the elements that contain bold or italic.
+func needsMerge(parents map[*html.Node]bool, a, b *html.Node) bool {
 	if !nameIsBoldOrItalic(a) || !nameIsBoldOrItalic(b) {
 		return false
 	}
 
 	return nameIsBothBoldOrItalic(a, b) ||
-		containsBoldOrItalic(a) || containsBoldOrItalic(b)
+		parents[a] || parents[b]
 }
-func containsBoldOrItalic(node *html.Node) bool {
-	return dom.ContainsNode(node, func(n *html.Node) bool {
-		return n != node && nameIsBoldOrItalic(n)
-	})
+
+// collectParents returns all the elements that contain a matching node.
+func collectParents(doc *html.Node, matchFn func(*html.Node) bool) map[*html.Node]bool {
+	parents := make(map[*html.Node]bool)
+	for _, node := range dom.FindAllNodes(doc, matchFn) {
+		for p := node.Parent; p != nil && !parents[p]; p = p.Parent {
+			parents[p] = true
+		}
+	}
+	return parents
 }
 
 func nameIsPre(node *html.Node) bool {
@@ -117,7 +125,10 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	// - - - Bold / Italic - - - //
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 	domutils.MergeAdjacent(doc, nameIsBothBoldOrItalic)
-	domutils.MergeAdjacent(doc, needsMerge)
+	parents := collectParents(doc, nameIsBoldOrItalic)
+	domutils.MergeAdjacent(doc, func(a, b *html.Node) bool {
+		return needsMerge(parents, a, b)
+	})
 	// Merging bold into italic can cause italic inside of italic
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 

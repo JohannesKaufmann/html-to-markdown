@@ -87,6 +87,26 @@ func TestNewCommonmarkPlugin_Italic(t *testing.T) {
 			input:    `<em>A</em><strong><em>B</em></strong><em>C</em>`,
 			expected: `*ABC*`,
 		},
+		{
+			desc:     "nesting only in the last one",
+			input:    `<strong>A</strong><em>B <strong>C</strong></em>`,
+			expected: `**AB C**`,
+		},
+		{
+			desc:     "nesting deeper inside of other tags",
+			input:    `<strong>A <u><span><em>B</em></span></u></strong><em>C</em>`,
+			expected: `**A *B*C**`,
+		},
+		{
+			desc:     "nesting inside of a following span",
+			input:    `<strong>A</strong><span><em>B <strong>C</strong></em></span><strong>D</strong>`,
+			expected: `**AB CD**`,
+		},
+		{
+			desc:     "nesting with text in between",
+			input:    `<strong>A <em>B</em></strong> and <em>C</em>`,
+			expected: `**A *B*** and *C*`,
+		},
 
 		{
 			desc: "next to each other in other containers",
@@ -113,6 +133,26 @@ func TestNewCommonmarkPlugin_Italic(t *testing.T) {
 			desc:     "empty italic #3",
 			input:    `before <i> </i> after`,
 			expected: `before after`,
+		},
+		{
+			desc:     "empty italic inside of bold",
+			input:    `before<b><i></i></b>after`,
+			expected: `beforeafter`,
+		},
+		{
+			desc:     "empty italic next to text inside of bold",
+			input:    `<b>before<i></i>after</b>`,
+			expected: `**beforeafter**`,
+		},
+		{
+			desc:     "italic with only a comment",
+			input:    `before<i><!--comment--></i>after`,
+			expected: `beforeafter`,
+		},
+		{
+			desc:     "italic with only an image without src",
+			input:    `before<i><img></i>after`,
+			expected: `beforeafter`,
 		},
 		{
 			desc:     "italic with non-breaking-space",

@@ -30,6 +30,9 @@ func (c commonmark) getDelimiter(n *html.Node) []byte {
 func (c commonmark) renderBoldItalic(ctx converter.Context, w converter.Writer, n *html.Node) converter.RenderStatus {
 	var buf bytes.Buffer
 	ctx.RenderChildNodes(ctx, &buf, n)
+	if buf.Len() == 0 {
+		return converter.RenderSuccess
+	}
 
 	// Depending on the options & whether it is bold or italic there
 	// is going to be a different delimiter.
