@@ -198,7 +198,12 @@ func (r *register) TagType(tagName string, tagType tagType, priority int) {
 	defer r.conv.m.Unlock()
 
 	val := prioritized(tagType, priority)
-	r.conv.tagTypes[tagName] = append(r.conv.tagTypes[tagName], val)
+	types := append(r.conv.tagTypes[tagName], val)
+
+	// Multiple goroutines can read the types at the same time,
+	// so they need to be sorted here and not while reading.
+	types.Sort()
+	r.conv.tagTypes[tagName] = types
 }
 func (conv *Converter) getTagType(tagName string) (tagType, bool) {
 	conv.m.RLock()
@@ -215,8 +220,5 @@ func (conv *Converter) getTagType(tagName string) (tagType, bool) {
 		return "", false
 	}
 
-	types.Sort()
-	firstType := types[0].Value
-
-	return firstType, true
+	return types[0].Value, true
 }
