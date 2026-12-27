@@ -6,7 +6,7 @@ import (
 	"golang.org/x/net/html"
 )
 
-// ErrTooLarge is returned if the document or the output is too large.
+// ErrTooLarge is returned if the document or the output is too large (see WithMaxBytes).
 var ErrTooLarge = errors.New("the document or the output is too large")
 
 // Even one of the largest pages (the html spec with 16 MB of html) stays below this limit.
