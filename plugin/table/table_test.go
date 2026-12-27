@@ -73,12 +73,19 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
     <td>A</td>
     <td colspan="3">B</td>
   </tr>
+  <tr>
+    <td>1</td>
+    <td>2</td>
+    <td>3</td>
+    <td>4</td>
+  </tr>
 </table>
 			`,
 			expected: `
 |   |   |   |   |
 |---|---|---|---|
 | A | B |   |   |
+| 1 | 2 | 3 | 4 |
 			`,
 		},
 
@@ -94,12 +101,19 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
     <td>A</td>
     <td colspan="3">B</td>
   </tr>
+  <tr>
+    <td>1</td>
+    <td>2</td>
+    <td>3</td>
+    <td>4</td>
+  </tr>
 </table>
 			`,
 			expected: `
 |   |   |   |   |
 |---|---|---|---|
 | A | B | B | B |
+| 1 | 2 | 3 | 4 |
 			`,
 		},
 		// - - - - - - - - - - rowspan - - - - - - - - - - //
@@ -114,6 +128,8 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 		<td>A</td>
 		<td rowspan="3">B</td>
 	</tr>
+	<tr></tr>
+	<tr></tr>
 </table>
 			`,
 			expected: `
@@ -138,6 +154,8 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 		<td colspan="3" rowspan="3">B</td>
 		<td>C</td>
 	</tr>
+	<tr></tr>
+	<tr></tr>
 </table>
 			`,
 			expected: `
@@ -165,6 +183,7 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 		<td>2</td>
 		<td>3</td>
 	</tr>
+	<tr></tr>
 </table>
 			`,
 			expected: `
@@ -173,6 +192,30 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 | A | B | B | B | C |   |
 | 1 | B | B | B | 2 | 3 |
 |   | B | B | B |   |   |
+			`,
+		},
+		{
+			desc: "larger than the table",
+			options: []option{
+				WithSpanCellBehavior(SpanBehaviorMirror),
+			},
+			input: `
+<table>
+	<tr>
+		<td rowspan="10">A</td>
+		<td>B</td>
+		<td colspan="10">C</td>
+	</tr>
+	<tr>
+		<td>D</td>
+	</tr>
+</table>
+			`,
+			expected: `
+|   |   |   |
+|---|---|---|
+| A | B | C |
+| A | D |   |
 			`,
 		},
 		{

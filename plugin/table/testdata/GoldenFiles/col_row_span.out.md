@@ -33,20 +33,17 @@
 |:-------:|:---:|------:|
 | Apple   | Red | 1.50  |
 
-| Name            | City   |   |   |   |   |   |   |   |   |
-|-----------------|--------|---|---|---|---|---|---|---|---|
-| Anna            | Berlin |   |   |   |   |   |   |   |   |
-| No more results |        |   |   |   |   |   |   |   |   |
+| Name            | City   |
+|-----------------|--------|
+| Anna            | Berlin |
+| No more results |        |
 
 | Name | City    |
 |------|---------|
 | Anna | Berlin  |
 |      | Hamburg |
-|      |         |
-|      |         |
-|      |         |
 
-| Name | City    | Street      |   |   |   |   |   |   |   |   |
-|------|---------|-------------|---|---|---|---|---|---|---|---|
-| Anna | Berlin  | Main Street |   |   |   |   |   |   |   |   |
-|      | unknown |             |   |   |   |   |   |   |   |   |
+| Name | City    | Street      |   |
+|------|---------|-------------|---|
+| Anna | Berlin  | Main Street |   |
+|      | unknown |             |   |
