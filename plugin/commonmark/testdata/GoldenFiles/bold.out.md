@@ -108,13 +108,13 @@ file\_**name**\_final
 
 <!-- empty element in between -->
 
-**one****two**
+**onetwo**
 
-*one**two*
+*onetwo*
 
 **onetwo**
 
-**one****two**
+**onetwo**
 
 **one** **two**
 

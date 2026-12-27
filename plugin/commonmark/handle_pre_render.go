@@ -123,6 +123,7 @@ func (c *commonmark) handlePreRender(ctx converter.Context, doc *html.Node) {
 	// domutils.SplitUp(ctx, doc, nameIsLink, nameIsBlockquote, atom.Div)
 
 	// - - - Bold / Italic - - - //
+	domutils.RemoveEmptyElements(ctx, doc, nameIsBoldOrItalic)
 	domutils.RemoveRedundant(doc, nameIsBothBoldOrItalic)
 	domutils.MergeAdjacent(doc, nameIsBothBoldOrItalic)
 	parents := collectParents(doc, nameIsBoldOrItalic)
