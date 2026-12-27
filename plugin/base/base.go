@@ -58,23 +58,13 @@ func (b *base) Init(conv *converter.Converter) error {
 }
 
 func (b *base) preRenderRemove(ctx converter.Context, doc *html.Node) {
-	var finder func(node *html.Node)
-	finder = func(node *html.Node) {
-		name := dom.NodeName(node)
-
-		if tagType, _ := ctx.GetTagType(name); tagType == converter.TagTypeRemove {
-			dom.RemoveNode(node)
-			return
-		}
-
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			// Because we are sometimes removing a node, this causes problems
-			// with the for loop. Using `defer` is a cool trick!
-			// https://gist.github.com/loopthrough/17da0f416054401fec355d338727c46e
-			defer finder(child)
-		}
+	nodes := dom.FindAllNodes(doc, func(node *html.Node) bool {
+		tagType, _ := ctx.GetTagType(dom.NodeName(node))
+		return tagType == converter.TagTypeRemove
+	})
+	for _, node := range nodes {
+		dom.RemoveNode(node)
 	}
-	finder(doc)
 
 	// - - - - - - - //
 
