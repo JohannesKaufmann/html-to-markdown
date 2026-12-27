@@ -652,6 +652,38 @@ func TestExecute_General(t *testing.T) {
 
 			expectedStdout: []byte("Some and text\n"),
 		},
+		{
+			desc: "[exclude-selector] only the first item",
+
+			inputStdin: []byte(`<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>`),
+			inputArgs:  []string{"html2markdown", "--exclude-selector", "li:first-child"},
+
+			expectedStdout: []byte("- Banana\n- Cherry\n"),
+		},
+		{
+			desc: "[exclude-selector] only the last item",
+
+			inputStdin: []byte(`<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>`),
+			inputArgs:  []string{"html2markdown", "--exclude-selector", "li:last-child"},
+
+			expectedStdout: []byte("\n"),
+		},
+		{
+			desc: "[exclude-selector] only the second item",
+
+			inputStdin: []byte(`<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>`),
+			inputArgs:  []string{"html2markdown", "--exclude-selector", "li:nth-child(2)"},
+
+			expectedStdout: []byte("- Apple\n- Cherry\n"),
+		},
+		{
+			desc: "[exclude-selector] match inside of another match",
+
+			inputStdin: []byte(`<p>Before</p><div class="ad"><p>Buy <span class="ad">now</span></p></div><p>After</p>`),
+			inputArgs:  []string{"html2markdown", "--exclude-selector", ".ad"},
+
+			expectedStdout: []byte("Before\n\nAfter\n"),
+		},
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
