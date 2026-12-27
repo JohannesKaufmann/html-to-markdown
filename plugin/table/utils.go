@@ -105,9 +105,7 @@ func calculateModifications(currentRowIndex, currentColIndex, rowSpan, colSpan i
 func applyGroupedModifications(contents [][][]byte, groupedMods [][]modification) [][][]byte {
 	// By applying the modifications in reverse we correctly
 	// handle overlapping modifications.
-	slices.Reverse(groupedMods)
-
-	for _, mods := range groupedMods {
+	for _, mods := range slices.Backward(groupedMods) {
 		contents = applyModifications(contents, mods)
 	}
 
