@@ -5,12 +5,6 @@ import (
 	"golang.org/x/net/html"
 )
 
-func (conv *Converter) handleRenderNodes(ctx Context, w Writer, nodes ...*html.Node) {
-	for _, node := range nodes {
-		conv.handleRenderNode(ctx, w, node)
-	}
-}
-
 func (conv *Converter) handleRenderNode(ctx Context, w Writer, node *html.Node) RenderStatus {
 	name := dom.NodeName(node)
 

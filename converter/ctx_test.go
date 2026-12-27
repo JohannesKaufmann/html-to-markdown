@@ -32,7 +32,7 @@ func TestContext(t *testing.T) {
 	conv := NewConverter()
 	bgCtx := context.Background()
 
-	ctx := newConverterContext(bgCtx, conv)
+	ctx := newConverterContext(bgCtx, conv, &outputLimiter{})
 
 	ctx1 := ctx.WithValue("keyA", "a1")
 	if ctx1.Value("keyA") != "a1" {

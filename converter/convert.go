@@ -100,7 +100,8 @@ func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([
 	ctx = provideAssembleAbsoluteURL(ctx, defaultAssembleAbsoluteURL)
 	ctx = state.provideGlobalState(ctx)
 
-	customCtx := newConverterContext(ctx, conv)
+	limiter := &outputLimiter{maxBytes: defaultMaxBytes}
+	customCtx := newConverterContext(ctx, conv, limiter)
 
 	// - - - - - - - - - - - - - - - - - - - //
 
@@ -111,7 +112,10 @@ func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([
 
 	// Render
 	var buf bytes.Buffer
-	conv.handleRenderNode(customCtx, &buf, doc)
+	customCtx.RenderNodes(customCtx, &buf, doc)
+	if limiter.isExceeded() {
+		return nil, ErrTooLarge
+	}
 
 	// Post-Render
 	result := buf.Bytes()

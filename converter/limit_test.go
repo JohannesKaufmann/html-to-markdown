@@ -40,9 +40,9 @@ func TestLimit(t *testing.T) {
 		},
 		{
 			// Every blockquote copies the content of the blockquotes inside of it.
-			desc:         "nested blockquotes with many lines",
-			input:        strings.Repeat("<blockquote>", 400) + strings.Repeat("x<br>", 1000),
-			expectedSize: 803_997,
+			desc:        "nested blockquotes with many lines",
+			input:       strings.Repeat("<blockquote>", 400) + strings.Repeat("x<br>", 1000),
+			expectedErr: converter.ErrTooLarge,
 		},
 	}
 	for _, tC := range testCases {

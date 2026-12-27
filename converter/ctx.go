@@ -151,13 +151,15 @@ type Context interface {
 
 type converterContext struct {
 	context.Context
-	conv *Converter
+	conv    *Converter
+	limiter *outputLimiter
 }
 
-func newConverterContext(ctx context.Context, conv *Converter) Context {
+func newConverterContext(ctx context.Context, conv *Converter, limiter *outputLimiter) Context {
 	return &converterContext{
 		Context: ctx,
 		conv:    conv,
+		limiter: limiter,
 	}
 }
 
@@ -166,10 +168,18 @@ func (c *converterContext) AssembleAbsoluteURL(ctx Context, tagName string, rawU
 }
 
 func (c *converterContext) RenderNodes(ctx Context, w Writer, nodes ...*html.Node) {
-	c.conv.handleRenderNodes(ctx, w, nodes...)
+	w = newLimitedWriter(w, c.limiter)
+
+	for _, node := range nodes {
+		if c.limiter.isExceeded() {
+			// There is no need to continue, since ConvertNode returns an error.
+			return
+		}
+		c.conv.handleRenderNode(ctx, w, node)
+	}
 }
 func (c *converterContext) RenderChildNodes(ctx Context, w Writer, n *html.Node) {
-	c.conv.handleRenderNodes(ctx, w, dom.AllChildNodes(n)...)
+	c.RenderNodes(ctx, w, dom.AllChildNodes(n)...)
 }
 
 func (c *converterContext) GetTagType(tagName string) (tagType, bool) {
@@ -186,5 +196,6 @@ func (c *converterContext) WithValue(key any, val any) Context {
 	return &converterContext{
 		Context: context.WithValue(c.Context, key, val),
 		conv:    c.conv,
+		limiter: c.limiter,
 	}
 }
