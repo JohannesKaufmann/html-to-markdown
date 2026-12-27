@@ -352,3 +352,72 @@ div
 	`
 	tester.ExpectRepresentation(t, div, "output", expected)
 }
+
+func TestMergeAdjacentTextNodes_AfterRemoving(t *testing.T) {
+	runs := []struct {
+		desc     string
+		input    string
+		expected string
+	}{
+		{
+			desc:  "no text",
+			input: `<p></p><img/>`,
+			expected: `
+├─body
+│ ├─p
+│ ├─img
+			`,
+		},
+		{
+			desc:  "text at the start and end",
+			input: `one<hr/>two<b>three</b><hr/>four<hr/>`,
+			expected: `
+├─body
+│ ├─#text "onetwo"
+│ ├─b
+│ │ ├─#text "three"
+│ ├─#text "four"
+			`,
+		},
+		{
+			desc:  "multiple groups of text",
+			input: `a<hr/>b<hr/>c<b>bold</b>d<hr/>e<i></i>f`,
+			expected: `
+├─body
+│ ├─#text "abc"
+│ ├─b
+│ │ ├─#text "bold"
+│ ├─#text "de"
+│ ├─i
+│ ├─#text "f"
+			`,
+		},
+		{
+			desc:  "nested",
+			input: `<div>a<hr/>b<div>c<hr/> <hr/>d</div>e<hr/>f</div>`,
+			expected: `
+├─body
+│ ├─div
+│ │ ├─#text "ab"
+│ │ ├─div
+│ │ │ ├─#text "c d"
+│ │ ├─#text "ef"
+			`,
+		},
+	}
+	for _, run := range runs {
+		t.Run(run.desc, func(t *testing.T) {
+			doc := tester.Parse(t, run.input, "")
+
+			dividers := dom.FindAllNodes(doc, func(node *html.Node) bool {
+				return dom.NodeName(node) == "hr"
+			})
+			for _, divider := range dividers {
+				dom.RemoveNode(divider)
+			}
+			MergeAdjacentTextNodes(doc)
+
+			tester.ExpectRepresentation(t, doc, "output", run.expected)
+		})
+	}
+}
