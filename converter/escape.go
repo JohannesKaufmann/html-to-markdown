@@ -45,8 +45,9 @@ func (conv *Converter) unEscapeContent(chars []byte) []byte {
 		return chars
 	}
 
+	handlers := conv.getUnEscapeHandlers()
 	checkElements := func(index int) int {
-		for _, handler := range conv.getUnEscapeHandlers() {
+		for _, handler := range handlers {
 			if skip := handler.Value(chars, index); skip != -1 {
 				return skip
 			}
