@@ -38,6 +38,7 @@ func collectFootnotes(doc *html.Node) footnotes {
 	}
 
 	nodesByID := collectNodesByID(doc)
+	textCounts := countTexts(doc)
 
 	references := make(map[*html.Node][]*html.Node)
 	for _, link := range dom.FindAllNodes(doc, isSuperscriptLink) {
@@ -48,7 +49,7 @@ func collectFootnotes(doc *html.Node) footnotes {
 
 	var count int
 	for _, list := range dom.FindAllNodes(doc, isList) {
-		backlinks, ok := collectBacklinks(nodesByID, list, references)
+		backlinks, ok := collectBacklinks(nodesByID, textCounts, list, references)
 		if !ok {
 			continue
 		}
@@ -78,16 +79,13 @@ func collectFootnotes(doc *html.Node) footnotes {
 
 // collectBacklinks returns the links from the notes back to the references.
 // If one of the items is not a note, the whole list stays a normal list.
-func collectBacklinks(nodesByID map[string]*html.Node, list *html.Node, references map[*html.Node][]*html.Node) (backlinks []*html.Node, ok bool) {
+func collectBacklinks(nodesByID map[string]*html.Node, textCounts map[*html.Node]int, list *html.Node, references map[*html.Node][]*html.Node) (backlinks []*html.Node, ok bool) {
 	for _, item := range dom.AllChildElements(list) {
-		isBacklink := func(node *html.Node) bool {
-			target := getLinkTarget(nodesByID, node)
-			return target != nil && slices.ContainsFunc(references[item], func(reference *html.Node) bool {
-				return containsOnly(target, reference)
-			})
-		}
+		targets := collectBacklinkTargets(textCounts, references[item])
 
-		links := dom.FindAllNodes(item, isBacklink)
+		links := dom.FindAllNodes(item, func(node *html.Node) bool {
+			return targets[getLinkTarget(nodesByID, node)]
+		})
 		if len(links) == 0 || !hasOtherContent(item, links) {
 			return nil, false
 		}
@@ -96,25 +94,32 @@ func collectBacklinks(nodesByID map[string]*html.Node, list *html.Node, referenc
 	return backlinks, len(backlinks) > 0
 }
 
-// containsOnly checks if the node is the reference or an element around it,
-// e.g. <sup id="fnref:1"><a>1</a></sup>
-func containsOnly(node *html.Node, reference *html.Node) bool {
-	for p := reference; p != nil; p = p.Parent {
-		if p == node {
-			return getText(node) == getText(reference)
+// collectBacklinkTargets returns the references and the elements around
+// them without any other text, e.g. <sup id="fnref:1"><a>1</a></sup>
+func collectBacklinkTargets(textCounts map[*html.Node]int, references []*html.Node) map[*html.Node]bool {
+	targets := make(map[*html.Node]bool)
+	for _, reference := range references {
+		for node := reference; node != nil && !targets[node]; node = node.Parent {
+			if textCounts[node] != textCounts[reference] {
+				break
+			}
+			targets[node] = true
 		}
 	}
-	return false
+	return targets
 }
 
 // hasOtherContent checks that there is something left without the links back.
 // For example, the items in a table of contents are only links.
 func hasOtherContent(item *html.Node, backlinks []*html.Node) bool {
-	isBacklink := func(node *html.Node) bool { return slices.Contains(backlinks, node) }
+	lookup := make(map[*html.Node]bool)
+	for _, link := range backlinks {
+		lookup[link] = true
+	}
+	isBacklink := func(node *html.Node) bool { return lookup[node] }
 
 	return dom.ContainsNode(item, func(node *html.Node) bool {
-		isContent := dom.NodeName(node) == "img" ||
-			(node.Type == html.TextNode && strings.TrimSpace(node.Data) != "")
+		isContent := dom.NodeName(node) == "img" || isNonBlankText(node)
 
 		return isContent && !domutils.HasAncestor(node, isBacklink)
 	})
@@ -132,6 +137,22 @@ func collectNodesByID(doc *html.Node) map[string]*html.Node {
 		}
 	}
 	return nodes
+}
+
+// countTexts returns for every node how many texts it contains.
+func countTexts(doc *html.Node) map[*html.Node]int {
+	counts := make(map[*html.Node]int)
+
+	// By going backwards the children come before their parents.
+	for _, node := range slices.Backward(dom.AllNodes(doc)) {
+		if isNonBlankText(node) {
+			counts[node]++
+		}
+		if counts[node] > 0 && node.Parent != nil {
+			counts[node.Parent] += counts[node]
+		}
+	}
+	return counts
 }
 
 // getLinkTarget returns the node that the browser would jump to.
@@ -174,8 +195,8 @@ func isOnlyChildOfSup(node *html.Node) bool {
 		node.PrevSibling == nil && node.NextSibling == nil
 }
 
-func getText(node *html.Node) string {
-	return strings.TrimSpace(dom.CollectText(node))
+func isNonBlankText(node *html.Node) bool {
+	return node.Type == html.TextNode && strings.TrimSpace(node.Data) != ""
 }
 
 func isLink(node *html.Node) bool {
