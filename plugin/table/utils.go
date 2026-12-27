@@ -32,12 +32,16 @@ func cellWidth(cell []byte) int {
 	return uniseg.StringWidth(string(cell))
 }
 
+// The columns are only aligned up to this width. Otherwise one very
+// long cell would add a lot of spaces to all the other rows.
+const maxAlignedWidth = 200
+
 func calculateMaxCounts(rows [][][]byte) []int {
 	maxCounts := make([]int, 0)
 
 	for _, cells := range rows {
 		for index, cell := range cells {
-			count := cellWidth(cell)
+			count := min(cellWidth(cell), maxAlignedWidth)
 
 			if index >= len(maxCounts) {
 				maxCounts = append(maxCounts, defaultCellWidth)
