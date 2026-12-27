@@ -20,10 +20,6 @@ func (p *tablePlugin) renderTable(ctx converter.Context, w converter.Writer, n *
 	// For that we first need to know the maximum width of every column.
 	counts := calculateMaxCounts(table.Rows)
 
-	// Sometimes a row contains less cells that another row.
-	// We then fill it up with empty cells (e.g. "| text |     |").
-	table.Rows = fillUpRows(table.Rows, len(counts))
-
 	// - - - - - - - - - - - - - - - - - - - - - - - - - - //
 
 	w.WriteString("\n\n")
@@ -88,14 +84,21 @@ func (s *tablePlugin) writeHeaderUnderline(w converter.Writer, alignments []stri
 }
 
 func (s *tablePlugin) writeRow(w converter.Writer, counts []int, cells [][]byte) {
-	for i, cell := range cells {
+	for i, count := range counts {
+		// Sometimes a row contains less cells than another row.
+		// We then write empty cells (e.g. "| text |     |").
+		var cell []byte
+		if i < len(cells) {
+			cell = cells[i]
+		}
+
 		isFirstCell := i == 0
 		if isFirstCell {
 			w.WriteString("|")
 		}
 
 		currentCount := cellWidth(cell)
-		filler := counts[i] - currentCount
+		filler := count - currentCount
 
 		if s.cellPaddingBehavior == CellPaddingBehaviorAligned || s.cellPaddingBehavior == CellPaddingBehaviorMinimal {
 			w.WriteString(" ")
