@@ -189,6 +189,9 @@ func findAllInTable(node *html.Node, matchFn func(n *html.Node) bool) []*html.No
 		for child := n.FirstChild; child != nil; child = child.NextSibling {
 			if matchFn(child) {
 				found = append(found, child)
+
+				// Everything inside is already part of its content.
+				continue
 			}
 			if dom.NodeName(child) == "table" {
 				if isInsideTable {
