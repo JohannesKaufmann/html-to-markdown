@@ -230,6 +230,74 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 	}
 }
 
+func TestMissingCells(t *testing.T) {
+	const input = `
+<table>
+	<tr><th>A</th></tr>
+	<tr><td>1</td><td>2</td><td>long</td></tr>
+	<tr></tr>
+	<tr><td>1</td><td></td></tr>
+</table>
+	`
+
+	testCases := []struct {
+		padding  CellPaddingBehavior
+		expected string
+	}{
+		{
+			padding: CellPaddingBehaviorAligned,
+			expected: `
+| A |   |      |
+|---|---|------|
+| 1 | 2 | long |
+|   |   |      |
+| 1 |   |      |
+			`,
+		},
+		{
+			padding: CellPaddingBehaviorMinimal,
+			expected: `
+| A |  |  |
+|---|---|---|
+| 1 | 2 | long |
+|  |  |  |
+| 1 |  |  |
+			`,
+		},
+		{
+			padding: CellPaddingBehaviorNone,
+			expected: `
+|A|||
+|---|---|---|
+|1|2|long|
+||||
+|1|||
+			`,
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(string(tC.padding), func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(),
+					NewTablePlugin(WithCellPaddingBehavior(tC.padding)),
+				),
+			)
+
+			output, err := conv.ConvertString(input)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			expected := strings.TrimSpace(tC.expected)
+			if output != expected {
+				t.Errorf("expected\n%s\nbut got\n%s\n", expected, output)
+			}
+		})
+	}
+}
+
 func TestOptionFunc_EmptyRows(t *testing.T) {
 	testCases := []struct {
 		desc     string
