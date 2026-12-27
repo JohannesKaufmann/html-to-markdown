@@ -175,8 +175,12 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 	var alignments []string
 	for _, cellNode := range cellNodes {
 		align := dom.GetAttributeOr(cellNode, "align", "")
+		colSpan := getNumberAttributeOr(cellNode, "colspan", 1)
 
-		alignments = append(alignments, align)
+		// The alignment applies to every column that the cell covers.
+		for range colSpan {
+			alignments = append(alignments, align)
+		}
 	}
 
 	return alignments
