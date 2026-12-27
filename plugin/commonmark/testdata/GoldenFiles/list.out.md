@@ -69,8 +69,8 @@ List Item without Container
 
 <!-- a negative number is not valid in markdown -->
 
--5. one
--4. two
+1. one
+2. two
 
 <!--THE END-->
 
@@ -88,13 +88,13 @@ List Item without Container
 
 <!--THE END-->
 
-0999999999. one
-1000000000. two
+1. one
+2. two
 
 <!--THE END-->
 
-20261227103000. one
-20261227103001. two
+1. one
+2. two
 
 * * *
 
