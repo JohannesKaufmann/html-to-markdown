@@ -56,21 +56,12 @@ func (cli *CLI) excludeNodesFromDoc(doc *html.Node) error {
 		return nil
 	}
 
-	var finder func(node *html.Node)
-	finder = func(node *html.Node) {
-		if cli.config.excludeSelector.Match(node) {
-			dom.RemoveNode(node)
-			return
-		}
-
-		for child := node.FirstChild; child != nil; child = child.NextSibling {
-			// Because we are sometimes removing a node, this causes problems
-			// with the for loop. Using `defer` is a cool trick!
-			// https://gist.github.com/loopthrough/17da0f416054401fec355d338727c46e
-			defer finder(child)
-		}
+	// First find all the nodes and only then remove them. Otherwise removing
+	// a node influences what e.g. ":last-child" matches next.
+	nodes := cascadia.QueryAll(doc, cli.config.excludeSelector)
+	for _, n := range nodes {
+		dom.RemoveNode(n)
 	}
-	finder(doc)
 
 	return nil
 }

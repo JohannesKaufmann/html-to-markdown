@@ -666,7 +666,7 @@ func TestExecute_General(t *testing.T) {
 			inputStdin: []byte(`<ul><li>Apple</li><li>Banana</li><li>Cherry</li></ul>`),
 			inputArgs:  []string{"html2markdown", "--exclude-selector", "li:last-child"},
 
-			expectedStdout: []byte("\n"),
+			expectedStdout: []byte("- Apple\n- Banana\n"),
 		},
 		{
 			desc: "[exclude-selector] only the second item",
