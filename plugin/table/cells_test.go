@@ -52,6 +52,23 @@ func TestPlaceCells(t *testing.T) {
 			input:    [][]*cell{{newCell("A", 1, 1), newCell("B", 2, 1), newCell("C", 1, 1)}, {newCell("D", 1, 2), newCell("E", 1, 1)}},
 			expected: [][]string{{"A", "B", "C"}, {"D", "", "E"}},
 		},
+		{
+			desc: "rowspans that start in different rows",
+			input: [][]*cell{
+				{newCell("A", 1, 1), newCell("B", 1, 1), newCell("C", 3, 1)},
+				{newCell("D", 2, 1), newCell("E", 1, 1), newCell("F", 1, 1)},
+				{newCell("G", 1, 1), newCell("H", 1, 1)},
+			},
+			expected: [][]string{{"A", "B", "C"}, {"D", "E", "", "F"}, {"", "G", "", "H"}},
+		},
+		{
+			desc: "colspan covers multiple rowspans",
+			input: [][]*cell{
+				{newCell("A", 1, 1), newCell("B", 2, 1), newCell("C", 2, 1), newCell("D", 1, 1)},
+				{newCell("E", 1, 4), newCell("F", 1, 1)},
+			},
+			expected: [][]string{{"A", "B", "C", "D"}, {"E", "", "", "", "F"}},
+		},
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
@@ -123,6 +140,7 @@ func TestGetSpan(t *testing.T) {
 	}{
 		{value: "2", colSpan: 2, rowSpan: 2},
 		{value: " 2", colSpan: 2, rowSpan: 2},
+		{value: "\n\t2", colSpan: 2, rowSpan: 2},
 		{value: "2 ", colSpan: 2, rowSpan: 2},
 		{value: "+2", colSpan: 2, rowSpan: 2},
 		{value: "02", colSpan: 2, rowSpan: 2},

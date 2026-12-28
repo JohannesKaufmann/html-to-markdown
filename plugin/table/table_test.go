@@ -31,26 +31,44 @@ func TestGoldenFiles(t *testing.T) {
 }
 
 func TestOptionFunc_Validation(t *testing.T) {
-	conv := converter.NewConverter(
-		converter.WithPlugins(
-			base.NewBasePlugin(),
-			commonmark.NewCommonmarkPlugin(),
-			NewTablePlugin(
-				WithSpanCellBehavior("random"),
-			),
-		),
-	)
+	testCases := []struct {
+		option   option
+		expected string
+	}{
+		{
+			option:   WithSpanCellBehavior("random"),
+			expected: `error while initializing "table" plugin: unknown value "random" for span cell behavior`,
+		},
+		{
+			option:   WithNewlineBehavior("random"),
+			expected: `error while initializing "table" plugin: unknown value "random" for newline behavior`,
+		},
+		{
+			option:   WithCellPaddingBehavior("random"),
+			expected: `error while initializing "table" plugin: unknown value "random" for cell padding behavior`,
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.expected, func(t *testing.T) {
+			conv := converter.NewConverter(
+				converter.WithPlugins(
+					base.NewBasePlugin(),
+					commonmark.NewCommonmarkPlugin(),
+					NewTablePlugin(tC.option),
+				),
+			)
 
-	expectedMessage := `error while initializing "table" plugin: unknown value "random" for span cell behavior`
-	out, err := conv.ConvertString("<strong>test</strong>")
-	if err == nil {
-		t.Fatal("expected error")
-	}
-	if err.Error() != expectedMessage {
-		t.Errorf("expected %q but got %q", expectedMessage, err.Error())
-	}
-	if out != "" {
-		t.Error("expected empty output")
+			out, err := conv.ConvertString("<strong>test</strong>")
+			if err == nil {
+				t.Fatal("expected error")
+			}
+			if err.Error() != tC.expected {
+				t.Errorf("expected %q but got %q", tC.expected, err.Error())
+			}
+			if out != "" {
+				t.Error("expected empty output")
+			}
+		})
 	}
 }
 
@@ -270,6 +288,103 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 				t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
 			}
 		})
+	}
+}
+
+func TestOptionFunc_ColRowSpan_Mirror(t *testing.T) {
+	// "Math" already covers a spot of the second row, so it stays there.
+	input := `
+<table>
+  <tr>
+    <th>Monday</th>
+    <th rowspan="2" align="center">Math</th>
+    <th>English</th>
+  </tr>
+  <tr>
+    <td colspan="2">Tuesday</td>
+    <td>Sports</td>
+  </tr>
+</table>
+	`
+	expected := `
+| Monday  | Math | English |
+|---------|:----:|---------|
+| Tuesday | Math | Sports  |
+	`
+
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(),
+			NewTablePlugin(WithSpanCellBehavior(SpanBehaviorMirror)),
+		),
+	)
+	output, err := conv.ConvertString(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if actual := strings.TrimSpace(output); actual != strings.TrimSpace(expected) {
+		t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
+	}
+}
+
+func TestTableTooLarge(t *testing.T) {
+	input := "<p>before</p><table><tr><td>Berlin</td>" +
+		strings.Repeat("<td></td>", 2_000) + "</tr>" +
+		strings.Repeat("<tr></tr>", 2_000) + "</table><p>after</p>"
+
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(),
+			NewTablePlugin(),
+		),
+	)
+	output, err := conv.ConvertString(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The table is skipped, but the content is still there.
+	expected := "before\n\nBerlin\n\nafter"
+	if output != expected {
+		t.Errorf("expected %q but got %q", expected, output)
+	}
+}
+
+// A table that was not created by the parser can have rows without a <tbody>.
+func TestConvertNode_WithoutTbody(t *testing.T) {
+	newNode := func(name string, children ...*html.Node) *html.Node {
+		node := &html.Node{Type: html.ElementNode, Data: name}
+		for _, child := range children {
+			node.AppendChild(child)
+		}
+		return node
+	}
+	newText := func(content string) *html.Node {
+		return &html.Node{Type: html.TextNode, Data: content}
+	}
+
+	table := newNode("table",
+		newNode("tr", newNode("th", newText("Name")), newNode("th", newText("City"))),
+		newNode("tr", newNode("td", newText("Anna")), newNode("td", newText("Berlin"))),
+	)
+
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(),
+			NewTablePlugin(),
+		),
+	)
+	output, err := conv.ConvertNode(table)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expected := "| Name | City   |\n|------|--------|\n| Anna | Berlin |"
+	if actual := strings.TrimSpace(string(output)); actual != expected {
+		t.Errorf("expected\n%s\nbut got\n%s\n", expected, actual)
 	}
 }
 

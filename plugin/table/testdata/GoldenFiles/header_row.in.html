@@ -1,0 +1,92 @@
+<!-- thead without any th -->
+<table>
+  <thead>
+    <tr><td>Name</td><td>City</td></tr>
+  </thead>
+  <tbody>
+    <tr><td>Anna</td><td>Berlin</td></tr>
+  </tbody>
+</table>
+
+<!-- thead after the tbody -->
+<table>
+  <tbody>
+    <tr><td align="center">Apple</td><td>1.00</td></tr>
+  </tbody>
+  <thead>
+    <tr><th>Item</th><th align="right">Price</th></tr>
+  </thead>
+</table>
+
+<!-- two header rows -->
+<table>
+  <thead>
+    <tr><th rowspan="2">Name</th><th colspan="2">Address</th></tr>
+    <tr><th>City</th><th>Street</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Anna</td><td>Berlin</td><td>Main Street</td></tr>
+  </tbody>
+</table>
+
+<!-- th at the start of every row -->
+<table>
+  <tr><th>Day</th><th>Time</th></tr>
+  <tr><th rowspan="2">Monday</th><td>8:00</td></tr>
+  <tr><td>9:00</td></tr>
+</table>
+
+<!-- title above the header -->
+<table>
+  <tr><td colspan="2">Prices</td></tr>
+  <tr><th>Item</th><th>Price</th></tr>
+  <tr><td>Apple</td><td>1.00</td></tr>
+</table>
+
+<!-- alignment without a header -->
+<table>
+  <tr><td colspan="2" align="right">Total</td><td>3.00</td></tr>
+  <tr><td>Apple</td><td>Red</td><td>1.00</td></tr>
+</table>
+
+<!-- only a tfoot -->
+<table>
+  <tfoot>
+    <tr><th>Total</th><td>3.00</td></tr>
+  </tfoot>
+</table>
+
+<!-- empty thead -->
+<table>
+  <thead></thead>
+  <tbody>
+    <tr><th>Name</th><th>City</th></tr>
+    <tr><td>Anna</td><td>Berlin</td></tr>
+  </tbody>
+</table>
+
+<!-- thead with a row that has no cells -->
+<table>
+  <thead>
+    <tr></tr>
+  </thead>
+  <tbody>
+    <tr><th>Name</th><th>City</th></tr>
+    <tr><td>Anna</td><td>Berlin</td></tr>
+  </tbody>
+</table>
+
+<!-- row without cells before the header -->
+<table>
+  <tr></tr>
+  <tr><th>Name</th><th align="right">City</th></tr>
+  <tr><td>Anna</td><td>Berlin</td></tr>
+</table>
+
+<!-- row without cells below a rowspan -->
+<table>
+  <tr><th>Name</th><th>City</th></tr>
+  <tr><td rowspan="2">Anna</td><td>Berlin</td></tr>
+  <tr></tr>
+  <tr><td>John</td><td>Hamburg</td></tr>
+</table>
