@@ -1,0 +1,93 @@
+package table
+
+import (
+	"github.com/JohannesKaufmann/dom"
+	"golang.org/x/net/html"
+)
+
+// cell is a <td> or <th>
+type cell struct {
+	content []byte
+	width   int
+	align   string
+
+	rowSpan, colSpan int
+}
+
+// placeCells moves the cells to the same position as in the browser: Every cell goes into the next
+// free spot of its row and also covers the spots to the right (colspan) and below (rowspan).
+//
+//	<tr> <td rowspan="2">A</td> <td>B</td> </tr>
+//	<tr>                        <td>C</td> </tr>
+//
+// So here [[A, B], [C]] becomes [[A, B], [A, C]].
+func (p *tablePlugin) placeCells(cellsPerRow [][]*cell) [][]*cell {
+	rows := make([][]*cell, len(cellsPerRow)) // nil is a free spot
+	usedColumns := make(map[int]bool)         // the columns where at least one cell starts
+
+	for y, cells := range cellsPerRow {
+		x := 0
+		for _, c := range cells {
+			for x < len(rows[y]) && rows[y][x] != nil {
+				x++
+			}
+			usedColumns[x] = true
+
+			// What should be displayed in the other spots that the cell covers?
+			// Exactly the same content OR nothing?
+			covered := c
+			if p.spanCellBehavior != SpanBehaviorMirror {
+				covered = &cell{align: c.align}
+			}
+
+			for i := y; i < y+c.rowSpan; i++ {
+				missing := max(x+c.colSpan-len(rows[i]), 0)
+				rows[i] = append(rows[i], make([]*cell, missing)...)
+				for j := x; j < x+c.colSpan; j++ {
+					if rows[i][j] == nil {
+						rows[i][j] = covered
+					}
+				}
+			}
+			rows[y][x] = c
+		}
+	}
+
+	return removeUnusedColumns(rows, usedColumns)
+}
+
+// removeUnusedColumns removes the columns where no cell starts. They are just covered by
+// a colspan (e.g. if every row has the same one), so the browser does not display them.
+func removeUnusedColumns(rows [][]*cell, usedColumns map[int]bool) [][]*cell {
+	for y, cells := range rows {
+		row := make([]*cell, 0, min(len(cells), len(usedColumns)))
+		for x, c := range cells {
+			if !usedColumns[x] {
+				continue
+			}
+			if c == nil {
+				c = &cell{} // the spot is still free
+			}
+			row = append(row, c)
+		}
+		rows[y] = row
+	}
+	return rows
+}
+
+// getColSpan returns how many columns the cell covers.
+// The browser also limits it to 1000 columns.
+func getColSpan(cellNode *html.Node) int {
+	return min(getNumberAttributeOr(cellNode, "colspan", 1), 1000)
+}
+
+// getRowSpan returns how many rows the cell covers.
+//
+// A cell can't reach out of its section (e.g. the <thead>)
+// and rowspan="0" means until the end of the section.
+func getRowSpan(cellNode *html.Node, rowsLeft int) int {
+	if dom.GetAttributeOr(cellNode, "rowspan", "") == "0" {
+		return rowsLeft
+	}
+	return min(getNumberAttributeOr(cellNode, "rowspan", 1), rowsLeft)
+}

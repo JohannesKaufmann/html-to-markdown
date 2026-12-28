@@ -36,12 +36,12 @@ func cellWidth(cell []byte) int {
 // long cell would add a lot of spaces to all the other rows.
 const maxAlignedWidth = 200
 
-func calculateMaxCounts(rows [][][]byte) []int {
+func calculateMaxCounts(rows [][]*cell) []int {
 	maxCounts := make([]int, 0)
 
 	for _, cells := range rows {
 		for index, cell := range cells {
-			count := min(cellWidth(cell), maxAlignedWidth)
+			count := min(cell.width, maxAlignedWidth)
 
 			if index >= len(maxCounts) {
 				maxCounts = append(maxCounts, defaultCellWidth)
@@ -71,90 +71,17 @@ func getNumberAttributeOr(node *html.Node, key string, fallback int) int {
 	return num
 }
 
-// getColSpan returns how many columns the cell covers.
-// The browser also limits it to 1000 columns.
-func getColSpan(cellNode *html.Node) int {
-	return min(getNumberAttributeOr(cellNode, "colspan", 1), 1000)
-}
-
-type modification struct {
-	y    int
-	x    int
-	data []byte
-}
-
-// calculateModifications returns the cells that a rowspan adds to the rows below.
-func calculateModifications(currentRowIndex, currentColIndex, rowSpan, colSpan int, data []byte) []modification {
-	mods := make([]modification, 0)
-
-	for dy := 1; dy < rowSpan; dy++ {
-		for dx := 0; dx < colSpan; dx++ {
-			mods = append(mods, modification{
-				y:    currentRowIndex + dy,
-				x:    currentColIndex + dx,
-				data: data,
-			})
-		}
-	}
-
-	return mods
-}
-
-func applyGroupedModifications(contents [][][]byte, groupedMods [][]modification) [][][]byte {
-	// By applying the modifications in reverse we correctly
-	// handle overlapping modifications.
-	for _, mods := range slices.Backward(groupedMods) {
-		contents = applyModifications(contents, mods)
-	}
-
-	return contents
-}
-
-func applyModifications(contents [][][]byte, mods []modification) [][][]byte {
-	for _, mod := range mods {
-		// Grow on the y axis
-		contents = growSlice(contents, mod.y, nil)
-
-		// Grow on the x axis
-		// (Note: we only grow x-1 since `Insert` takes care of the rest)
-		contents[mod.y] = growSlice(contents[mod.y], mod.x-1, nil)
-
-		// Now we can do our change:
-		contents[mod.y] = slices.Insert(contents[mod.y], mod.x, mod.data)
-	}
-
-	return contents
-}
-
-// growSlice ensures the slice has enough capacity to access the given index.
-func growSlice[T any](contents []T, index int, placeholderVal T) []T {
-	// Calculate the required growth
-	currentLen := len(contents)
-	if index < currentLen {
-		return contents
-	}
-
-	growBy := index - currentLen + 1
-
-	// Grow the slice by appending values
-	for range growBy {
-		contents = append(contents, placeholderVal)
-	}
-
-	return contents
-}
-
-func isEmptyRow(cells [][]byte) bool {
+func isEmptyRow(cells []*cell) bool {
 	for _, cell := range cells {
-		if len(cell) > 0 {
+		if len(cell.content) > 0 {
 			return false
 		}
 	}
 	return true
 }
-func removeEmptyRows(rows [][][]byte) [][][]byte {
+func removeEmptyRows(rows [][]*cell) [][]*cell {
 	index := 0
-	filteredRows := slices.DeleteFunc(rows, func(cells [][]byte) bool {
+	filteredRows := slices.DeleteFunc(rows, func(cells []*cell) bool {
 		if index == 0 {
 			index++
 			return false // Always keep the first row (the header row)
@@ -174,7 +101,7 @@ func removeEmptyRows(rows [][][]byte) [][][]byte {
 	return filteredRows
 }
 
-func removeFirstRowIfEmpty(rows [][][]byte) [][][]byte {
+func removeFirstRowIfEmpty(rows [][]*cell) [][]*cell {
 	if len(rows) > 0 && isEmptyRow(rows[0]) {
 		// The first row (the header row) is empty. So lets remove it...
 		return slices.Delete(rows, 0, 1)

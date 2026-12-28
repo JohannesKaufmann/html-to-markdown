@@ -1,8 +1,10 @@
 package table
 
 import (
+	"reflect"
 	"testing"
 
+	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/collapse"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/tester"
 	"golang.org/x/net/html"
@@ -243,22 +245,79 @@ func TestSelectRowNodes(t *testing.T) {
 				// We can then see if we correctly *identified* all the necessary table components.
 				// For that we add an attribute (just for the test).
 
-				headerRow := selectHeaderRowNode(doc)
-				if headerRow != nil {
-					headerRow.Attr = append(headerRow.Attr, html.Attribute{
-						Key: "__test_header_row__",
-						Val: "true",
-					})
-				}
-				for _, n := range selectNormalRowNodes(doc, headerRow) {
-					n.Attr = append(n.Attr, html.Attribute{
-						Key: "__test_normal_row__",
-						Val: "true",
-					})
+				for i, rowNodes := range selectSections(doc) {
+					for j, n := range rowNodes {
+						key := "__test_normal_row__"
+						if i == 0 && j == 0 && isHeaderRow(n) {
+							key = "__test_header_row__"
+						}
+						n.Attr = append(n.Attr, html.Attribute{Key: key, Val: "true"})
+					}
 				}
 			}
 
 			tester.ExpectRepresentation(t, doc, "output", run.expected)
+		})
+	}
+}
+
+func TestSelectSections(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		input    string
+		expected [][]string
+	}{
+		{
+			desc:     "without any rows",
+			input:    `<table><thead></thead><tbody></tbody></table>`,
+			expected: nil,
+		},
+		{
+			desc:     "only a tbody",
+			input:    `<table><tr><td>A</td></tr><tr><td>B</td></tr></table>`,
+			expected: [][]string{{"A", "B"}},
+		},
+		{
+			desc: "tfoot and tbody before the thead",
+			input: `
+<table>
+  <tfoot><tr><td>Total</td></tr></tfoot>
+  <tbody><tr><td>Apple</td></tr><tr><td>Pear</td></tr></tbody>
+  <tbody><tr><td>Carrot</td></tr></tbody>
+  <thead><tr><th>Item</th></tr></thead>
+</table>
+			`,
+			expected: [][]string{{"Item"}, {"Apple", "Pear"}, {"Carrot"}, {"Total"}},
+		},
+		{
+			desc: "only the first thead and tfoot are moved",
+			input: `
+<table>
+  <tfoot><tr><td>Total 1</td></tr></tfoot>
+  <tfoot><tr><td>Total 2</td></tr></tfoot>
+  <tbody><tr><td>Apple</td></tr></tbody>
+  <thead><tr><th>Item 1</th></tr></thead>
+  <thead><tr><th>Item 2</th></tr></thead>
+</table>
+			`,
+			expected: [][]string{{"Item 1"}, {"Total 2"}, {"Apple"}, {"Item 2"}, {"Total 1"}},
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			doc := tester.Parse(t, tC.input, "")
+
+			var actual [][]string
+			for _, rowNodes := range selectSections(doc) {
+				var texts []string
+				for _, n := range rowNodes {
+					texts = append(texts, dom.CollectText(n))
+				}
+				actual = append(actual, texts)
+			}
+			if !reflect.DeepEqual(actual, tC.expected) {
+				t.Errorf("expected %q but got %q", tC.expected, actual)
+			}
 		})
 	}
 }

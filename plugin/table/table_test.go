@@ -159,11 +159,11 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 </table>
 			`,
 			expected: `
-|   |   |   |   |   |
-|---|---|---|---|---|
-| A | B | B | B | C |
-|   | B | B | B |   |
-|   | B | B | B |   |
+|   |   |   |
+|---|---|---|
+| A | B | C |
+|   | B |   |
+|   | B |   |
 			`,
 		},
 		{
@@ -187,11 +187,11 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 </table>
 			`,
 			expected: `
-|   |   |   |   |   |   |
-|---|---|---|---|---|---|
-| A | B | B | B | C |   |
-| 1 | B | B | B | 2 | 3 |
-|   | B | B | B |   |   |
+|   |   |   |   |
+|---|---|---|---|
+| A | B | C |   |
+| 1 | B | 2 | 3 |
+|   | B |   |   |
 			`,
 		},
 		{
@@ -240,11 +240,11 @@ func TestOptionFunc_ColRowSpan(t *testing.T) {
 </table>
 			`,
 			expected: `
-|   |   |   |   |
-|---|---|---|---|
-| A | B | B | C |
-| A | D | D | E |
-| A | D | D | F |
+|   |   |   |
+|---|---|---|
+| A | B | C |
+| A | D | E |
+| A | D | F |
 			`,
 		},
 	}
@@ -406,6 +406,34 @@ func TestOptionFunc_EmptyRows(t *testing.T) {
 |----|----|
 |    | B1 |
 | A3 |    |
+			`,
+		},
+		{
+			desc: "the empty row has more cells",
+			options: []option{
+				WithSkipEmptyRows(true),
+			},
+			input: `
+<table>
+  <tr>
+    <th>Name</th>
+    <th>City</th>
+  </tr>
+  <tr>
+    <td></td>
+    <td></td>
+    <td></td>
+  </tr>
+  <tr>
+    <td>Anna</td>
+    <td>Berlin</td>
+  </tr>
+</table>
+			`,
+			expected: `
+| Name | City   |
+|------|--------|
+| Anna | Berlin |
 			`,
 		},
 		{

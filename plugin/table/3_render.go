@@ -83,13 +83,14 @@ func (s *tablePlugin) writeHeaderUnderline(w converter.Writer, alignments []stri
 	}
 }
 
-func (s *tablePlugin) writeRow(w converter.Writer, counts []int, cells [][]byte) {
+func (s *tablePlugin) writeRow(w converter.Writer, counts []int, cells []*cell) {
 	for i, count := range counts {
 		// Sometimes a row contains less cells than another row.
 		// We then write empty cells (e.g. "| text |     |").
-		var cell []byte
+		var content []byte
+		var width int
 		if i < len(cells) {
-			cell = cells[i]
+			content, width = cells[i].content, cells[i].width
 		}
 
 		isFirstCell := i == 0
@@ -97,14 +98,13 @@ func (s *tablePlugin) writeRow(w converter.Writer, counts []int, cells [][]byte)
 			w.WriteString("|")
 		}
 
-		currentCount := cellWidth(cell)
-		filler := count - currentCount
+		filler := count - width
 
 		if s.cellPaddingBehavior == CellPaddingBehaviorAligned || s.cellPaddingBehavior == CellPaddingBehaviorMinimal {
 			w.WriteString(" ")
 		}
 
-		w.Write(cell)
+		w.Write(content)
 
 		if s.cellPaddingBehavior == CellPaddingBehaviorAligned && filler > 0 {
 			w.WriteString(strings.Repeat(" ", filler))
