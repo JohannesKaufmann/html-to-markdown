@@ -78,3 +78,14 @@ A | B
 A1 A2 
 
 B1 B2
+
+| Country    | Germany     |
+|------------|-------------|
+| Berlin     |             |
+| Population | 3.7 million |
+
+| Item  | Price |
+|-------|-------|
+| Total | 3.00  |
+| Apple | 1.00  |
+| Pear  | 2.00  |

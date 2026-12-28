@@ -47,3 +47,26 @@
 |------|---------|-------------|---|
 | Anna | Berlin  | Main Street |   |
 |      | unknown |             |   |
+
+| Product | Description   |   |   | Price |
+|---------|---------------|---|---|------:|
+| Apple   | Red and sweet |   |   | 1.50  |
+
+| Product | Description |       |   | Price |
+|---------|-------------|-------|---|-------|
+| Apple   | Red         | Sweet |   | 1.50  |
+
+| Category | Name  |
+|----------|-------|
+| Fruit    | Apple |
+| Pear     |       |
+| Cherry   |       |
+
+| Name | City |        |
+|------|------|--------|
+|      | Anna | Berlin |
+
+|         |      |         |        |
+|---------|------|---------|--------|
+| Monday  | Math | English |        |
+| Tuesday |      |         | Sports |

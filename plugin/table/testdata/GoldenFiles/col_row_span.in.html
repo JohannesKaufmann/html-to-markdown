@@ -155,3 +155,88 @@
     <td colspan="10">unknown</td>
   </tr>
 </table>
+
+<!-- every row has the same colspan -->
+<table>
+  <tr>
+    <th>Product</th>
+    <th colspan="3">Description</th>
+    <!-- here -->
+    <!-- here -->
+    <th align="right">Price</th>
+  </tr>
+  <tr>
+    <td>Apple</td>
+    <td colspan="3">Red and sweet</td>
+    <!-- here -->
+    <!-- here -->
+    <td>1.50</td>
+  </tr>
+</table>
+
+<!-- only some of the columns are used -->
+<table>
+  <tr>
+    <th>Product</th>
+    <th colspan="3">Description</th>
+    <!-- here -->
+    <!-- here -->
+    <th>Price</th>
+  </tr>
+  <tr>
+    <td>Apple</td>
+    <td>Red</td>
+    <td colspan="2">Sweet</td>
+    <!-- here -->
+    <td>1.50</td>
+  </tr>
+</table>
+
+<!-- rowspan until the end of the table -->
+<table>
+  <tr>
+    <th>Category</th>
+    <th>Name</th>
+  </tr>
+  <tr>
+    <td rowspan="0">Fruit</td>
+    <td>Apple</td>
+  </tr>
+  <tr>
+    <!-- here -->
+    <td>Pear</td>
+  </tr>
+  <tr>
+    <!-- here -->
+    <td>Cherry</td>
+  </tr>
+</table>
+
+<!-- rowspan is larger than the header -->
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2">Name</th>
+      <th>City</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Anna</td>
+      <td>Berlin</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- rowspan next to a colspan -->
+<table>
+  <tr>
+    <td>Monday</td>
+    <td rowspan="2">Math</td>
+    <td>English</td>
+  </tr>
+  <tr>
+    <td colspan="2">Tuesday</td>
+    <td>Sports</td>
+  </tr>
+</table>
