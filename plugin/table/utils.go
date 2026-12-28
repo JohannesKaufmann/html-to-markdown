@@ -3,6 +3,7 @@ package table
 import (
 	"slices"
 	"strconv"
+	"strings"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/rivo/uniseg"
@@ -55,19 +56,20 @@ func calculateMaxCounts(rows [][]*cell) []int {
 	return maxCounts
 }
 
-func getNumberAttributeOr(node *html.Node, key string, fallback int) int {
-	val, ok := dom.GetAttribute(node, key)
-	if !ok {
-		return fallback
-	}
-	num, err := strconv.Atoi(val)
-	if err != nil {
-		return fallback
-	}
-	if num < 1 {
-		return fallback
+// parseSpan reads the number at the start of a colspan or rowspan. Like in the browser,
+// everything after the number is ignored (e.g. "2 " or "2.9") and the default is 1.
+func parseSpan(val string) int {
+	val = strings.TrimLeft(val, " \t\n\f\r")
+	val = strings.TrimPrefix(val, "+")
+
+	digits := val[:len(val)-len(strings.TrimLeft(val, "0123456789"))]
+	if digits == "" {
+		return 1
 	}
 
+	// The only possible error is a number that is too large.
+	// We then get the largest int, which is limited afterwards.
+	num, _ := strconv.Atoi(digits)
 	return num
 }
 

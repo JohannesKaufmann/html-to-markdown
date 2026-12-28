@@ -3,6 +3,8 @@ package table
 import (
 	"reflect"
 	"testing"
+
+	"golang.org/x/net/html"
 )
 
 func TestPlaceCells(t *testing.T) {
@@ -97,6 +99,46 @@ func TestPlaceCells_TooLarge(t *testing.T) {
 			_, ok := (&tablePlugin{}).placeCells(tC.input)
 			if ok != tC.expected {
 				t.Errorf("expected %v but got %v", tC.expected, ok)
+			}
+		})
+	}
+}
+
+func TestGetSpan(t *testing.T) {
+	testCases := []struct {
+		value   string
+		colSpan int
+		rowSpan int // there are 5 rows left
+	}{
+		{value: "2", colSpan: 2, rowSpan: 2},
+		{value: " 2", colSpan: 2, rowSpan: 2},
+		{value: "2 ", colSpan: 2, rowSpan: 2},
+		{value: "+2", colSpan: 2, rowSpan: 2},
+		{value: "02", colSpan: 2, rowSpan: 2},
+		{value: "2.9", colSpan: 2, rowSpan: 2},
+		{value: "2px", colSpan: 2, rowSpan: 2},
+
+		{value: "", colSpan: 1, rowSpan: 1},
+		{value: "two", colSpan: 1, rowSpan: 1},
+		{value: "-2", colSpan: 1, rowSpan: 1},
+
+		{value: "0", colSpan: 1, rowSpan: 5},
+		{value: "1001", colSpan: 1000, rowSpan: 5},
+		{value: "99999999999999999999", colSpan: 1000, rowSpan: 5},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.value, func(t *testing.T) {
+			cellNode := &html.Node{
+				Attr: []html.Attribute{
+					{Key: "colspan", Val: tC.value},
+					{Key: "rowspan", Val: tC.value},
+				},
+			}
+			if actual := getColSpan(cellNode); actual != tC.colSpan {
+				t.Errorf("expected colspan %d but got %d", tC.colSpan, actual)
+			}
+			if actual := getRowSpan(cellNode, 5); actual != tC.rowSpan {
+				t.Errorf("expected rowspan %d but got %d", tC.rowSpan, actual)
 			}
 		})
 	}

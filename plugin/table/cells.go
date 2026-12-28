@@ -93,7 +93,8 @@ func removeUnusedColumns(rows [][]*cell, usedColumns map[int]bool) [][]*cell {
 // getColSpan returns how many columns the cell covers.
 // The browser also limits it to 1000 columns.
 func getColSpan(cellNode *html.Node) int {
-	return min(getNumberAttributeOr(cellNode, "colspan", 1), 1000)
+	colSpan := parseSpan(dom.GetAttributeOr(cellNode, "colspan", ""))
+	return min(max(colSpan, 1), 1000)
 }
 
 // getRowSpan returns how many rows the cell covers.
@@ -101,8 +102,9 @@ func getColSpan(cellNode *html.Node) int {
 // A cell can't reach out of its section (e.g. the <thead>)
 // and rowspan="0" means until the end of the section.
 func getRowSpan(cellNode *html.Node, rowsLeft int) int {
-	if dom.GetAttributeOr(cellNode, "rowspan", "") == "0" {
+	rowSpan := parseSpan(dom.GetAttributeOr(cellNode, "rowspan", ""))
+	if rowSpan == 0 {
 		return rowsLeft
 	}
-	return min(getNumberAttributeOr(cellNode, "rowspan", 1), rowsLeft)
+	return min(rowSpan, rowsLeft)
 }
