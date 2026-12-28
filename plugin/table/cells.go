@@ -14,9 +14,10 @@ const maxTableCells = 1_000_000
 
 // cell is a <td> or <th>
 type cell struct {
-	content []byte
-	width   int
-	align   string
+	content  []byte
+	width    int
+	align    string
+	isHeader bool
 
 	column           int // set by findColumns
 	rowSpan, colSpan int

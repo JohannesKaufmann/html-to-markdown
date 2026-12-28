@@ -121,9 +121,14 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 	}
 
 	// - - - The special cases for markdown - - - //
+	for len(rows) > 0 && len(rows[0]) == 0 {
+		// A row without any cells is not displayed by the browser,
+		// so the header can also be in one of the next rows.
+		rows = rows[1:]
+	}
 	alignments := collectAlignments(rows)
 
-	if len(sections) == 0 || !isHeaderRow(sections[0][0]) {
+	if len(rows) == 0 || !isHeaderRow(rows[0]) {
 		// There needs to be a *header* row so that the table is recognized.
 		// If there is none it is better to have an empty header row...
 		rows = slices.Insert(rows, 0, []*cell{})
@@ -143,6 +148,10 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 		Rows:       rows,
 		Caption:    collectCaption(ctx, node),
 	}
+}
+
+func isHeaderRow(cells []*cell) bool {
+	return slices.ContainsFunc(cells, func(c *cell) bool { return c.isHeader })
 }
 
 // collectAlignments uses the first row, since markdown only has one alignment per column.
@@ -175,11 +184,12 @@ func (p *tablePlugin) collectCells(ctx converter.Context, sections [][]*html.Nod
 				}
 
 				cells = append(cells, &cell{
-					content: content,
-					width:   cellWidth(content),
-					align:   dom.GetAttributeOr(cellNode, "align", ""),
-					rowSpan: getRowSpan(cellNode, rowsLeft),
-					colSpan: getColSpan(cellNode),
+					content:  content,
+					width:    cellWidth(content),
+					align:    dom.GetAttributeOr(cellNode, "align", ""),
+					isHeader: isHeaderCell(rowNode, cellNode),
+					rowSpan:  getRowSpan(cellNode, rowsLeft),
+					colSpan:  getColSpan(cellNode),
 				})
 			}
 			cellsPerRow = append(cellsPerRow, cells)

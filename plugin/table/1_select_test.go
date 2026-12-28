@@ -33,7 +33,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ ├─#text "there is no data cell tag"
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 			`,
 		},
 		{
@@ -74,12 +74,12 @@ func TestSelectRowNodes(t *testing.T) {
 ├─body
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "A1"
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "A2"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "B1"
 │ │ │ │ ├─td
@@ -104,12 +104,12 @@ func TestSelectRowNodes(t *testing.T) {
 ├─body
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_header_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th
 │ │ │ │ │ ├─#text "Heading 1"
 │ │ │ │ ├─th
 │ │ │ │ │ ├─#text "Heading 2"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "A1"
 │ │ │ │ ├─td
@@ -156,7 +156,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ ├─caption
 │ │ │ ├─#text "A description about the table"
 │ │ ├─thead
-│ │ │ ├─tr (__test_header_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="col")
 │ │ │ │ │ ├─#text "Name"
 │ │ │ │ ├─th (scope="col")
@@ -164,14 +164,14 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ ├─th (scope="col")
 │ │ │ │ │ ├─#text "Age"
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="row")
 │ │ │ │ │ ├─#text "Max Mustermann"
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "Berlin"
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "20"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="row")
 │ │ │ │ │ ├─#text "Max Müller"
 │ │ │ │ ├─td
@@ -179,7 +179,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "30"
 │ │ ├─tfoot
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="row" colspan="2")
 │ │ │ │ │ ├─#text "Average age"
 │ │ │ │ ├─td
@@ -209,7 +209,7 @@ func TestSelectRowNodes(t *testing.T) {
 ├─body
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "Laptop"
 │ │ │ │ ├─td
@@ -225,7 +225,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ │ │ │ │ │ ├─#text "Battery"
 │ │ │ │ │ │ │ │ ├─td
 │ │ │ │ │ │ │ │ │ ├─#text "12 hours"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "Tablet"
 │ │ │ │ ├─td
@@ -245,13 +245,9 @@ func TestSelectRowNodes(t *testing.T) {
 				// We can then see if we correctly *identified* all the necessary table components.
 				// For that we add an attribute (just for the test).
 
-				for i, rowNodes := range selectSections(doc) {
-					for j, n := range rowNodes {
-						key := "__test_normal_row__"
-						if i == 0 && j == 0 && isHeaderRow(n) {
-							key = "__test_header_row__"
-						}
-						n.Attr = append(n.Attr, html.Attribute{Key: key, Val: "true"})
+				for _, rowNodes := range selectSections(doc) {
+					for _, n := range rowNodes {
+						n.Attr = append(n.Attr, html.Attribute{Key: "__test_row__", Val: "true"})
 					}
 				}
 			}

@@ -60,12 +60,7 @@ func selectCellNodes(rowNode *html.Node) []*html.Node {
 	})
 }
 
-// isHeaderRow returns true if the row is inside the <thead> or has a <th>.
-func isHeaderRow(rowNode *html.Node) bool {
-	if dom.NodeName(rowNode.Parent) == "thead" {
-		return true
-	}
-	return slices.ContainsFunc(selectCellNodes(rowNode), func(cellNode *html.Node) bool {
-		return dom.NodeName(cellNode) == "th"
-	})
+// isHeaderCell returns true for a <th> and for every cell inside the <thead>.
+func isHeaderCell(rowNode, cellNode *html.Node) bool {
+	return dom.NodeName(cellNode) == "th" || dom.NodeName(rowNode.Parent) == "thead"
 }
