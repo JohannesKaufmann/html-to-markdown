@@ -114,7 +114,11 @@ func (p *tablePlugin) collectTableContent(ctx converter.Context, node *html.Node
 		// The content of a cell does not fit into a table, so we unfortunately cannot convert the table.
 		return nil
 	}
-	rows := p.placeCells(cellsPerRow)
+	rows, ok := p.placeCells(cellsPerRow)
+	if !ok {
+		// The table is too large, so we unfortunately cannot convert the table.
+		return nil
+	}
 
 	// - - - The special cases for markdown - - - //
 	alignments := collectAlignments(rows)

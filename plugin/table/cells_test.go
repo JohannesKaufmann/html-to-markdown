@@ -53,7 +53,10 @@ func TestPlaceCells(t *testing.T) {
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
-			rows := (&tablePlugin{}).placeCells(tC.input)
+			rows, ok := (&tablePlugin{}).placeCells(tC.input)
+			if !ok {
+				t.Fatal("expected the table to not be too large")
+			}
 
 			actual := make([][]string, len(rows))
 			for i, cells := range rows {
@@ -64,6 +67,36 @@ func TestPlaceCells(t *testing.T) {
 			}
 			if !reflect.DeepEqual(actual, tC.expected) {
 				t.Errorf("expected %q but got %q", tC.expected, actual)
+			}
+		})
+	}
+}
+
+func TestPlaceCells_TooLarge(t *testing.T) {
+	newRows := func(rowCount, columnCount, rowSpan, colSpan int) [][]*cell {
+		rows := make([][]*cell, rowCount)
+		for range columnCount {
+			rows[0] = append(rows[0], &cell{rowSpan: rowSpan, colSpan: colSpan})
+		}
+		return rows
+	}
+
+	testCases := []struct {
+		desc     string
+		input    [][]*cell
+		expected bool
+	}{
+		{desc: "many rows", input: newRows(10_000, 10, 1, 1), expected: true},
+		{desc: "large colspan", input: newRows(10_000, 1, 1, 1000), expected: true},
+		{desc: "many rows and many columns", input: newRows(2_000, 2_000, 1, 1), expected: false},
+		{desc: "many rows and many columns with rowspan", input: newRows(2_000, 2_000, 2_000, 1), expected: false},
+		{desc: "many columns with colspan", input: newRows(1, 2_000, 1, 1000), expected: false},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			_, ok := (&tablePlugin{}).placeCells(tC.input)
+			if ok != tC.expected {
+				t.Errorf("expected %v but got %v", tC.expected, ok)
 			}
 		})
 	}
