@@ -2,6 +2,7 @@ package table
 
 import (
 	"bytes"
+	"strings"
 
 	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/converter"
@@ -169,7 +170,7 @@ func collectAlignments(headerRowNode *html.Node, rowNodes []*html.Node) []string
 
 	var alignments []string
 	for _, cellNode := range collectCells(firstRow) {
-		align := dom.GetAttributeOr(cellNode, "align", "")
+		align := cellAlignment(cellNode)
 		colSpan := getColSpan(cellNode)
 
 		// The alignment applies to every column that the cell covers.
@@ -324,4 +325,35 @@ func collectCaption(ctx converter.Context, node *html.Node) []byte {
 	content = bytes.TrimSpace(content)
 
 	return content
+}
+
+// cellAlignment returns "left", "center" or "right" for a header cell, or "".
+// The align attribute is an enumerated attribute, so its value is ASCII
+// case-insensitive and may have surrounding whitespace. An inline
+// text-align style wins over the attribute, like in the browser, where
+// the attribute is only a presentational hint.
+func cellAlignment(cellNode *html.Node) string {
+	align := normalizeAlignment(dom.GetAttributeOr(cellNode, "align", ""))
+
+	for _, declaration := range strings.Split(dom.GetAttributeOr(cellNode, "style", ""), ";") {
+		property, value, found := strings.Cut(declaration, ":")
+		if !found || strings.ToLower(strings.TrimSpace(property)) != "text-align" {
+			continue
+		}
+		value = strings.TrimSpace(strings.ToLower(value))
+		value = strings.TrimSpace(strings.TrimSuffix(value, "!important"))
+		if styled := normalizeAlignment(value); styled != "" {
+			align = styled
+		}
+	}
+
+	return align
+}
+
+func normalizeAlignment(value string) string {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case "left", "center", "right":
+		return strings.ToLower(strings.TrimSpace(value))
+	}
+	return ""
 }

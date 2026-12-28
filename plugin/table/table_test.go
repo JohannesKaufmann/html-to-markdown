@@ -1710,3 +1710,25 @@ func TestLinkStyleReferenced_SkippedTable(t *testing.T) {
 		t.Errorf("expected %q but got %q", expected, output)
 	}
 }
+
+func TestTableAlignmentFromAttributeAndStyle(t *testing.T) {
+	conv := converter.NewConverter(
+		converter.WithPlugins(
+			base.NewBasePlugin(),
+			commonmark.NewCommonmarkPlugin(),
+			NewTablePlugin(),
+		),
+	)
+
+	input := `<table><tr><th align=" CENTER ">A</th><th style="text-align: right">B</th><th style="color: red; TEXT-ALIGN: left !important">C</th></tr><tr><td>1</td><td>2</td><td>3</td></tr></table>`
+	out, err := conv.ConvertString(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Center, right and left alignment markers in the header underline.
+	for _, marker := range []string{":-:", "--:", ":--"} {
+		if !strings.Contains(out, marker) {
+			t.Errorf("expected alignment marker %q in:\n%s", marker, out)
+		}
+	}
+}
