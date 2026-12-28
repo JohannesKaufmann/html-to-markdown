@@ -1,6 +1,9 @@
 package table
 
 import (
+	"maps"
+	"slices"
+
 	"github.com/JohannesKaufmann/dom"
 	"golang.org/x/net/html"
 )
@@ -15,7 +18,13 @@ type cell struct {
 	width   int
 	align   string
 
+	column           int // set by findColumns
 	rowSpan, colSpan int
+}
+
+// endColumn is the first column after the cell.
+func (c *cell) endColumn() int {
+	return c.column + c.colSpan
 }
 
 // placeCells moves the cells to the same position as in the browser: Every cell goes into the next
@@ -28,18 +37,17 @@ type cell struct {
 //
 // It returns false if the table is too large (see maxTableCells).
 func (p *tablePlugin) placeCells(cellsPerRow [][]*cell) (rows [][]*cell, ok bool) {
-	rows = make([][]*cell, len(cellsPerRow)) // nil is a free spot
-	usedColumns := make(map[int]bool)        // the columns where at least one cell starts
+	columns, ok := findColumns(cellsPerRow)
+	if !ok {
+		return nil, false
+	}
+
+	free := &cell{} // a spot without a cell
 	count := 0
 
+	rows = make([][]*cell, len(cellsPerRow))
 	for y, cells := range cellsPerRow {
-		x := 0
 		for _, c := range cells {
-			for x < len(rows[y]) && rows[y][x] != nil {
-				x++
-			}
-			usedColumns[x] = true
-
 			// What should be displayed in the other spots that the cell covers?
 			// Exactly the same content OR nothing?
 			covered := c
@@ -47,47 +55,71 @@ func (p *tablePlugin) placeCells(cellsPerRow [][]*cell) (rows [][]*cell, ok bool
 				covered = &cell{align: c.align}
 			}
 
-			for i := y; i < y+c.rowSpan; i++ {
-				missing := max(x+c.colSpan-len(rows[i]), 0)
-				count += missing
-				if count > maxTableCells {
-					return nil, false
-				}
+			start, _ := slices.BinarySearch(columns, c.column)
+			end, _ := slices.BinarySearch(columns, c.endColumn())
 
-				rows[i] = append(rows[i], make([]*cell, missing)...)
-				for j := x; j < x+c.colSpan; j++ {
-					if rows[i][j] == nil {
-						rows[i][j] = covered
+			// Cells can overlap, so this can be more than the size of the table.
+			count += (end - start) * c.rowSpan
+			if count > maxTableCells {
+				return nil, false
+			}
+
+			for i := y; i < y+c.rowSpan; i++ {
+				for len(rows[i]) < end {
+					rows[i] = append(rows[i], free)
+				}
+				for x := start; x < end; x++ {
+					if rows[i][x] == free {
+						rows[i][x] = covered
 					}
 				}
 			}
-			rows[y][x] = c
+			rows[y][start] = c
 		}
 	}
-
-	if len(rows)*len(usedColumns) > maxTableCells {
-		return nil, false
-	}
-	return removeUnusedColumns(rows, usedColumns), true
+	return rows, true
 }
 
-// removeUnusedColumns removes the columns where no cell starts. They are just covered by
+// findColumns sets the column of every cell. Like in the browser, a cell goes into the
+// next column that is not covered by a cell from the rows above (because of its rowspan).
+//
+// It returns the (sorted) columns where at least one cell starts. The others are just covered by
 // a colspan (e.g. if every row has the same one), so the browser does not display them.
-func removeUnusedColumns(rows [][]*cell, usedColumns map[int]bool) [][]*cell {
-	for y, cells := range rows {
-		row := make([]*cell, 0, min(len(cells), len(usedColumns)))
-		for x, c := range cells {
-			if !usedColumns[x] {
-				continue
-			}
-			if c == nil {
-				c = &cell{} // the spot is still free
-			}
-			row = append(row, c)
-		}
-		rows[y] = row
+//
+// It returns false if the table is too large (see maxTableCells).
+func findColumns(cellsPerRow [][]*cell) (columns []int, ok bool) {
+	type openCell struct {
+		*cell
+		endRow int
 	}
-	return rows
+	var open []openCell // the cells that reach down from the rows above, sorted by column
+
+	usedColumns := make(map[int]bool)
+	for y, cells := range cellsPerRow {
+		open = slices.DeleteFunc(open, func(c openCell) bool { return c.endRow <= y })
+		above := open
+
+		column := 0
+		for _, c := range cells {
+			for len(above) > 0 && above[0].column <= column {
+				column = max(column, above[0].endColumn())
+				above = above[1:]
+			}
+
+			c.column = column
+			column = c.endColumn()
+
+			usedColumns[c.column] = true
+			if len(usedColumns)*len(cellsPerRow) > maxTableCells {
+				return nil, false
+			}
+			if c.rowSpan > 1 {
+				open = append(open, openCell{cell: c, endRow: y + c.rowSpan})
+			}
+		}
+		slices.SortFunc(open, func(a, b openCell) int { return a.column - b.column })
+	}
+	return slices.Sorted(maps.Keys(usedColumns)), true
 }
 
 // getColSpan returns how many columns the cell covers.

@@ -83,6 +83,15 @@ func TestPlaceCells_TooLarge(t *testing.T) {
 		return rows
 	}
 
+	// Every row has a cell that also covers the cells from the rows above.
+	var overlapping [][]*cell
+	for i := 900; i > 0; i-- {
+		overlapping = append(overlapping, []*cell{
+			{rowSpan: 1, colSpan: i},
+			{rowSpan: i, colSpan: 1000},
+		})
+	}
+
 	testCases := []struct {
 		desc     string
 		input    [][]*cell
@@ -92,7 +101,9 @@ func TestPlaceCells_TooLarge(t *testing.T) {
 		{desc: "large colspan", input: newRows(10_000, 1, 1, 1000), expected: true},
 		{desc: "many rows and many columns", input: newRows(2_000, 2_000, 1, 1), expected: false},
 		{desc: "many rows and many columns with rowspan", input: newRows(2_000, 2_000, 2_000, 1), expected: false},
-		{desc: "many columns with colspan", input: newRows(1, 2_000, 1, 1000), expected: false},
+		{desc: "many columns with colspan", input: newRows(1, 2_000, 1, 1000), expected: true},
+		{desc: "large colspan and rowspan", input: newRows(1_000, 20, 1_000, 1000), expected: true},
+		{desc: "many cells that overlap", input: overlapping, expected: false},
 	}
 	for _, tC := range testCases {
 		t.Run(tC.desc, func(t *testing.T) {
