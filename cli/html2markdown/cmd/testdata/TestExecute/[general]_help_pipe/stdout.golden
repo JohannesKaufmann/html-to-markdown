@@ -100,6 +100,9 @@ Use a HTML sanitizer before displaying the HTML in the browser!
     --plugin-lazyload
         enable the plugin lazyload, to support lazy loaded images (e.g. "data-src")
 
+    --plugin-math
+        enable the plugin math, to keep math expressions intact and convert <math> to markdown
+
     --plugin-strikethrough
         enable the plugin ~~strikethrough~~
 

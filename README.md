@@ -337,6 +337,7 @@ These are the plugins located in the [plugin folder](/plugin):
 | Footnote              | Converts footnotes (e.g. from Hugo, GitHub, Pandoc) to the `[^1]` syntax.                          |
 | Strikethrough         | Converts `<strike>`, `<s>`, and `<del>` to the `~~` syntax.                                        |
 | Table                 | Implements Tables according to the [GitHub Flavored Markdown Spec](https://github.github.com/gfm/) |
+| Math                  | Keeps math expressions (e.g. `$\lambda$`) intact and converts `<math>` to markdown math.           |
 | Lazyload              | Uses the actual url for lazy loaded images (e.g. `data-src`).                                      |
 |                       |                                                                                                    |
 | VimeoEmbed            | _planned_                                                                                          |
@@ -429,6 +430,55 @@ conv := converter.NewConverter(
         ),
     ),
 )
+```
+
+#### Math Plugin
+
+Some characters that are used a lot in math (`_`, `*`, `\`, ...) have a special meaning in markdown. Since the content of a math expression must not be escaped, the "math" plugin keeps it exactly as it is:
+
+```html
+<p>some formula: $\lambda_{max}$</p>
+```
+
+```markdown
+some formula: $\lambda_{max}$
+```
+
+The same plugin converts MathML back to markdown math. MathJax and KaTeX both render `<math>` elements and usually keep the original TeX source (in an `annotation` element or the `alttext` attribute):
+
+```html
+<math><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+```
+
+```markdown
+$\lambda$
+```
+
+```go
+conv := converter.NewConverter(
+    converter.WithPlugins(
+        base.NewBasePlugin(),
+        commonmark.NewCommonmarkPlugin(),
+        math.NewMathPlugin(),
+    ),
+)
+```
+
+The plugin is _opt-in_ and never enabled by default, because detecting math is a heuristic (e.g. `costs $5 and $10` must not become math) and the escaping changes the output.
+
+If the page uses other delimiters (e.g. `\(x\)` instead of `$x$`) they can be configured:
+
+```go
+math.NewMathPlugin(
+    math.WithInlineDelimiters(`\(`, `\)`),
+    math.WithDisplayDelimiters(`\[`, `\]`),
+)
+```
+
+On the command line that is:
+
+```bash
+html2markdown --plugin-math
 ```
 
 ---
@@ -556,7 +606,7 @@ Use `--help` to learn about the configurations, for example:
 - `--exclude-selector=".ad"` to exclude the html elements with `class="ad"` from the conversion.
 - `--include-selector="article"` to only include the `<article>` html elements in the conversion.
 - `--opt-link-style="referenced_index"` to place the urls of links at the bottom.
-- `--plugin-strikethrough`, `--plugin-table`, `--plugin-lazyload` or `--plugin-footnote` to enable plugins.
+- `--plugin-strikethrough`, `--plugin-table`, `--plugin-lazyload`, `--plugin-math` or `--plugin-footnote` to enable plugins.
 
 _(The cli does not support every option yet. Over time more customization will be added)_
 
