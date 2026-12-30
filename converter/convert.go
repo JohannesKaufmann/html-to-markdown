@@ -12,8 +12,9 @@ import (
 )
 
 type convertOption struct {
-	domain  string
-	context context.Context
+	domain   string
+	context  context.Context
+	maxBytes int64
 }
 type ConvertOptionFunc func(o *convertOption)
 
@@ -31,6 +32,22 @@ func WithContext(ctx context.Context) ConvertOptionFunc {
 func WithDomain(domain string) ConvertOptionFunc {
 	return func(o *convertOption) {
 		o.domain = domain
+	}
+}
+
+// WithMaxBytes changes how large the document and the output can be,
+// before the conversion is stopped and `ErrTooLarge` is returned.
+//
+// For untrusted inputs you can use a lower limit, and for
+// large (but trusted) documents a higher limit.
+//
+// Note: Nested content is counted multiple times, so the final
+// markdown is usually smaller than the limit.
+//
+// default: 50 MB (also used if the value is zero or negative)
+func WithMaxBytes(maxBytes int64) ConvertOptionFunc {
+	return func(o *convertOption) {
+		o.maxBytes = maxBytes
 	}
 }
 
@@ -55,6 +72,8 @@ var errBasePluginMissing = errors.New(`you registered the "commonmark" plugin bu
 // If you have already parsed an HTML page using the `html.Parse()` function
 // from the "golang.org/x/net/html" package then you can pass this node
 // directly to the converter.
+//
+// If the document or the output is too large, `ErrTooLarge` is returned (see `WithMaxBytes`).
 func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([]byte, error) {
 
 	if err := conv.getError(); err != nil {
@@ -82,6 +101,13 @@ func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([
 		return nil, errBasePluginMissing
 	}
 
+	if option.maxBytes <= 0 {
+		option.maxBytes = defaultMaxBytes
+	}
+	if documentSize(doc) > option.maxBytes {
+		return nil, ErrTooLarge
+	}
+
 	// - - - - - - - - - - - - - - - - - - - //
 
 	state := newGlobalState()
@@ -94,7 +120,8 @@ func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([
 	ctx = provideAssembleAbsoluteURL(ctx, defaultAssembleAbsoluteURL)
 	ctx = state.provideGlobalState(ctx)
 
-	customCtx := newConverterContext(ctx, conv)
+	limiter := &outputLimiter{maxBytes: option.maxBytes}
+	customCtx := newConverterContext(ctx, conv, limiter)
 
 	// - - - - - - - - - - - - - - - - - - - //
 
@@ -105,7 +132,10 @@ func (conv *Converter) ConvertNode(doc *html.Node, opts ...ConvertOptionFunc) ([
 
 	// Render
 	var buf bytes.Buffer
-	conv.handleRenderNode(customCtx, &buf, doc)
+	customCtx.RenderNodes(customCtx, &buf, doc)
+	if limiter.isExceeded() {
+		return nil, ErrTooLarge
+	}
 
 	// Post-Render
 	result := buf.Bytes()
