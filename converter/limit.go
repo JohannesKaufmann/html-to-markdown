@@ -10,7 +10,7 @@ import (
 var ErrTooLarge = errors.New("the document or the output is too large")
 
 // Even one of the largest pages (the html spec with 16 MB of html) stays below this limit.
-const defaultMaxBytes = 20_000_000 // 20 MB
+const defaultMaxBytes = 50_000_000 // 50 MB
 
 // documentSize returns the length of all the texts, tag names and attributes.
 func documentSize(node *html.Node) int64 {

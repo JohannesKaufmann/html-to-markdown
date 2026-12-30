@@ -36,7 +36,7 @@ func TestLimit(t *testing.T) {
 		{
 			// The script is not part of the output, but still needs to be processed.
 			desc:        "large script that gets removed",
-			input:       "<p>some text</p><script>" + strings.Repeat("a", 21_000_000) + "</script>",
+			input:       "<p>some text</p><script>" + strings.Repeat("a", 51_000_000) + "</script>",
 			expectedErr: converter.ErrTooLarge,
 		},
 		{
@@ -60,7 +60,7 @@ func TestLimit(t *testing.T) {
 }
 
 func TestWithMaxBytes(t *testing.T) {
-	const defaultMaxBytes = 20_000_000
+	const defaultMaxBytes = 50_000_000
 
 	testCases := []struct {
 		desc     string

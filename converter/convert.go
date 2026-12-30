@@ -44,7 +44,7 @@ func WithDomain(domain string) ConvertOptionFunc {
 // Note: Nested content is counted multiple times, so the final
 // markdown is usually smaller than the limit.
 //
-// default: 20 MB (also used if the value is zero or negative)
+// default: 50 MB (also used if the value is zero or negative)
 func WithMaxBytes(maxBytes int64) ConvertOptionFunc {
 	return func(o *convertOption) {
 		o.maxBytes = maxBytes
