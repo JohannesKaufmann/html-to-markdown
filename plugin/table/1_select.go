@@ -1,38 +1,66 @@
 package table
 
 import (
+	"slices"
+
 	"github.com/JohannesKaufmann/dom"
 	"golang.org/x/net/html"
 )
 
-func selectHeaderRowNode(node *html.Node) *html.Node {
-	thead := findFirstInTable(node, func(n *html.Node) bool {
-		return dom.NodeName(n) == "thead"
-	})
-	if thead != nil {
-		firstTr := findFirstInTable(thead, func(n *html.Node) bool {
-			return dom.NodeName(n) == "tr"
-		})
-		if firstTr != nil {
-			// YEAH we found the "tr" inside the "thead"
-			return firstTr
+// selectSections returns the rows of every section, in the same order as in the browser:
+// The first <thead> is always at the top and the first <tfoot> is always at the bottom.
+func selectSections(tableNode *html.Node) [][]*html.Node {
+	var header, footer []*html.Node
+	var sections [][]*html.Node
+
+	for _, rowNodes := range groupByParent(selectRowNodes(tableNode)) {
+		name := dom.NodeName(rowNodes[0].Parent)
+		if name == "thead" && header == nil {
+			header = rowNodes
+		} else if name == "tfoot" && footer == nil {
+			footer = rowNodes
+		} else {
+			sections = append(sections, rowNodes)
 		}
 	}
 
-	firstTh := findFirstInTable(node, func(n *html.Node) bool {
-		return dom.NodeName(n) == "th"
-	})
-	if firstTh != nil {
-		// YEAH we found the "th"
-		return firstTh.Parent
+	if header != nil {
+		sections = slices.Insert(sections, 0, header)
 	}
-
-	return nil
+	if footer != nil {
+		sections = append(sections, footer)
+	}
+	return sections
 }
-func selectNormalRowNodes(tableNode *html.Node, selectedHeaderRowNode *html.Node) []*html.Node {
-	// Note: The rows of a nested table belong to the nested table.
+
+func groupByParent(nodes []*html.Node) [][]*html.Node {
+	var groups [][]*html.Node
+	for i, node := range nodes {
+		if i == 0 || node.Parent != nodes[i-1].Parent {
+			groups = append(groups, nil)
+		}
+		last := len(groups) - 1
+		groups[last] = append(groups[last], node)
+	}
+	return groups
+}
+
+// selectRowNodes returns the rows of a table, but not the ones of a nested table.
+func selectRowNodes(tableNode *html.Node) []*html.Node {
 	return findAllInTable(tableNode, func(node *html.Node) bool {
-		// We want to make sure to not select the header row a *second* time.
-		return dom.NodeName(node) == "tr" && node != selectedHeaderRowNode
+		return dom.NodeName(node) == "tr"
 	})
+}
+
+// selectCellNodes returns the cells of a row, but not the ones of a nested table.
+func selectCellNodes(rowNode *html.Node) []*html.Node {
+	return findAllInTable(rowNode, func(node *html.Node) bool {
+		name := dom.NodeName(node)
+		return name == "th" || name == "td"
+	})
+}
+
+// isHeaderCell returns true for a <th> and for every cell inside the <thead>.
+func isHeaderCell(rowNode, cellNode *html.Node) bool {
+	return dom.NodeName(cellNode) == "th" || dom.NodeName(rowNode.Parent) == "thead"
 }

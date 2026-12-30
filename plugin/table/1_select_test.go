@@ -1,8 +1,10 @@
 package table
 
 import (
+	"reflect"
 	"testing"
 
+	"github.com/JohannesKaufmann/dom"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/collapse"
 	"github.com/JohannesKaufmann/html-to-markdown/v2/internal/tester"
 	"golang.org/x/net/html"
@@ -31,7 +33,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ ├─#text "there is no data cell tag"
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 			`,
 		},
 		{
@@ -72,12 +74,12 @@ func TestSelectRowNodes(t *testing.T) {
 ├─body
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "A1"
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "A2"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "B1"
 │ │ │ │ ├─td
@@ -102,12 +104,12 @@ func TestSelectRowNodes(t *testing.T) {
 ├─body
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_header_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th
 │ │ │ │ │ ├─#text "Heading 1"
 │ │ │ │ ├─th
 │ │ │ │ │ ├─#text "Heading 2"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "A1"
 │ │ │ │ ├─td
@@ -154,7 +156,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ ├─caption
 │ │ │ ├─#text "A description about the table"
 │ │ ├─thead
-│ │ │ ├─tr (__test_header_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="col")
 │ │ │ │ │ ├─#text "Name"
 │ │ │ │ ├─th (scope="col")
@@ -162,14 +164,14 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ ├─th (scope="col")
 │ │ │ │ │ ├─#text "Age"
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="row")
 │ │ │ │ │ ├─#text "Max Mustermann"
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "Berlin"
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "20"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="row")
 │ │ │ │ │ ├─#text "Max Müller"
 │ │ │ │ ├─td
@@ -177,7 +179,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "30"
 │ │ ├─tfoot
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─th (scope="row" colspan="2")
 │ │ │ │ │ ├─#text "Average age"
 │ │ │ │ ├─td
@@ -207,7 +209,7 @@ func TestSelectRowNodes(t *testing.T) {
 ├─body
 │ ├─table
 │ │ ├─tbody
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "Laptop"
 │ │ │ │ ├─td
@@ -223,7 +225,7 @@ func TestSelectRowNodes(t *testing.T) {
 │ │ │ │ │ │ │ │ │ ├─#text "Battery"
 │ │ │ │ │ │ │ │ ├─td
 │ │ │ │ │ │ │ │ │ ├─#text "12 hours"
-│ │ │ ├─tr (__test_normal_row__="true")
+│ │ │ ├─tr (__test_row__="true")
 │ │ │ │ ├─td
 │ │ │ │ │ ├─#text "Tablet"
 │ │ │ │ ├─td
@@ -243,22 +245,75 @@ func TestSelectRowNodes(t *testing.T) {
 				// We can then see if we correctly *identified* all the necessary table components.
 				// For that we add an attribute (just for the test).
 
-				headerRow := selectHeaderRowNode(doc)
-				if headerRow != nil {
-					headerRow.Attr = append(headerRow.Attr, html.Attribute{
-						Key: "__test_header_row__",
-						Val: "true",
-					})
-				}
-				for _, n := range selectNormalRowNodes(doc, headerRow) {
-					n.Attr = append(n.Attr, html.Attribute{
-						Key: "__test_normal_row__",
-						Val: "true",
-					})
+				for _, rowNodes := range selectSections(doc) {
+					for _, n := range rowNodes {
+						n.Attr = append(n.Attr, html.Attribute{Key: "__test_row__", Val: "true"})
+					}
 				}
 			}
 
 			tester.ExpectRepresentation(t, doc, "output", run.expected)
+		})
+	}
+}
+
+func TestSelectSections(t *testing.T) {
+	testCases := []struct {
+		desc     string
+		input    string
+		expected [][]string
+	}{
+		{
+			desc:     "without any rows",
+			input:    `<table><thead></thead><tbody></tbody></table>`,
+			expected: nil,
+		},
+		{
+			desc:     "only a tbody",
+			input:    `<table><tr><td>A</td></tr><tr><td>B</td></tr></table>`,
+			expected: [][]string{{"A", "B"}},
+		},
+		{
+			desc: "tfoot and tbody before the thead",
+			input: `
+<table>
+  <tfoot><tr><td>Total</td></tr></tfoot>
+  <tbody><tr><td>Apple</td></tr><tr><td>Pear</td></tr></tbody>
+  <tbody><tr><td>Carrot</td></tr></tbody>
+  <thead><tr><th>Item</th></tr></thead>
+</table>
+			`,
+			expected: [][]string{{"Item"}, {"Apple", "Pear"}, {"Carrot"}, {"Total"}},
+		},
+		{
+			desc: "only the first thead and tfoot are moved",
+			input: `
+<table>
+  <tfoot><tr><td>Total 1</td></tr></tfoot>
+  <tfoot><tr><td>Total 2</td></tr></tfoot>
+  <tbody><tr><td>Apple</td></tr></tbody>
+  <thead><tr><th>Item 1</th></tr></thead>
+  <thead><tr><th>Item 2</th></tr></thead>
+</table>
+			`,
+			expected: [][]string{{"Item 1"}, {"Total 2"}, {"Apple"}, {"Item 2"}, {"Total 1"}},
+		},
+	}
+	for _, tC := range testCases {
+		t.Run(tC.desc, func(t *testing.T) {
+			doc := tester.Parse(t, tC.input, "")
+
+			var actual [][]string
+			for _, rowNodes := range selectSections(doc) {
+				var texts []string
+				for _, n := range rowNodes {
+					texts = append(texts, dom.CollectText(n))
+				}
+				actual = append(actual, texts)
+			}
+			if !reflect.DeepEqual(actual, tC.expected) {
+				t.Errorf("expected %q but got %q", tC.expected, actual)
+			}
 		})
 	}
 }

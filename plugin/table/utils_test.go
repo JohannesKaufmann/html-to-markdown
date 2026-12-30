@@ -5,21 +5,19 @@ import (
 	"testing"
 )
 
+func newTestRow(contents ...string) []*cell {
+	var row []*cell
+	for _, content := range contents {
+		row = append(row, &cell{content: []byte(content), width: cellWidth([]byte(content))})
+	}
+	return row
+}
+
 func TestCalculateMaxCounts(t *testing.T) {
-	a := [][][]byte{
-		{
-			[]byte("Company A"),  //  9
-			[]byte("Max Müller"), // 10 <--
-			[]byte("Berlin"),     //  6 <--
-		},
-		{
-			[]byte("Company Example"), // 15 <--
-			[]byte("John Doe"),        //  8
-			[]byte("Bonn"),            //  4
-		},
-		{
-			[]byte("A"),
-		},
+	a := [][]*cell{
+		newTestRow("Company A", "Max Müller", "Berlin"),   //  9     | 10 <-- | 6 <--
+		newTestRow("Company Example", "John Doe", "Bonn"), // 15 <-- |  8     | 4
+		newTestRow("A"),
 	}
 
 	output := calculateMaxCounts(a)
@@ -27,194 +25,6 @@ func TestCalculateMaxCounts(t *testing.T) {
 
 	if !reflect.DeepEqual(output, expected) {
 		t.Errorf("expected %+v but got %v", expected, output)
-	}
-}
-
-func TestCalculateModifications(t *testing.T) {
-	testCases := []struct {
-		desc string
-
-		currentRowIndex int
-		currentColIndex int
-		colSpan         int
-		rowSpan         int
-
-		expected []modification
-	}{
-		{
-			desc: "no modifications needed #1",
-
-			currentRowIndex: 0,
-			currentColIndex: 0,
-			colSpan:         1,
-			rowSpan:         1,
-
-			expected: []modification{},
-		},
-		{
-			desc: "no modifications needed #2",
-
-			currentRowIndex: 10,
-			currentColIndex: 5,
-			colSpan:         1,
-			rowSpan:         1,
-
-			expected: []modification{},
-		},
-
-		{
-			desc: "colspan=2",
-
-			currentRowIndex: 0,
-			currentColIndex: 0,
-			colSpan:         2,
-			rowSpan:         1,
-
-			expected: []modification{},
-		},
-		{
-			desc: "rowspan=2",
-
-			currentRowIndex: 0,
-			currentColIndex: 0,
-			colSpan:         1,
-			rowSpan:         2,
-
-			expected: []modification{{y: 1, x: 0}},
-		},
-		{
-			desc: "colspan=2 and rowspan=2",
-
-			currentRowIndex: 0,
-			currentColIndex: 0,
-			colSpan:         2,
-			rowSpan:         2,
-
-			expected: []modification{
-				{y: 1, x: 0}, {y: 1, x: 1},
-			},
-		},
-	}
-	for _, tC := range testCases {
-		t.Run(tC.desc, func(t *testing.T) {
-			actual := calculateModifications(tC.currentRowIndex, tC.currentColIndex, tC.rowSpan, tC.colSpan, nil)
-			if len(actual) != len(tC.expected) {
-				t.Errorf("expected length %d but got %d", len(tC.expected), len(actual))
-			}
-
-			if !reflect.DeepEqual(actual, tC.expected) {
-				t.Errorf("expected %+v but got %+v", tC.expected, actual)
-			}
-		})
-	}
-}
-
-func TestApplyModifications(t *testing.T) {
-	testCases := []struct {
-		desc string
-
-		contents      [][][]byte
-		modifications []modification
-
-		expected [][][]byte
-	}{
-		{
-			desc: "add in same row",
-
-			contents: [][][]byte{
-				{
-					[]byte("A"),
-				},
-			},
-			modifications: []modification{
-				{
-					y:    0,
-					x:    0,
-					data: []byte("the modification"),
-				},
-			},
-
-			expected: [][][]byte{
-				{
-					[]byte("the modification"),
-					[]byte("A"),
-				},
-			},
-		},
-		{
-			desc: "add in row below",
-
-			contents: [][][]byte{
-				{
-					[]byte("A"),
-				},
-				{
-					[]byte("B"),
-				},
-			},
-			modifications: []modification{
-				{
-					y:    1,
-					x:    0,
-					data: []byte("the modification"),
-				},
-			},
-
-			expected: [][][]byte{
-				{
-					[]byte("A"),
-				},
-				{
-					[]byte("the modification"),
-					[]byte("B"),
-				},
-			},
-		},
-
-		{
-			desc: "grow two rows below",
-
-			contents: [][][]byte{
-				{
-					[]byte("A"),
-					[]byte("B"),
-				},
-			},
-			modifications: []modification{
-				{
-					y:    1,
-					x:    0,
-					data: []byte("A #2"),
-				},
-				{
-					y:    2,
-					x:    0,
-					data: []byte("A #3"),
-				},
-			},
-
-			expected: [][][]byte{
-				{
-					[]byte("A"),
-					[]byte("B"),
-				},
-				{
-					[]byte("A #2"),
-				},
-				{
-					[]byte("A #3"),
-				},
-			},
-		},
-	}
-	for _, tC := range testCases {
-		t.Run(tC.desc, func(t *testing.T) {
-			output := applyModifications(tC.contents, tC.modifications)
-
-			if !reflect.DeepEqual(output, tC.expected) {
-				t.Errorf("expected %+v but got %+v", tC.expected, output)
-			}
-		})
 	}
 }
 
@@ -248,19 +58,10 @@ func TestCellWidth(t *testing.T) {
 }
 
 func TestCalculateMaxCounts_DisplayWidth(t *testing.T) {
-	input := [][][]byte{
-		{
-			[]byte("Name"),
-			[]byte("City"),
-		},
-		{
-			[]byte("\u738b\u5c0f\u660e"), // 3 CJK characters = 6 columns
-			[]byte("\u6771\u4eac"),       // 2 CJK characters = 4 columns
-		},
-		{
-			[]byte("Jos\u00e9"),
-			[]byte("e\u0301"),
-		},
+	input := [][]*cell{
+		newTestRow("Name", "City"),
+		newTestRow("\u738b\u5c0f\u660e", "\u6771\u4eac"), // 3 and 2 CJK characters = 6 and 4 columns
+		newTestRow("Jos\u00e9", "e\u0301"),
 	}
 
 	output := calculateMaxCounts(input)
