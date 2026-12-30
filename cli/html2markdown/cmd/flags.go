@@ -98,6 +98,8 @@ func (cli *CLI) initFlags(progname string) {
 
 	cli.flags.BoolVar(&cli.config.enablePluginLazyload, "plugin-lazyload", false, `enable the plugin lazyload, to support lazy loaded images (e.g. "data-src")`)
 
+	cli.flags.BoolVar(&cli.config.enablePluginMath, "plugin-math", false, "enable the plugin math, to keep math expressions intact and convert <math> to markdown")
+
 	cli.flags.BoolVar(&cli.config.enablePluginTable, "plugin-table", false, "enable the plugin table")
 	cli.flags.BoolVar(&cli.config.tableSkipEmptyRows, "opt-table-skip-empty-rows", false, "[for --plugin-table] omit empty rows from the output")
 	cli.flags.BoolVar(&cli.config.tableHeaderPromotion, "opt-table-header-promotion", false, "[for --plugin-table] first row should be treated as a header")

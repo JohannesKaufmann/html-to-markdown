@@ -44,6 +44,8 @@ type Config struct {
 
 	enablePluginLazyload bool
 
+	enablePluginMath bool
+
 	enablePluginTable        bool
 	tableSkipEmptyRows       bool
 	tableHeaderPromotion     bool

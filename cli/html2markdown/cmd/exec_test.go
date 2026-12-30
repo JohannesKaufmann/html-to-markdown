@@ -748,6 +748,24 @@ func TestExecute_Plugins(t *testing.T) {
 			expectedStdout: []byte("![Cat](/cat.jpg)\n"),
 		},
 
+		// - - - - - plugin: math - - - - - //
+		{
+			desc: "[plugin-math] disabled by default",
+
+			inputStdin: []byte(`<p>some formula: $\lambda_{max}$</p>`),
+			inputArgs:  []string{"html2markdown"},
+
+			expectedStdout: []byte("some formula: $\\lambda\\_{max}$\n"),
+		},
+		{
+			desc: "[plugin-math] enabled",
+
+			inputStdin: []byte(`<p>some formula: $\lambda_{max}$</p>`),
+			inputArgs:  []string{"html2markdown", "--plugin-math"},
+
+			expectedStdout: []byte("some formula: $\\lambda_{max}$\n"),
+		},
+
 		// - - - - - plugin: table - - - - - //
 		{
 			desc: "[plugin-table] disabled by default",

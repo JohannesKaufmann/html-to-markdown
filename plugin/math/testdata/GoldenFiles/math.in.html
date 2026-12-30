@@ -1,0 +1,27 @@
+<!-- math that is already written as markdown syntax -->
+<p>some formula: $\lambda$</p>
+
+<p>$\lambda_{max}$ and $a*b$</p>
+
+<p>$$ \frac{a}{b} $$</p>
+
+<!-- this is not math -->
+<p>costs $5 and $10</p>
+
+<!-- math next to markdown syntax -->
+<p>$\lambda$ and *fake* bold</p>
+
+<!-- mathml with the original tex source (e.g. katex & wikipedia) -->
+<p>some formula: <math><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></p>
+
+<!-- display math -->
+<math display="block"><semantics><mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">x^2</annotation></semantics></math>
+
+<!-- mathml without the tex source -->
+<p>some formula: <math><msup><mi>x</mi><mn>2</mn></msup></math></p>
+
+<!-- katex renders the math twice -->
+<p>Formula: <span class="katex"><span class="katex-mathml"><math><semantics><mrow><mi>λ</mi></mrow><annotation encoding="application/x-tex">\lambda</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base">λ</span></span></span> end.</p>
+
+<!-- mathjax renders the math twice -->
+<p>Formula: <mjx-container class="MathJax"><mjx-math><mjx-mi>λ</mjx-mi></mjx-math><mjx-assistive-mml display="inline"><math><mi>λ</mi></math></mjx-assistive-mml></mjx-container> end.</p>
