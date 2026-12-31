@@ -99,9 +99,9 @@ func (c *commonmark) renderHeading(ctx converter.Context, w converter.Writer, n 
 
 	var buf bytes.Buffer
 	ctx.RenderChildNodes(ctx, &buf, n)
-	content := buf.Bytes()
+	content := bytes.TrimSpace(buf.Bytes())
 
-	if len(bytes.TrimSpace(content)) == 0 {
+	if len(content) == 0 {
 		return converter.RenderSuccess
 	}
 

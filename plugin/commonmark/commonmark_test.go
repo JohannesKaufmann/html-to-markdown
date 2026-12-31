@@ -208,6 +208,38 @@ func TestOptionFunc(t *testing.T) {
 			input:    `<h1>important<br/>heading</h1>`,
 			expected: "important  \nheading\n===========",
 		},
+		{
+			desc: "WithHeadingStyle(setext) h1 with block child",
+			options: []commonmark.OptionFunc{
+				commonmark.WithHeadingStyle("setext"),
+			},
+			input:    `<h1><p>Hello</p></h1>`,
+			expected: "Hello\n=====",
+		},
+		{
+			desc: "WithHeadingStyle(setext) h2 with block child",
+			options: []commonmark.OptionFunc{
+				commonmark.WithHeadingStyle("setext"),
+			},
+			input:    `<h2><p>Hello</p></h2>`,
+			expected: "Hello\n-----",
+		},
+		{
+			desc: "WithHeadingStyle(setext) with surrounding breaks",
+			options: []commonmark.OptionFunc{
+				commonmark.WithHeadingStyle("setext"),
+			},
+			input:    `<h2><br /><br />heading with breaks<br /><br /></h2>`,
+			expected: "heading with breaks\n-------------------",
+		},
+		{
+			desc: "WithHeadingStyle(setext) with multiple paragraphs",
+			options: []commonmark.OptionFunc{
+				commonmark.WithHeadingStyle("setext"),
+			},
+			input:    `<h1><p>Hello</p><p>World</p></h1>`,
+			expected: "Hello  \n\\\nWorld\n=======",
+		},
 
 		// - - - - - - - - - - Link - - - - - - - - - - //
 		{
