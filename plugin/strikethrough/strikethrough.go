@@ -118,9 +118,8 @@ func (s strikethroughPlugin) renderStrikethrough(ctx converter.Context, w conver
 
 	content := buf.Bytes()
 
-	// If there is a newline character between the start and end delimiter
-	// the delimiters won't be recognized. Either we remove all newline characters
-	// OR on _every_ line we put start & end delimiters.
+	// Keep hard line breaks inside the inline span; other line breaks
+	// may interrupt an emphasis delimiter pair.
 	content = textutils.DelimiterForEveryLine(content, []byte(s.delimiter))
 
 	w.Write(content)

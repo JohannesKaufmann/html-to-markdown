@@ -248,8 +248,8 @@ the price(**incl. VAT**)is final
 
 the***last***.word
 
-first**line one.**  
-**line two**.last
+first**line one.  
+line two**.last
 
 <!-- link, image or code next to a letter -->
 
@@ -297,8 +297,8 @@ after
 
 **Price\* *incl. VAT***
 
-**Name\***  
-**\* Required**
+**Name\*  
+\* Required**
 
 <!-- no escaping needed outside -->
 
