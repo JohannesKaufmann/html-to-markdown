@@ -39,9 +39,8 @@ func (c commonmark) renderBoldItalic(ctx converter.Context, w converter.Writer, 
 	delimiter := c.getDelimiter(n)
 	content := buf.Bytes()
 
-	// If there is a newline character between the start and end delimiter
-	// the delimiters won't be recognized. Either we remove all newline characters
-	// OR on _every_ line we put start & end delimiters.
+	// Keep hard line breaks inside the inline span; other line breaks
+	// may interrupt an emphasis delimiter pair.
 	content = textutils.DelimiterForEveryLine(content, delimiter)
 
 	w.Write(content)

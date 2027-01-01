@@ -60,6 +60,30 @@ func TestDelimiterForEveryLine(t *testing.T) {
 			want: "**line 1**\n**line 2**",
 		},
 		{
+			name:      "preserve hard line break",
+			text:      "line 1  \nline 2",
+			delimiter: "**",
+			want:      "**line 1  \nline 2**",
+		},
+		{
+			name:      "preserve escaped hard break",
+			text:      "line 1  \n\\\nline 2",
+			delimiter: "**",
+			want:      "**line 1  \n\\\nline 2**",
+		},
+		{
+			name:      "hard break does not cross blank line",
+			text:      "line 1  \n  \nline 2",
+			delimiter: "**",
+			want:      "**line 1**  \n  \n**line 2**",
+		},
+		{
+			name:      "escaped backslash is not a hard break",
+			text:      "line 1\\\\\nline 2",
+			delimiter: "**",
+			want:      "**line 1\\\\**\n**line 2**",
+		},
+		{
 			name: "skip empty lines",
 
 			text:      "line 1\n\n\nline 2",
